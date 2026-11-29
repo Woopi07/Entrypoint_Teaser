@@ -184,13 +184,14 @@ function poseAt(t){ // the presenter points at the graphics, opens arms on big m
 
 
 // ---------------------------------------------------------------- thumbnail v3: hero holding a "1%" tile, four tilted panels
+const DG_BLUE='#1a50a8', DG_NAVY='#0f2f6b', DG_CREAM='#f6ebb5', DG_GOLD='#f2c14e', DG_RED='#e53935';
 function envAt(){ return .4; } function blinkAt(){ return 0; }
 POSES.hold={l:[112,-18],r:[68,198]};
 const mk=(w,h)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; return [c,c.getContext('2d')]; };
 function panel(draw){ const [c,x]=mk(560,330); draw(x); return c; }
-const P1=panel(x=>{ x.fillStyle='#0d0d10'; x.fillRect(0,0,560,330); x.strokeStyle='rgba(255,255,255,.08)'; for(let i=0;i<560;i+=40){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,330); x.stroke(); }
-  x.strokeStyle=RED; x.lineWidth=12; x.lineCap='round'; x.shadowColor=RED; x.shadowBlur=24; x.beginPath(); for(let i=0;i<=100;i++){ const u=i/100, y=300-(Math.pow(1.01,u*365)-1)/36.8*250; i?x.lineTo(30+u*500,y):x.moveTo(30,y); } x.stroke(); x.shadowBlur=0;
-  x.fillStyle=WHITE; x.shadowColor=RED; x.shadowBlur=20; x.beginPath(); x.arc(530,50,16,0,7); x.fill(); });
+const P1=panel(x=>{ x.fillStyle=DG_NAVY; x.fillRect(0,0,560,330); x.strokeStyle='rgba(255,255,255,.08)'; for(let i=0;i<560;i+=40){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,330); x.stroke(); }
+  x.strokeStyle=DG_GOLD; x.lineWidth=12; x.lineCap='round'; x.shadowColor=DG_GOLD; x.shadowBlur=24; x.beginPath(); for(let i=0;i<=100;i++){ const u=i/100, y=300-(Math.pow(1.01,u*365)-1)/36.8*250; i?x.lineTo(30+u*500,y):x.moveTo(30,y); } x.stroke(); x.shadowBlur=0;
+  x.fillStyle=DG_CREAM; x.shadowColor=DG_GOLD; x.shadowBlur=20; x.beginPath(); x.arc(530,50,16,0,7); x.fill(); });
 const P2=panel(x=>{ const g=x.createLinearGradient(0,0,0,330); g.addColorStop(0,'#cfe8ff'); g.addColorStop(1,'#7fb6e8'); x.fillStyle=g; x.fillRect(0,0,560,330);
   x.fillStyle='rgba(255,255,255,.9)'; x.strokeStyle='#2b5d8a'; x.lineWidth=6; x.beginPath(); x.roundRect(250,120,150,150,20); x.fill(); x.stroke(); x.fillStyle='rgba(255,255,255,.6)'; x.beginPath(); x.ellipse(325,285,150,22,0,0,7); x.fill();
   x.strokeStyle='#1d1d22'; x.lineWidth=8; x.beginPath(); x.roundRect(90,40,50,230,25); x.stroke(); x.fillStyle=RED; x.beginPath(); x.arc(115,275,38,0,7); x.fill(); x.fillRect(103,110,24,160);
@@ -207,25 +208,31 @@ function tilted(img,cx,cy,w,h,skewY,rot){ ctx.save(); ctx.translate(cx,cy); ctx.
   ctx.save(); ctx.beginPath(); ctx.roundRect(-w/2,-h/2,w,h,20); ctx.clip(); ctx.drawImage(img,-w/2,-h/2,w,h);
   const g=ctx.createLinearGradient(-w/2,-h/2,w/2,h/2); g.addColorStop(0,'rgba(255,255,255,.18)'); g.addColorStop(.4,'rgba(255,255,255,0)'); ctx.fillStyle=g; ctx.fillRect(-w/2,-h/2,w,h); ctx.restore(); ctx.restore(); }
 function drawThumb(){
-  let g=ctx.createRadialGradient(960,480,80,960,540,1150); g.addColorStop(0,'#ff4a4f'); g.addColorStop(.55,'#c4161c'); g.addColorStop(1,'#5a0609'); ctx.fillStyle=g; ctx.fillRect(0,0,1920,1080);
+  let g=ctx.createRadialGradient(960,480,80,960,540,1150); g.addColorStop(0,'#3c6fcf'); g.addColorStop(.55,DG_BLUE); g.addColorStop(1,'#0b2459'); ctx.fillStyle=g; ctx.fillRect(0,0,1920,1080);
   ctx.save(); ctx.globalAlpha=.12; ctx.strokeStyle='#fff'; ctx.lineWidth=2; for(let i=-20;i<20;i++){ ctx.beginPath(); ctx.moveTo(960,540); ctx.lineTo(960+Math.cos(i/20*Math.PI)*2000,540+Math.sin(i/20*Math.PI)*2000); ctx.stroke(); } ctx.restore();
   tilted(P1,340,260,560,330,.07,-.03); tilted(P3,330,800,560,330,-.06,.03); tilted(P2,1580,260,560,330,-.07,.03); tilted(P4,1590,800,560,330,.06,-.03);
   // presenter, big, centred, grinning
   ctx.save(); ctx.translate(960,1400-860*3.3); ctx.scale(3.3,3.3); presenter(2.0,0,{name:'hold',from:'hold',k:1},1); ctx.restore();
   // the glowing 1% tile held in both hands
-  const tx=960, ty=905, S=300; ctx.save(); ctx.shadowColor='rgba(255,60,60,.9)'; ctx.shadowBlur=70; ctx.fillStyle='#141418'; ctx.beginPath(); ctx.roundRect(tx-S/2,ty-S/2,S,S,44); ctx.fill(); ctx.restore();
-  ctx.fillStyle='#0a0a0c'; ctx.beginPath(); ctx.roundRect(tx-S/2,ty+S/2-30,S,30,[0,0,44,44]); ctx.fill();
-  ctx.lineWidth=8; ctx.strokeStyle=RED; ctx.beginPath(); ctx.roundRect(tx-S/2,ty-S/2,S,S,44); ctx.stroke();
-  ctx.save(); ctx.font=`900 190px ${FONT}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.letterSpacing='-8px'; ctx.fillStyle=WHITE; ctx.shadowColor=RED; ctx.shadowBlur=30; ctx.fillText('1%',tx+6,ty+10); ctx.restore();
+  const tx=960, ty=905, S=300; ctx.save(); ctx.shadowColor='rgba(242,193,78,.85)'; ctx.shadowBlur=70; ctx.fillStyle=DG_NAVY; ctx.beginPath(); ctx.roundRect(tx-S/2,ty-S/2,S,S,44); ctx.fill(); ctx.restore();
+  ctx.fillStyle='#0a1f4a'; ctx.beginPath(); ctx.roundRect(tx-S/2,ty+S/2-30,S,30,[0,0,44,44]); ctx.fill();
+  ctx.lineWidth=8; ctx.strokeStyle=DG_CREAM; ctx.beginPath(); ctx.roundRect(tx-S/2,ty-S/2,S,S,44); ctx.stroke();
+  ctx.save(); ctx.font=`900 190px ${FONT}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.letterSpacing='-8px'; ctx.fillStyle=DG_CREAM; ctx.shadowColor=DG_GOLD; ctx.shadowBlur=30; ctx.fillText('1%',tx+6,ty+10); ctx.restore();
   // fingers wrapped over the tile edges
   [[tx-S/2,1],[tx+S/2,-1]].forEach(([x,sx])=>{ for(let i=0;i<3;i++){ const y=ty-40+i*42; ctx.fillStyle=SKIN; ctx.strokeStyle=INK; ctx.lineWidth=7; ctx.beginPath(); ctx.roundRect(x-(sx>0?36:-4)-(sx>0?0:32),y,40,34,16); ctx.fill(); ctx.stroke(); } });
   [[tx-S/2-10,ty+60],[tx+S/2+10,ty+60]].forEach(([x,y])=>{ ctx.fillStyle=SKIN; ctx.strokeStyle=INK; ctx.lineWidth=7; ctx.beginPath(); ctx.ellipse(x,y,44,52,0,0,7); ctx.fill(); ctx.stroke(); });
   // headline
   ctx.save(); ctx.translate(960,150); ctx.rotate(-.035); ctx.font=`900 190px ${FONT}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.letterSpacing='-6px'; ctx.lineJoin='round';
   const w1=ctx.measureText('37× ').width, w2=ctx.measureText('BETTER').width, x0=-(w1+w2)/2;
-  ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=30; ctx.shadowOffsetY=10; ctx.lineWidth=26; ctx.strokeStyle='#111'; ctx.textAlign='left';
+  ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=30; ctx.shadowOffsetY=10; ctx.lineWidth=26; ctx.strokeStyle=DG_NAVY; ctx.textAlign='left';
   ctx.strokeText('37× ',x0,0); ctx.strokeText('BETTER',x0+w1,0); ctx.shadowColor='transparent';
-  ctx.fillStyle='#ffd23f'; ctx.fillText('37× ',x0,0); ctx.fillStyle='#fff'; ctx.fillText('BETTER',x0+w1,0); ctx.restore();
+  ctx.fillStyle=DG_GOLD; ctx.fillText('37× ',x0,0); ctx.fillStyle=DG_CREAM; ctx.fillText('BETTER',x0+w1,0);
+  // red pushpin on the left end, gold stars on the right (dg brand motifs)
+  const pinX=x0-40, pinY=-70; ctx.strokeStyle='#8d97a8'; ctx.lineWidth=8; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(pinX-30,pinY+60); ctx.lineTo(pinX+5,pinY+20); ctx.stroke();
+  ctx.fillStyle='#c62828'; ctx.beginPath(); ctx.moveTo(pinX-8,pinY+16); ctx.lineTo(pinX+14,pinY-2); ctx.lineTo(pinX+32,pinY+16); ctx.lineTo(pinX+14,pinY+36); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=DG_RED; ctx.beginPath(); ctx.arc(pinX+26,pinY-6,30,0,7); ctx.fill(); ctx.fillStyle='#ff8a80'; ctx.beginPath(); ctx.arc(pinX+17,pinY-15,9,0,7); ctx.fill();
+  const star=(cx,cy,R)=>{ ctx.beginPath(); for(let i=0;i<10;i++){ const r=i%2?R*.45:R, a=-Math.PI/2+i*Math.PI/5; i?ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r):ctx.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r); } ctx.closePath(); ctx.fillStyle=DG_GOLD; ctx.strokeStyle=DG_NAVY; ctx.lineWidth=5; ctx.stroke(); ctx.fill(); };
+  const xr=x0+w1+w2; star(xr+60,-40,40); star(xr+40,50,24); ctx.restore();
 }
 document.fonts.ready.then(()=>{ drawThumb(); window.READY=true; });
 </script></body></html>
