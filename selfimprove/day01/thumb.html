@@ -183,28 +183,31 @@ function poseAt(t){ // the presenter points at the graphics, opens arms on big m
   let i=0; while(i+1<keys.length&&t>=keys[i+1][0]) i++; const prev=i>0?keys[i-1][1]:'idle'; return {name:keys[i][1],from:prev,k:eio(seg(t,keys[i][0],keys[i][0]+.35))}; }
 
 
-// ---------------------------------------------------------------- thumbnail
-function envAt(){ return .9; } function blinkAt(){ return 0; }
+// ---------------------------------------------------------------- thumbnail (clean light style)
+function envAt(){ return 0; } function blinkAt(){ return 0; }
+POSES.up={l:[100,95],r:[-35,-42]};
 function drawThumb(){
-  ctx.drawImage(stC,0,0);
-  // extra red glow behind the curve
-  let g=ctx.createRadialGradient(1300,420,0,1300,420,900); g.addColorStop(0,'rgba(232,56,61,.28)'); g.addColorStop(1,'rgba(232,56,61,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,1920,1080);
-  // growth curve with a soft fill underneath
-  const X0=120, Y0=1000, X1=1880, Y1=60, f=u=>Math.pow(1.01,u*365);
-  const P=[]; for(let i=0;i<=200;i++){ const u=i/200; P.push([lerp(X0,X1,u), Y0-(f(u)-1)/(f(1)-1)*(Y0-Y1)]); }
-  ctx.save(); ctx.beginPath(); P.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.lineTo(X1,Y0); ctx.lineTo(X0,Y0); ctx.closePath();
-  g=ctx.createLinearGradient(0,Y1,0,Y0); g.addColorStop(0,'rgba(232,56,61,.45)'); g.addColorStop(1,'rgba(232,56,61,0)'); ctx.fillStyle=g; ctx.fill(); ctx.restore();
-  ctx.save(); ctx.strokeStyle=RED; ctx.lineWidth=22; ctx.lineCap='round'; ctx.shadowColor=RED; ctx.shadowBlur=50; ctx.beginPath(); P.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.stroke();
-  ctx.shadowBlur=0; ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=6; ctx.stroke(); ctx.restore();
-  ctx.fillStyle=WHITE; ctx.shadowColor=RED; ctx.shadowBlur=40; ctx.beginPath(); ctx.arc(P[200][0]-30,P[200][1]+30,26,0,7); ctx.fill(); ctx.shadowBlur=0;
+  // light background with a soft vignette
+  ctx.fillStyle='#f1f1ef'; ctx.fillRect(0,0,1920,1080);
+  let g=ctx.createRadialGradient(960,560,300,960,560,1250); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.10)'); ctx.fillStyle=g; ctx.fillRect(0,0,1920,1080);
+  // row of video cards; the red one is the payoff
+  const cards=[-260,110,480,850,1220,1590];
+  cards.forEach((x,i)=>{ const red=i===1; ctx.fillStyle=red?'#e3342f':'#d2d2d0'; ctx.beginPath(); ctx.roundRect(x,300,330,200,14); ctx.fill();
+    ctx.fillStyle='#111'; ctx.beginPath(); ctx.arc(x+22,548,15,0,7); ctx.fill(); ctx.fillRect(x+50,538,180,9); ctx.fillRect(x+50,556,110,9); });
+  ctx.save(); ctx.font=`900 150px ${FONT}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.letterSpacing='-4px'; ctx.fillStyle='#fff'; ctx.fillText('37×',275,404); ctx.restore();
   // headline
-  const big=(s,x,y,size,fill,stroke)=>{ ctx.save(); ctx.font=`900 ${size}px ${FONT}`; ctx.textBaseline='alphabetic'; ctx.letterSpacing='-6px';
-    ctx.lineJoin='round'; ctx.lineWidth=size*.09; ctx.strokeStyle=stroke; ctx.shadowColor='rgba(0,0,0,.8)'; ctx.shadowBlur=30; ctx.strokeText(s,x,y); ctx.shadowBlur=0; ctx.fillStyle=fill; ctx.fillText(s,x,y); ctx.restore(); };
-  big('1% A DAY',80,300,230,WHITE,'#000');
-  ctx.save(); ctx.shadowColor=RED; ctx.shadowBlur=60; big('= 37×',80,640,340,RED,'#fff'); ctx.restore();
-  pill('IN 1 YEAR',330,760,1,WHITE,RED,44);
-  // presenter, large, mirrored so he points left at the 37×
-  ctx.save(); ctx.translate(1600,1060-860*1.95); ctx.scale(-1.95,1.95); presenter(2.0,0,{name:'point',from:'point',k:1},1); ctx.restore();
+  ctx.save(); ctx.font=`800 210px ${FONT}`; ctx.letterSpacing='-9px'; ctx.textBaseline='alphabetic'; ctx.fillStyle='#111'; ctx.fillText('1% a day.',560,235); ctx.restore();
+  // hand-drawn arrow from the headline down to the red card
+  ctx.save(); ctx.strokeStyle='#111'; ctx.lineWidth=11; ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.beginPath(); ctx.moveTo(520,120); ctx.bezierCurveTo(380,110,300,170,300,280); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(262,240); ctx.lineTo(300,288); ctx.lineTo(336,238); ctx.stroke(); ctx.restore();
+  // presenter, big and centred, looking at the viewer, pointing up at the red card
+  ctx.save(); ctx.translate(1000,1520-860*3.1); ctx.scale(-3.1,3.1); presenter(2.0,0,{name:'up',from:'up',k:1},1);
+  // index finger pointing along the forearm toward the red card
+  { const ty=860-230+Math.sin(2.0*2.2)*1.5, a1=-35*D, a2=-42*D; const ex=50+Math.cos(a1)*62, ey=ty+16+Math.sin(a1)*62, hx=ex+Math.cos(a2)*56, hy=ey+Math.sin(a2)*56;
+    const fx=hx+Math.cos(a2)*30, fy=hy+Math.sin(a2)*30; ctx.lineCap='round'; ctx.strokeStyle=INK; ctx.lineWidth=13; ctx.beginPath(); ctx.moveTo(hx,hy); ctx.lineTo(fx,fy); ctx.stroke();
+    ctx.strokeStyle=SKIN; ctx.lineWidth=8; ctx.stroke(); ctx.fillStyle=SKIN; ctx.strokeStyle=INK; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(hx,hy,12,0,7); ctx.fill(); ctx.stroke(); }
+  ctx.restore();
 }
-document.fonts.ready.then(()=>{ stage(); drawThumb(); window.READY=true; });
+document.fonts.ready.then(()=>{ drawThumb(); window.READY=true; });
 </script></body></html>
