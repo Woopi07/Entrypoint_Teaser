@@ -1,0 +1,196 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Steps explainer</title>
+<!--
+  woopi health explainer (1920x1080): "Do you really need 10,000 steps a day?"
+  Minimal dark explainer style: black stage with a faint grid and a spotlight, a small flat presenter on a white floor line,
+  bold red/white headlines and red/white motion graphics (gauge, calendar, chart, counters).
+  render(t) draws one deterministic frame on a canvas; timings come from timeline.js (build_timeline.py).
+-->
+<style>*{margin:0;padding:0}html,body{width:1920px;height:1080px;overflow:hidden;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="timeline.js"></script>
+<script>
+const TL=window.TL, SC={}; TL.scenes.forEach(s=>SC[s.id]=s);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), seg=(t,a,b)=>clamp((t-a)/(b-a));
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, eout=x=>1-Math.pow(1-x,3);
+const back=x=>{const c=1.7,d=c+1;return 1+d*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
+const lerp=(a,b,x)=>a+(b-a)*x;
+function when(id,word,k=0){ const ls=TL.lines.filter(l=>l.scene===id); if(word===undefined) return ls[k].start;
+  for(const l of ls){ const i=l.text.toLowerCase().indexOf(word.toLowerCase()); if(i>=0) return l.start+(l.end-l.start)*i/l.text.length; } throw new Error('cue '+word); }
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const RED='#e8383d', WHITE='#f4f4f4', GREY='#8a8a92', FLOOR=860, FONT='"Inter Display",Inter,sans-serif';
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+
+// ---------------------------------------------------------------- stage (drawn once)
+const [stC,st]=(()=>{ const c=document.createElement('canvas'); c.width=1920; c.height=1080; return [c,c.getContext('2d')]; })();
+function stage(){ st.fillStyle='#09090b'; st.fillRect(0,0,1920,1080);
+  st.strokeStyle='rgba(255,255,255,.035)'; st.lineWidth=1; for(let x=0;x<=1920;x+=60){ st.beginPath(); st.moveTo(x,0); st.lineTo(x,1080); st.stroke(); } for(let y=0;y<=1080;y+=60){ st.beginPath(); st.moveTo(0,y); st.lineTo(1920,y); st.stroke(); }
+  st.fillStyle='rgba(232,56,61,.22)'; for(let x=0;x<=1920;x+=120) for(let y=0;y<=1080;y+=120) st.fillRect(x-1,y-1,2,2);
+  let g=st.createRadialGradient(960,-60,0,960,-60,900); g.addColorStop(0,'rgba(255,255,255,.16)'); g.addColorStop(.5,'rgba(255,255,255,.05)'); g.addColorStop(1,'rgba(255,255,255,0)'); st.fillStyle=g; st.fillRect(0,0,1920,1080);
+  g=st.createRadialGradient(960,540,500,960,540,1150); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.7)'); st.fillStyle=g; st.fillRect(0,0,1920,1080);
+  g=st.createLinearGradient(0,0,1920,0); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(.15,'rgba(255,255,255,.85)'); g.addColorStop(.85,'rgba(255,255,255,.85)'); g.addColorStop(1,'rgba(255,255,255,0)');
+  st.fillStyle=g; st.fillRect(0,FLOOR,1920,3); }
+
+// ---------------------------------------------------------------- drawing helpers
+function text(s,x,y,size,color=WHITE,weight=900,align='center',alpha=1,spacing=0){ if(alpha<=0) return; ctx.save(); ctx.globalAlpha*=alpha; ctx.font=`${weight} ${size}px ${FONT}`; ctx.textAlign=align; ctx.textBaseline='middle'; ctx.fillStyle=color; if(spacing) ctx.letterSpacing=spacing+'px'; ctx.fillText(s,x,y); ctx.restore(); }
+function rrect(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+function pill(s,x,y,a,color=WHITE,fill=null,size=24){ if(a<=0) return; ctx.save(); ctx.globalAlpha*=a; ctx.font=`700 ${size}px ${FONT}`; ctx.letterSpacing='3px'; const w=ctx.measureText(s).width+56;
+  rrect(x-w/2,y-size*.95,w,size*1.9,size*.95); if(fill){ ctx.fillStyle=fill; ctx.fill(); } ctx.lineWidth=2.5; ctx.strokeStyle=fill?fill:color; ctx.stroke();
+  ctx.fillStyle=fill?WHITE:color; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(s,x+1.5,y+1); ctx.restore(); }
+function pop(a,b,t){ return { a:eout(seg(t,a,a+.4)), s:back(seg(t,a,a+.45)) }; }
+function within(cx,cy,s,fn){ ctx.save(); ctx.translate(cx,cy); ctx.scale(s,s); ctx.translate(-cx,-cy); fn(); ctx.restore(); }
+// speedometer gauge 0..max
+function gauge(cx,cy,r,v,max,label,a=1,mark=null){ if(a<=0) return; ctx.save(); ctx.globalAlpha*=a; const A0=Math.PI*.8, A1=Math.PI*2.2, f=clamp(v/max), an=lerp(A0,A1,f);
+  ctx.lineCap='round'; ctx.strokeStyle='rgba(255,255,255,.18)'; ctx.lineWidth=20; ctx.beginPath(); ctx.arc(cx,cy,r,A0,A1); ctx.stroke();
+  ctx.strokeStyle=RED; ctx.lineWidth=20; ctx.shadowColor=RED; ctx.shadowBlur=18; ctx.beginPath(); ctx.arc(cx,cy,r,A0,an); ctx.stroke(); ctx.shadowBlur=0;
+  ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=3; for(let i=0;i<=10;i++){ const q=lerp(A0,A1,i/10); ctx.beginPath(); ctx.moveTo(cx+Math.cos(q)*(r-38),cy+Math.sin(q)*(r-38)); ctx.lineTo(cx+Math.cos(q)*(r-(i%5?50:62)),cy+Math.sin(q)*(r-(i%5?50:62))); ctx.stroke(); }
+  if(mark!=null){ const q=lerp(A0,A1,clamp(mark/max)); ctx.strokeStyle=WHITE; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(cx+Math.cos(q)*(r-14),cy+Math.sin(q)*(r-14)); ctx.lineTo(cx+Math.cos(q)*(r+22),cy+Math.sin(q)*(r+22)); ctx.stroke(); }
+  ctx.strokeStyle=WHITE; ctx.lineWidth=7; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(an)*(r-70),cy+Math.sin(an)*(r-70)); ctx.stroke();
+  ctx.fillStyle=WHITE; ctx.beginPath(); ctx.arc(cx,cy,13,0,7); ctx.fill();
+  text(fmt(v),cx,cy+r*.52,r*.34,WHITE,900); text(label,cx,cy+r*.52+r*.25,r*.1,WHITE,700,'center',.85,3); ctx.restore(); }
+function calendar(x,y,top,big,a,s=1){ if(a<=0) return; ctx.save(); ctx.globalAlpha*=a; within(x,y,s,()=>{ ctx.fillStyle='rgba(20,20,24,.92)'; rrect(x-130,y-150,260,300,22); ctx.fill(); ctx.lineWidth=4; ctx.strokeStyle=WHITE; ctx.stroke();
+  ctx.save(); rrect(x-130,y-150,260,300,22); ctx.clip(); ctx.fillStyle=RED; ctx.fillRect(x-130,y-150,260,70); ctx.restore(); text(top,x,y-115,30,WHITE,800,'center',1,3); text(big,x,y+40,104,WHITE,900); }); ctx.restore(); }
+function person(x,y,s,color){ ctx.save(); ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,y-30*s,11*s,0,7); ctx.fill(); rrect(x-12*s,y-17*s,24*s,30*s,10*s); ctx.fill(); ctx.restore(); }
+function check(x,y,s,color,k=1){ ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=7*s; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.beginPath(); const p=[[x-18*s,y],[x-5*s,y+14*s],[x+20*s,y-14*s]];
+  ctx.moveTo(...p[0]); const k1=clamp(k*2), k2=clamp(k*2-1); ctx.lineTo(lerp(p[0][0],p[1][0],k1),lerp(p[0][1],p[1][1],k1)); if(k2>0) ctx.lineTo(lerp(p[1][0],p[2][0],k2),lerp(p[1][1],p[2][1],k2)); ctx.stroke(); ctx.restore(); }
+
+// ---------------------------------------------------------------- the presenter (flat woopi guy)
+const SKIN='#f1cdb1', SHIRT='#7fae86', PANTS='#2f4a70', HAIR='#2b1d14', INK='#151515';
+function envAt(t){ const e=TL.env||[]; const k=t*30, i=Math.floor(k), f=k-i; const v=lerp(e[i]||0,e[i+1]||0,f); return clamp(Math.pow(clamp((Math.max(v,(e[i-1]||0)*.5)-.06)/.8),.75)); }
+const BL=[]; { let b=1.0; while(b<TL.total){ BL.push(b); b+=2.6+((b*31)%1.5); } }
+function blinkAt(t){ let v=0; BL.forEach(b=>{ const d=t-b; if(d>=0&&d<.18) v=Math.max(v,d<.07?d/.07:1-(d-.07)/.11); }); return v; }
+function limb(x0,y0,a1,l1,a2,l2,w,c1,c2){ const ex=x0+Math.cos(a1)*l1, ey=y0+Math.sin(a1)*l1, hx=ex+Math.cos(a2)*l2, hy=ey+Math.sin(a2)*l2;
+  ctx.lineCap='round'; ctx.strokeStyle=INK; ctx.lineWidth=w+6; ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(ex,ey); ctx.lineTo(hx,hy); ctx.stroke();
+  ctx.strokeStyle=c1; ctx.lineWidth=w; ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(ex,ey); ctx.stroke(); ctx.strokeStyle=c2; ctx.beginPath(); ctx.moveTo(ex,ey); ctx.lineTo(hx,hy); ctx.stroke();
+  ctx.fillStyle=SKIN; ctx.strokeStyle=INK; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(hx,hy,w*.62,0,7); ctx.fill(); ctx.stroke(); }
+const D=Math.PI/180;
+const POSES={ idle:{l:[100,95],r:[80,85]}, point:{l:[100,95],r:[-20,-35]}, wave:{l:[100,95],r:[-60,-110]}, think:{l:[100,95],r:[120,-120]}, open:{l:[150,170],r:[30,10]}, down:{l:[100,95],r:[45,20]} };
+function presenter(t,x,pose,k){ const s=1.0, y=FLOOR, sway=Math.sin(t*1.6)*2, talk=envAt(t), bob=Math.sin(t*2.2)*1.5;
+  const P=POSES[pose.name]||POSES.idle, Q=POSES[pose.from]||POSES.idle, m=(a,b)=>lerp(a,b,k);
+  const lA=[m(Q.l[0],P.l[0])*D,m(Q.l[1],P.l[1])*D], rA=[m(Q.r[0],P.r[0])*D,m(Q.r[1],P.r[1])*D];
+  if(pose.name==='wave'&&k>.6){ rA[1]+=Math.sin(t*10)*18*D; }
+  ctx.save(); ctx.translate(x+sway,0);
+  // shadow
+  ctx.fillStyle='rgba(255,255,255,.08)'; ctx.beginPath(); ctx.ellipse(0,y+4,80,10,0,0,7); ctx.fill();
+  // legs + shoes
+  [[-22],[22]].forEach(([dx])=>{ ctx.fillStyle=PANTS; ctx.strokeStyle=INK; ctx.lineWidth=4; rrect(dx-15,y-110,30,100,10); ctx.fill(); ctx.stroke(); ctx.fillStyle=WHITE; rrect(dx-20,y-16,dx<0?44:44,18,8); ctx.fill(); ctx.stroke(); });
+  // torso
+  const ty=y-230+bob; ctx.fillStyle=SHIRT; ctx.strokeStyle=INK; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(-58,ty+20); ctx.quadraticCurveTo(-60,ty,-36,ty); ctx.lineTo(36,ty); ctx.quadraticCurveTo(60,ty,58,ty+20); ctx.lineTo(44,ty+128); ctx.lineTo(-44,ty+128); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#2a2a2a'; ctx.fillRect(-45,ty+118,90,12);
+  // arms
+  limb(-50,ty+16,lA[0],62,lA[1],56,22,SHIRT,SKIN); limb(50,ty+16,rA[0],62,rA[1],56,22,SHIRT,SKIN);
+  // neck + head
+  const hy=ty-58+talk*1.5, tilt=Math.sin(t*1.3)*.04+talk*.03*Math.sin(t*6);
+  ctx.fillStyle=SKIN; ctx.fillRect(-11,ty-16,22,20);
+  ctx.save(); ctx.translate(0,hy); ctx.rotate(tilt);
+  ctx.fillStyle=SKIN; ctx.strokeStyle=INK; ctx.lineWidth=4; ctx.beginPath(); ctx.ellipse(0,0,50,54,0,0,7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=HAIR; ctx.beginPath(); ctx.moveTo(-52,-4); ctx.bezierCurveTo(-56,-70,56,-70,52,-4); ctx.bezierCurveTo(36,-30,-30,-34,-52,-4); ctx.fill();
+  // glasses
+  ctx.strokeStyle=INK; ctx.lineWidth=4; rrect(-40,-12,32,26,6); ctx.stroke(); rrect(8,-12,32,26,6); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-8,-2); ctx.lineTo(8,-2); ctx.stroke();
+  // eyes + blink
+  const b=blinkAt(t); ctx.fillStyle=INK; [-24,24].forEach(ex=>{ ctx.beginPath(); ctx.ellipse(ex,1,4.5,6*(1-b*.9)+.6,0,0,7); ctx.fill(); });
+  // blush
+  ctx.strokeStyle='#e7837a'; ctx.lineWidth=3; [[-34,24],[28,24]].forEach(([bx,by])=>{ ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(bx+5,by-6); ctx.moveTo(bx+7,by); ctx.lineTo(bx+12,by-6); ctx.stroke(); });
+  // mouth: opens with the voice
+  if(talk>.05){ ctx.fillStyle='#5a1f22'; ctx.beginPath(); ctx.ellipse(0,32,9+talk*4,2+talk*9,0,0,7); ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=3; ctx.stroke(); }
+  else { ctx.strokeStyle=INK; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(-9,32); ctx.quadraticCurveTo(0,38,9,32); ctx.stroke(); }
+  ctx.restore(); ctx.restore(); }
+function poseAt(t){ // which pose, blended over 0.35 s
+  const keys=[[0,'wave'],[1.8,'idle'],[3.9,'think'],[8.2,'point'],[21.2,'point'],[28.0,'point'],[40.0,'point'],[52.0,'open'],[54.5,'point'],[62.4,'point'],[71.2,'point'],[78.8,'open'],[82.5,'idle'],[86.2,'point'],[89.5,'wave']];
+  let i=0; while(i+1<keys.length&&t>=keys[i+1][0]) i++; const prev=i>0?keys[i-1][1]:'idle'; return {name:keys[i][1],from:prev,k:eio(seg(t,keys[i][0],keys[i][0]+.35))}; }
+
+// ---------------------------------------------------------------- scenes
+const HEAD={hook:['10,000 STEPS?',RED],origin:['WHERE IT CAME FROM',WHITE],average:['HALF THE GOAL',RED],study:['47,000 ADULTS',WHITE],sweet:['THE SWEET SPOT',RED],
+  thousand:['+1,000 STEPS',RED],start:['START SMALL',WHITE],meals:['WALK AFTER MEALS',WHITE],recap:['THE TAKEAWAY',RED],cta:['HOW MANY TODAY?',RED]};
+const PILL={hook:'DAILY STEPS · HEALTH',origin:'1965 · JAPAN',average:'AVERAGE ADULT',study:'LANCET PUBLIC HEALTH · 2022',sweet:'BENEFIT BY AGE',thousand:'EUR J PREV CARDIOLOGY · 2023',start:'+1,000 STEPS ≈ 10 MIN',meals:'BLOOD SUGAR',recap:'WOOPI · HEALTH & WELLNESS',cta:'COMMENT BELOW'};
+const ORDER=TL.scenes.map(s=>s.id);
+function sceneAlpha(id,t){ const s=SC[id]; return clamp(seg(t,s.start-.05,s.start+.35))*(1-seg(t,s.end-.35,s.end)); }
+// benefit curve: steps (2k..14k) -> relative benefit; steep then flat
+const CH={x:900,y:300,w:820,h:440}; const cx=st=>CH.x+(st-2000)/12000*CH.w, cyv=v=>CH.y+CH.h-v*CH.h; const ben=s=>1-Math.exp(-(s-2000)/3200);
+function chart(t,draw,alpha){ if(alpha<=0) return; ctx.save(); ctx.globalAlpha*=alpha;
+  ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(CH.x,CH.y); ctx.lineTo(CH.x,CH.y+CH.h); ctx.lineTo(CH.x+CH.w,CH.y+CH.h); ctx.stroke();
+  [2000,4000,6000,8000,10000,12000,14000].forEach(s=>{ text((s/1000)+'k',cx(s),CH.y+CH.h+34,26,GREY,700); });
+  text('STEPS / DAY',CH.x+CH.w,CH.y+CH.h+74,22,GREY,700,'right',1,3); text('HEALTH BENEFIT',CH.x-6,CH.y-28,22,GREY,700,'left',1,3);
+  ctx.strokeStyle=RED; ctx.lineWidth=8; ctx.lineCap='round'; ctx.shadowColor=RED; ctx.shadowBlur=14; ctx.beginPath();
+  const end=lerp(2000,14000,clamp(draw)); for(let s=2000;s<=end;s+=100){ const X=cx(s), Y=cyv(ben(s)*.92); s===2000?ctx.moveTo(X,Y):ctx.lineTo(X,Y); } ctx.stroke(); ctx.shadowBlur=0; ctx.restore(); }
+
+function render(t){
+  ctx.drawImage(stC,0,0);
+  const cur=ORDER.find(id=>t>=SC[id].start&&t<SC[id].end)||'cta';
+  // headline + context pill
+  ORDER.forEach(id=>{ const a=sceneAlpha(id,t); if(a<=0) return; const [h,c]=HEAD[id], p=back(seg(t,SC[id].start,SC[id].start+.5));
+    within(960,110,lerp(.85,1,clamp(p,0,1.2)),()=>text(h,960,110,92,c,900,'center',a)); pill(PILL[id],960,980,a*seg(t,SC[id].start+.3,SC[id].start+.7)); });
+
+  // HOOK: gauge sweeps to 10,000, then a question mark
+  { const a=sceneAlpha('hook',t); if(a>0){ const v=10000*eio(seg(t,.6,2.6)); gauge(1250,560,250,v,10000,'STEPS PER DAY',a);
+      const q=pop(when('hook','where'),0,t); if(t>when('hook','where')) within(1620,330,q.s,()=>{ ctx.globalAlpha=a; ctx.fillStyle=RED; rrect(1570,280,100,100,22); ctx.fill(); text('?',1620,332,80,WHITE,900); }); } }
+  // ORIGIN: 1965 calendar, the manpo-kei pedometer, catchy name not science
+  { const a=sceneAlpha('origin',t); if(a>0){ const c1=pop(SC.origin.start+.2,0,t); calendar(800,520,'JAPAN','1965',a*c1.a,clamp(c1.s,0,1.2));
+      const pd=pop(when('origin','pedometer')-.2,0,t); if(t>when('origin','pedometer')-.2){ ctx.save(); ctx.globalAlpha=a*pd.a; within(1200,520,clamp(pd.s,0,1.2),()=>{
+        ctx.fillStyle='#1b1b20'; rrect(1070,360,260,330,60); ctx.fill(); ctx.lineWidth=5; ctx.strokeStyle=WHITE; ctx.stroke(); ctx.fillStyle='#0c0f0c'; rrect(1105,420,190,90,14); ctx.fill(); ctx.strokeStyle=RED; ctx.lineWidth=3; ctx.stroke();
+        text(fmt(Math.min(10000,10000*eio(seg(t,when('origin','pedometer'),when('origin','pedometer')+1.8)))).replace(',',''),1200,467,58,RED,800);
+        ctx.fillStyle=RED; ctx.beginPath(); ctx.arc(1200,600,30,0,7); ctx.fill(); }); ctx.restore();
+        text('MANPO-KEI',1200,750,44,WHITE,900,'center',a*pd.a,4); }
+      const tr=[['MAN','10,000'],['PO','STEPS'],['KEI','METER']]; tr.forEach(([j,e],i)=>{ const p=pop(when('origin','means')+.2+i*.45,0,t); if(t>when('origin','means')+.2+i*.45) within(1620,420+i*110,clamp(p.s,0,1.2),()=>{ text(j+' =',1580,420+i*110,36,GREY,800,'right',a*p.a); text(e,1600,420+i*110,40,WHITE,900,'left',a*p.a); }); });
+      if(t>when('origin','catchy')) pill('A CATCHY NAME, NOT SCIENCE',1250,840,a*eout(seg(t,when('origin','catchy'),when('origin','catchy')+.4)),WHITE,RED,26); } }
+  // AVERAGE: needle settles at ~5,000, ghost mark at 10,000, ½ badge
+  { const a=sceneAlpha('average',t); if(a>0){ const v=lerp(0,5000,eio(seg(t,SC.average.start+.2,when('average','five')+.6)));
+      gauge(1250,560,250,v,10000,'AVERAGE STEPS / DAY',a,t>when('average','half')-.2?10000:null);
+      if(t>when('average','half')-.2){ const p=pop(when('average','half')-.2,0,t); within(1620,330,clamp(p.s,0,1.2),()=>{ ctx.globalAlpha=a; ctx.fillStyle=RED; ctx.beginPath(); ctx.arc(1620,330,62,0,7); ctx.fill(); text('½',1620,334,72,WHITE,900); }); } } }
+  // STUDY: crowd of people icons (47 × 1,000) with a counter, then the benefit curve
+  { const a=sceneAlpha('study',t); if(a>0){ const c0=when('study','forty'), cEnd=c0+1.4, ch=SC.study.start+7.4;
+      const crowdA=a*(1-seg(t,ch-.4,ch)); if(crowdA>0){ for(let i=0;i<47;i++){ const ti=lerp(c0-.6,cEnd,i/47); if(t<ti) continue; const k=back(seg(t,ti,ti+.3)); const col=i%10, row=Math.floor(i/10);
+          ctx.save(); ctx.globalAlpha=crowdA; within(1000+col*70,380+row*90,clamp(k,0,1.2),()=>person(1000+col*70,380+row*90,1.6,i%5===0?RED:WHITE)); ctx.restore(); }
+        text(fmt(47000*eio(seg(t,c0-.6,cEnd))),1310,840,84,WHITE,900,'center',crowdA); text('ADULTS',1310,900,26,GREY,700,'center',crowdA,4); }
+      chart(t,seg(t,ch,when('study','level')+.6),a*seg(t,ch-.2,ch+.3));
+      if(t>when('study','level')){ const k=eout(seg(t,when('study','level'),when('study','level')+.5)); pill('LEVELS OFF',cx(12500),cyv(.98)-40,a*k,WHITE,null,22); } } }
+  // SWEET: chart with age bands
+  { const a=sceneAlpha('sweet',t); if(a>0){ chart(t,1,a);
+      const b1=eout(seg(t,when('sweet','eight')-.3,when('sweet','eight')+.4)); if(b1>0){ ctx.save(); ctx.globalAlpha=a*b1*.28; ctx.fillStyle=RED; ctx.fillRect(cx(8000),CH.y,cx(10000)-cx(8000),CH.h); ctx.restore(); pill('UNDER 60 · 8–10K',cx(9000),CH.y-70,a*b1,WHITE,RED,22); }
+      const b2=eout(seg(t,when('sweet','six')-.3,when('sweet','six')+.4)); if(b2>0){ ctx.save(); ctx.globalAlpha=a*b2*.16; ctx.fillStyle=WHITE; ctx.fillRect(cx(6000),CH.y,cx(8000)-cx(6000),CH.h); ctx.restore(); pill('OVER 60 · 6–8K',cx(7000),CH.y+CH.h-40,a*b2,WHITE,null,22); }
+      if(t>when('sweet','past')){ const k=eout(seg(t,when('sweet','past'),when('sweet','past')+.5)); ctx.save(); ctx.globalAlpha=a*k; ctx.strokeStyle=WHITE; ctx.lineWidth=4; ctx.setLineDash([10,10]); ctx.beginPath(); ctx.moveTo(cx(10500),cyv(.86)); ctx.lineTo(cx(13800),cyv(.86)); ctx.stroke(); ctx.restore(); text('SMALLER EXTRA BENEFIT',cx(12100),cyv(.86)+44,22,GREY,800,'center',a*k,2); } } }
+  // THOUSAND: +1,000 steps -> -15% risk
+  { const a=sceneAlpha('thousand',t); if(a>0){ const p1=pop(when('thousand','every'),0,t), p2=pop(when('thousand','fifteen')-.2,0,t);
+      if(t>when('thousand','every')) within(980,520,clamp(p1.s,0,1.2),()=>{ ctx.globalAlpha=a; ctx.lineWidth=5; ctx.strokeStyle=WHITE; rrect(820,400,320,240,26); ctx.stroke(); text('+1,000',980,500,88,WHITE,900); text('STEPS / DAY',980,575,26,GREY,700,'center',1,4); });
+      if(t>when('thousand','linked')){ const k=eout(seg(t,when('thousand','linked'),when('thousand','linked')+.5)); ctx.save(); ctx.globalAlpha=a*k; ctx.strokeStyle=RED; ctx.lineWidth=8; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(1170,520); ctx.lineTo(1170+150*k,520); ctx.stroke(); ctx.beginPath(); ctx.moveTo(1300*1,490); ctx.lineTo(1330,520); ctx.lineTo(1300,550); if(k>.9) ctx.stroke(); ctx.restore(); }
+      if(t>when('thousand','fifteen')-.2) within(1560,520,clamp(p2.s,0,1.2),()=>{ ctx.globalAlpha=a; ctx.fillStyle=RED; rrect(1380,400,360,240,26); ctx.fill(); text('−'+Math.round(15*eout(seg(t,when('thousand','fifteen')-.2,when('thousand','fifteen')+.6)))+'%',1560,500,96,WHITE,900); text('RISK OF DYING EARLY',1560,575,24,WHITE,700,'center',1,3); }); } }
+  // START: 3,000 -> 4,000 (not straight to 10,000), about 10 minutes
+  { const a=sceneAlpha('start',t); if(a>0){ const bars=[[3000,'NOW'],[4000,'+1,000'],[10000,'OVERNIGHT?']]; bars.forEach(([v,l],i)=>{ const ti=[SC.start.start+.3,when('start','add'),when('start','ten thousand')][i]; if(t<ti) return; const k=eout(seg(t,ti,ti+.5));
+        const x=860+i*240, h=v/10000*420*k; ctx.save(); ctx.globalAlpha=a*(i===2?.55:1); ctx.fillStyle=i===1?RED:'rgba(255,255,255,.85)'; rrect(x,FLOOR-40-h,170,h,12); ctx.fill(); ctx.restore();
+        text(fmt(v),x+85,FLOOR-80-h,40,WHITE,900,'center',a*k); text(l,x+85,FLOOR-15,22,GREY,700,'center',a*k,3);
+        if(i===2&&t>when('start','add')){ const c=eout(seg(t,when('start','add'),when('start','add')+.4)); ctx.save(); ctx.globalAlpha=a*c; ctx.strokeStyle=RED; ctx.lineWidth=10; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(x-10,FLOOR-40-h); ctx.lineTo(x+180,FLOOR-40); ctx.moveTo(x+180,FLOOR-40-h); ctx.lineTo(x-10,FLOOR-40); ctx.stroke(); ctx.restore(); } });
+      if(t>when('start','minutes')-.4){ const p=pop(when('start','minutes')-.4,0,t); within(1720,330,clamp(p.s,0,1.2),()=>{ ctx.globalAlpha=a; ctx.lineWidth=6; ctx.strokeStyle=WHITE; ctx.beginPath(); ctx.arc(1720,330,70,0,7); ctx.stroke();
+          ctx.strokeStyle=RED; ctx.lineWidth=12; ctx.beginPath(); ctx.arc(1720,330,70,-Math.PI/2,-Math.PI/2+Math.PI*2*eout(seg(t,when('start','minutes'),when('start','minutes')+1))); ctx.stroke(); text('≈10',1720,322,46,WHITE,900); text('MIN',1720,362,20,GREY,700,'center',1,3); }); } } }
+  // MEALS: post-meal blood sugar, with and without a short walk
+  { const a=sceneAlpha('meals',t); if(a>0){ const X0=900, Y0=760, W=820, H=380;
+      ctx.save(); ctx.globalAlpha=a; ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(X0,Y0-H); ctx.lineTo(X0,Y0); ctx.lineTo(X0+W,Y0); ctx.stroke(); ctx.restore();
+      text('BLOOD SUGAR',X0-6,Y0-H-28,22,GREY,700,'left',a,3); text('AFTER A MEAL →',X0+W,Y0+34,22,GREY,700,'right',a,3);
+      const curve=(k,peak,col,dash)=>{ ctx.save(); ctx.globalAlpha=a; ctx.strokeStyle=col; ctx.lineWidth=7; ctx.lineCap='round'; if(dash) ctx.setLineDash([14,12]); ctx.beginPath();
+        for(let i=0;i<=100*k;i++){ const u=i/100, y=Y0-40-peak*Math.exp(-Math.pow((u-.3)/.16,2))*H*.8; i?ctx.lineTo(X0+u*W,y):ctx.moveTo(X0+u*W,y); } ctx.stroke(); ctx.restore(); };
+      curve(eio(seg(t,SC.meals.start+.4,SC.meals.start+1.8)),1,RED,false); text('NO WALK',X0+.3*W,Y0-40-H*.8-30,24,RED,800,'center',a*seg(t,SC.meals.start+1.2,SC.meals.start+1.6),2);
+      if(t>when('meals','few')-.3){ const k=eio(seg(t,when('meals','few')-.3,when('meals','few')+1.2)); curve(k,.6,WHITE,true); text('SHORT WALK',X0+.42*W,Y0-40-H*.48-30,24,WHITE,800,'left',a*seg(t,when('meals','few')+.5,when('meals','few')+.9),2); }
+      if(t>when('meals','lower')){ const p=eout(seg(t,when('meals','lower'),when('meals','lower')+.4)); pill('SMALLER SPIKE',X0+W-140,Y0-H+20,a*p,WHITE,RED,22); } } }
+  // RECAP: three checks
+  { const a=sceneAlpha('recap',t); if(a>0){ const rows=[['START WHERE YOU ARE','start'],['ADD 1,000 STEPS','add'],['KEEP MOVING','keep']];
+      rows.forEach(([s,w],i)=>{ const ti=when('recap',w)-.2; if(t<ti) return; const k=eout(seg(t,ti,ti+.4)), y=380+i*150; ctx.save(); ctx.globalAlpha=a*k; ctx.translate((1-k)*60,0);
+        ctx.lineWidth=4; ctx.strokeStyle='rgba(255,255,255,.8)'; rrect(860,y-55,860,110,22); ctx.stroke(); ctx.fillStyle=RED; ctx.beginPath(); ctx.arc(930,y,34,0,7); ctx.fill(); check(930,y,1,WHITE,seg(t,ti+.2,ti+.6)); text(s,990,y+2,48,WHITE,900,'left'); ctx.restore(); });
+      if(t<when('recap','start')-.3){ const k=eout(seg(t,SC.recap.start+.2,SC.recap.start+.6)); text('NOT EXACTLY.',1290,520,96,RED,900,'center',a*k*(1-seg(t,when('recap','start')-.6,when('recap','start')-.3))); } } }
+  // CTA: steps counter in a comment bubble, follow button
+  { const a=sceneAlpha('cta',t); if(a>0){ const p=pop(SC.cta.start+.2,0,t); within(1290,470,clamp(p.s,0,1.2),()=>{ ctx.globalAlpha=a; ctx.lineWidth=5; ctx.strokeStyle=WHITE; rrect(1000,330,580,240,34); ctx.stroke(); ctx.beginPath(); ctx.moveTo(1080,570); ctx.lineTo(1060,630); ctx.lineTo(1140,570); ctx.stroke();
+        text(fmt(Math.round(8231*eout(seg(t,SC.cta.start+.4,SC.cta.start+2.4)))),1290,440,100,WHITE,900); text('STEPS TODAY',1290,515,26,GREY,700,'center',1,4); });
+      if(t>when('cta','follow')-.3){ const f=pop(when('cta','follow')-.3,0,t); within(1290,760,clamp(f.s,0,1.2),()=>pill('FOLLOW FOR MORE  ›',1290,760,a,WHITE,RED,34)); } } }
+
+  // presenter
+  const ps=poseAt(t); presenter(t,430,ps,ps.k);
+  // fades
+  ctx.fillStyle=`rgba(0,0,0,${t<.25?1-seg(t,0,.25):seg(t,TL.total-.6,TL.total)})`; ctx.fillRect(0,0,1920,1080);
+}
+window.render=render;
+const S=k=>Object.keys(SC).length;
+window.POPS=[when('hook','where'),when('origin','catchy'),when('average','half'),when('sweet','eight'),when('sweet','six'),when('thousand','fifteen'),when('start','minutes'),when('meals','lower'),when('recap','keep'),when('cta','follow')];
+window.CLICKS=[when('origin','means')+.2,when('origin','means')+.65,when('origin','means')+1.1,when('recap','start'),when('recap','add')];
+window.CONFS=[]; window.SWAPS=TL.scenes.slice(1).map(s=>s.start); window.WORDS=[]; window.XP=[when('thousand','every')];
+window.DRAWS=[];
+document.fonts.ready.then(()=>{ stage(); render(0); window.READY=true; });
+if(!location.search.includes('render')){ const t0=performance.now(); (function loop(){ if(window.READY) render(((performance.now()-t0)/1000)%TL.total); requestAnimationFrame(loop); })(); }
+</script></body></html>
