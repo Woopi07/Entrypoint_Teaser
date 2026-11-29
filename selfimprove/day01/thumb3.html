@@ -190,7 +190,7 @@ const mk=(w,h)=>{ const c=document.createElement('canvas'); c.width=w; c.height=
 function panel(draw){ const [c,x]=mk(560,330); draw(x); return c; }
 const P1=panel(x=>{ x.fillStyle='#0d0d10'; x.fillRect(0,0,560,330); x.strokeStyle='rgba(255,255,255,.08)'; for(let i=0;i<560;i+=40){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,330); x.stroke(); }
   x.strokeStyle=RED; x.lineWidth=12; x.lineCap='round'; x.shadowColor=RED; x.shadowBlur=24; x.beginPath(); for(let i=0;i<=100;i++){ const u=i/100, y=300-(Math.pow(1.01,u*365)-1)/36.8*250; i?x.lineTo(30+u*500,y):x.moveTo(30,y); } x.stroke(); x.shadowBlur=0;
-  x.font=`900 120px ${FONT}`; x.fillStyle=WHITE; x.textBaseline='top'; x.fillText('37×',40,30); });
+  x.fillStyle=WHITE; x.shadowColor=RED; x.shadowBlur=20; x.beginPath(); x.arc(530,50,16,0,7); x.fill(); });
 const P2=panel(x=>{ const g=x.createLinearGradient(0,0,0,330); g.addColorStop(0,'#cfe8ff'); g.addColorStop(1,'#7fb6e8'); x.fillStyle=g; x.fillRect(0,0,560,330);
   x.fillStyle='rgba(255,255,255,.9)'; x.strokeStyle='#2b5d8a'; x.lineWidth=6; x.beginPath(); x.roundRect(250,120,150,150,20); x.fill(); x.stroke(); x.fillStyle='rgba(255,255,255,.6)'; x.beginPath(); x.ellipse(325,285,150,22,0,0,7); x.fill();
   x.strokeStyle='#1d1d22'; x.lineWidth=8; x.beginPath(); x.roundRect(90,40,50,230,25); x.stroke(); x.fillStyle=RED; x.beginPath(); x.arc(115,275,38,0,7); x.fill(); x.fillRect(103,110,24,160);
@@ -211,15 +211,21 @@ function drawThumb(){
   ctx.save(); ctx.globalAlpha=.12; ctx.strokeStyle='#fff'; ctx.lineWidth=2; for(let i=-20;i<20;i++){ ctx.beginPath(); ctx.moveTo(960,540); ctx.lineTo(960+Math.cos(i/20*Math.PI)*2000,540+Math.sin(i/20*Math.PI)*2000); ctx.stroke(); } ctx.restore();
   tilted(P1,340,260,560,330,.07,-.03); tilted(P3,330,800,560,330,-.06,.03); tilted(P2,1580,260,560,330,-.07,.03); tilted(P4,1590,800,560,330,.06,-.03);
   // presenter, big, centred, grinning
-  ctx.save(); ctx.translate(960,1330-860*3.3); ctx.scale(3.3,3.3); presenter(2.0,0,{name:'hold',from:'hold',k:1},1); ctx.restore();
+  ctx.save(); ctx.translate(960,1400-860*3.3); ctx.scale(3.3,3.3); presenter(2.0,0,{name:'hold',from:'hold',k:1},1); ctx.restore();
   // the glowing 1% tile held in both hands
-  const tx=960, ty=860, S=320; ctx.save(); ctx.shadowColor='rgba(255,60,60,.9)'; ctx.shadowBlur=70; ctx.fillStyle='#141418'; ctx.beginPath(); ctx.roundRect(tx-S/2,ty-S/2,S,S,44); ctx.fill(); ctx.restore();
+  const tx=960, ty=905, S=300; ctx.save(); ctx.shadowColor='rgba(255,60,60,.9)'; ctx.shadowBlur=70; ctx.fillStyle='#141418'; ctx.beginPath(); ctx.roundRect(tx-S/2,ty-S/2,S,S,44); ctx.fill(); ctx.restore();
   ctx.fillStyle='#0a0a0c'; ctx.beginPath(); ctx.roundRect(tx-S/2,ty+S/2-30,S,30,[0,0,44,44]); ctx.fill();
   ctx.lineWidth=8; ctx.strokeStyle=RED; ctx.beginPath(); ctx.roundRect(tx-S/2,ty-S/2,S,S,44); ctx.stroke();
   ctx.save(); ctx.font=`900 190px ${FONT}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.letterSpacing='-8px'; ctx.fillStyle=WHITE; ctx.shadowColor=RED; ctx.shadowBlur=30; ctx.fillText('1%',tx+6,ty+10); ctx.restore();
   // fingers wrapped over the tile edges
   [[tx-S/2,1],[tx+S/2,-1]].forEach(([x,sx])=>{ for(let i=0;i<3;i++){ const y=ty-40+i*42; ctx.fillStyle=SKIN; ctx.strokeStyle=INK; ctx.lineWidth=7; ctx.beginPath(); ctx.roundRect(x-(sx>0?36:-4)-(sx>0?0:32),y,40,34,16); ctx.fill(); ctx.stroke(); } });
   [[tx-S/2-10,ty+60],[tx+S/2+10,ty+60]].forEach(([x,y])=>{ ctx.fillStyle=SKIN; ctx.strokeStyle=INK; ctx.lineWidth=7; ctx.beginPath(); ctx.ellipse(x,y,44,52,0,0,7); ctx.fill(); ctx.stroke(); });
+  // headline
+  ctx.save(); ctx.translate(960,150); ctx.rotate(-.035); ctx.font=`900 190px ${FONT}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.letterSpacing='-6px'; ctx.lineJoin='round';
+  const w1=ctx.measureText('37× ').width, w2=ctx.measureText('BETTER').width, x0=-(w1+w2)/2;
+  ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=30; ctx.shadowOffsetY=10; ctx.lineWidth=26; ctx.strokeStyle='#111'; ctx.textAlign='left';
+  ctx.strokeText('37× ',x0,0); ctx.strokeText('BETTER',x0+w1,0); ctx.shadowColor='transparent';
+  ctx.fillStyle='#ffd23f'; ctx.fillText('37× ',x0,0); ctx.fillStyle='#fff'; ctx.fillText('BETTER',x0+w1,0); ctx.restore();
 }
 document.fonts.ready.then(()=>{ drawThumb(); window.READY=true; });
 </script></body></html>
