@@ -108,7 +108,7 @@ BEAT = 60 / BPM
 BAR = 4 * BEAT
 PROG = [(48, [60, 64, 67, 72]), (43, [59, 62, 67, 71]), (45, [60, 64, 69, 72]), (41, [60, 65, 69, 72])]  # C G Am F
 intro_end = tl['scenes'][1]['start']
-outro = [s for s in tl['scenes'] if s['id'] == 'outro'][0]['start']
+outro = next((s['start'] for s in tl['scenes'] if s['id'] in ('outro', 'cta')), tl['scenes'][-1]['start'])
 t, bar = 0.0, 0
 while t < DUR:
     root, ch = PROG[bar % 4]
