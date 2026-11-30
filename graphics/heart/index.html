@@ -1,0 +1,95 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Heart post</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1080px;overflow:hidden;background:#fff}
+#c{position:absolute;left:0;top:0;width:1080px;height:640px}
+#card{position:absolute;left:0;top:640px;width:1080px;height:440px;background:#fff;padding:44px 40px 0}
+#msg{font:900 52px/1.32 Inter,"DejaVu Sans",sans-serif;color:#111;letter-spacing:-.5px}
+#who{display:flex;align-items:center;gap:22px;margin-top:34px}
+#av{width:92px;height:92px;border-radius:50%;overflow:hidden;background:#2f6fd6;border:5px solid #fff;box-shadow:0 0 0 4px #4caf50}
+#handle{font:500 32px Inter,sans-serif;color:#666;margin-top:2px}
+#av canvas{width:92px;height:92px}
+#name{font:600 46px Inter,sans-serif;color:#111}
+</style></head><body>
+<canvas id="c" width="1080" height="640"></canvas>
+<div id="card"><div id="msg">Sana lahat ng effort mo ngayong taon ay doble ang balik ngayong December! Claim it! 🙏</div>
+<div id="who"><div id="av"><img src="logo.png" style="width:92px;height:92px;display:block"></div><div><div id="name">Woopi</div><div id="handle">@Woopi.roblox</div></div></div></div>
+<script type="module">
+import * as THREE from './node_modules/three/build/three.module.js';
+const $=id=>document.getElementById(id);
+let rs=7; const rnd=()=>{ rs=(rs*16807)%2147483647; return rs/2147483647; };
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true}); renderer.setPixelRatio(1); renderer.setSize(1080,640,false);
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xb8c2c4);
+const camera=new THREE.PerspectiveCamera(42,1080/640,.1,100);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8a7a,1.5)); const sun=new THREE.DirectionalLight(0xfff4e6,2.2); sun.position.set(3,8,8); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); scene.add(sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:0,...o});
+function box(w,h,d,mat,x,y,z,parent=scene,r=0){ const g=r?roundBox(w,h,d,r):new THREE.BoxGeometry(w,h,d); const m=new THREE.Mesh(g,mat); m.position.set(x,y,z); m.castShadow=m.receiveShadow=true; parent.add(m); return m; }
+function roundBox(w,h,d,r){ const s=new THREE.Shape(), x=-w/2, y=-h/2; s.moveTo(x+r,y); s.lineTo(x+w-r,y); s.quadraticCurveTo(x+w,y,x+w,y+r); s.lineTo(x+w,y+h-r); s.quadraticCurveTo(x+w,y+h,x+w-r,y+h); s.lineTo(x+r,y+h); s.quadraticCurveTo(x,y+h,x,y+h-r); s.lineTo(x,y+r); s.quadraticCurveTo(x,y,x+r,y);
+  const g=new THREE.ExtrudeGeometry(s,{depth:d-2*r,bevelEnabled:true,bevelThickness:r,bevelSize:r*.9,bevelSegments:3,curveSegments:6}); g.translate(0,0,-(d-2*r)/2); return g; }
+function canvasTex(w,h,fn){ const c=document.createElement('canvas'); c.width=w; c.height=h; fn(c.getContext('2d')); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+function sign(text,w,h,bg,fg,size){ return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:canvasTex(512,Math.round(512*h/w),x=>{ x.fillStyle=bg; x.fillRect(0,0,512,512); x.fillStyle=fg; x.font=`900 ${size}px Inter, sans-serif`; x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,256,256*h/w); })})); }
+const tileTex=(a,b)=>{ const t=canvasTex(512,512,x=>{ for(let i=0;i<8;i++) for(let j=0;j<8;j++){ x.fillStyle=(i+j)%2?a:b; x.fillRect(i*64,j*64,64,64); } }); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(5,5); return t; };
+
+// ---------------------------------------------------------------- blocky characters
+function faceTex(draw){ return canvasTex(256,256,x=>{ x.clearRect(0,0,256,256); x.strokeStyle='#111'; x.fillStyle='#111'; x.lineCap='round'; x.lineWidth=12; draw(x); }); }
+function avatar(o){ const g=new THREE.Group(); scene.add(g);
+  const skin=M(o.skin||0xf5cd30), shirt=M(o.shirt), pants=M(o.pants);
+  const torso=box(2,2,1,shirt,0,3,0,g,.12); const hips=new THREE.Group(); g.add(hips);
+  const legL=new THREE.Group(); legL.position.set(-.5,2,0); g.add(legL); box(.95,2,.95,pants,0,-1,0,legL,.1);
+  const legR=new THREE.Group(); legR.position.set(.5,2,0); g.add(legR); box(.95,2,.95,pants,0,-1,0,legR,.1);
+  const armL=new THREE.Group(); armL.position.set(-1.5,3.9,0); g.add(armL); box(.95,2,.95,o.sleeve?M(o.sleeve):skin,0,-.9,0,armL,.12);
+  const armR=new THREE.Group(); armR.position.set(1.5,3.9,0); g.add(armR); box(.95,2,.95,o.sleeve?M(o.sleeve):skin,0,-.9,0,armR,.12);
+  const head=new THREE.Group(); head.position.set(0,4.75,0); g.add(head);
+  const hm=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,1.2,32),skin); hm.castShadow=true; head.add(hm);
+  [-.6,.6].forEach(y=>{ const cap=new THREE.Mesh(new THREE.SphereGeometry(.62,32,12,0,Math.PI*2,y<0?Math.PI/2:0,Math.PI/2),skin); cap.scale.y=.35; cap.position.y=y; head.add(cap); });
+  const ft=[faceTex(x=>o.face(x,false)),faceTex(x=>o.face(x,true))]; const face=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.1),new THREE.MeshBasicMaterial({map:ft[0],transparent:true})); face.position.set(0,0,.63); head.add(face);
+  if(o.extra) o.extra({g,torso,head,armL,armR,skin});
+  return {g,head,armL,armR,legL,legR,face,ft,torso}; }
+const eyes=(x,y=110,s=16)=>{ x.beginPath(); x.arc(92,y,s,0,7); x.arc(164,y,s,0,7); x.fill(); };
+const smile=(x,w=50,y=160,open)=>{ if(open){ x.beginPath(); x.arc(128,y-10,w*.6,0,Math.PI); x.fill(); } else { x.beginPath(); x.arc(128,y-30,w,.2*Math.PI,.8*Math.PI); x.stroke(); } };
+const flat=(x,open)=>{ if(open){ x.beginPath(); x.ellipse(128,170,22,16,0,0,7); x.fill(); } else { x.beginPath(); x.moveTo(100,170); x.lineTo(156,170); x.stroke(); } };
+const hair=(col,h=.28,y=.8,w=1.3)=>({head})=>{ const m=box(w,h,w,M(col),0,y,0,head,.15); return m; };
+const CAST=[
+  {name:'WOOPI',sub:'calm. always in chaos.',skin:0xf2c9a6,shirt:0xf4f4f2,pants:0x2b3550,sleeve:0xf4f4f2,
+   face:(x,open)=>{ eyes(x,112,12); x.lineWidth=8; x.strokeRect(60,86,62,52); x.strokeRect(134,86,62,52); x.beginPath(); x.moveTo(122,108); x.lineTo(134,108); x.stroke(); x.lineWidth=10; flat(x,open); },
+   extra:o=>{ hair(0x2b1d14)(o); box(1.3,.7,.28,M(0x2b1d14),0,.5,-.55,o.head,.12); const c=M(0xc9a227); box(.12,.5,.06,c,0,.35,.53,o.torso); box(.32,.1,.06,c,0,.48,.53,o.torso); }},
+  {name:'TAG-LISH GUY',sub:'half English, half Tagalog.',skin:0xd9a074,shirt:0xff7a1a,pants:0x1f6fd1,
+   face:(x,open)=>{ eyes(x,110,17); smile(x,56,160,open); },
+   extra:o=>{ const cap=M(0xe53935); box(1.4,.35,1.4,cap,0,.82,0,o.head,.12); box(1.1,.1,.8,cap,0,.68,.9,o.head,.05); }},
+  {name:'PROF. VEST',sub:'strict outside, soft inside.',skin:0xf0c49e,shirt:0xffffff,pants:0x24262e,sleeve:0xffffff,
+   face:(x,open)=>{ eyes(x,112,13); x.lineWidth=8; x.beginPath(); x.moveTo(70,82); x.lineTo(112,92); x.moveTo(186,82); x.lineTo(144,92); x.stroke(); x.lineWidth=10; flat(x,open); },
+   extra:o=>{ box(2.04,1.7,1.04,M(0x3a2a55),0,3.05,0,o.g,.12); box(1,2.1,1.06,M(0xffffff),0,3.05,0,o.g,.05); box(.28,1.4,1.08,M(0xb81d3b),0,3.1,0,o.g,.04); hair(0x2a1a12)(o); const bun=new THREE.Mesh(new THREE.SphereGeometry(.4,20,14),M(0x2a1a12)); bun.position.set(0,1.05,-.3); o.head.add(bun); }},
+  {name:'SIR ANTOK',sub:'always sleepy. zzz.',skin:0xf5cd30,shirt:0x1b2238,pants:0x1b2238,
+   face:(x,open)=>{ x.lineWidth=12; x.beginPath(); x.moveTo(70,118); x.quadraticCurveTo(92,130,114,118); x.moveTo(142,118); x.quadraticCurveTo(164,130,186,118); x.stroke(); flat(x,open); },
+   extra:o=>{ const w=M(0xf2f2f2); for(let i=0;i<9;i++){ const s=box(.4,.5,.4,w,-.55+(i%5)*.28,.85+(i>4?.2:0),(i%3-1)*.35,o.head,.1); s.rotation.z=(i%2?.4:-.4); } box(1.5,.5,1.5,M(0xc62828),0,1.15,0,o.head,.12); }},
+  {name:'MANANG LUNCH',sub:'"Ano’ng ulam?" "Surprise."',skin:0xe8b98d,shirt:0x7fc4a3,pants:0x5a6b8a,
+   face:(x,open)=>{ x.lineWidth=12; x.beginPath(); x.arc(92,116,16,Math.PI,0); x.arc(164,116,16,Math.PI,0); x.stroke(); smile(x,44,160,open); },
+   extra:o=>{ box(1.7,1.6,.15,M(0xffffff),0,2.9,.55,o.g,.06); const net=new THREE.Mesh(new THREE.SphereGeometry(.74,24,12,0,Math.PI*2,0,Math.PI/2),M(0xbfbfbf,{transparent:true,opacity:.85})); net.position.y=.45; net.scale.y=.6; o.head.add(net); }},
+  {name:'PRINCIPAL BOSSING',sub:'appears out of nowhere.',skin:0xf0c49e,shirt:0x1f3a7a,pants:0x1f3a7a,sleeve:0x1f3a7a,
+   face:(x,open)=>{ eyes(x,108,13); x.fillRect(90,140,76,20); x.lineWidth=10; flat(x,open); },
+   extra:o=>{ box(.7,2.04,1.04,M(0xffffff),0,3,0,o.g,.04); box(.24,1.5,1.08,M(0xd32f2f),0,3.05,0,o.g,.04); const ring=new THREE.Mesh(new THREE.TorusGeometry(.66,.14,10,28),M(0xd9d9d9)); ring.rotation.x=Math.PI/2; ring.position.y=.2; o.head.add(ring); }},
+];
+
+
+
+// grey wall, olive leather couch with tufted back, a pillow, a frame
+box(30,14,.3,M(0xb6c0c2),0,6,-3);
+const couch=M(0xc9b77a,{roughness:.45});
+box(12,3.6,1.4,couch,0,3.6,-1.8,scene,.3); [-3.8,0,3.8].forEach(x=>box(3.6,3.2,.4,couch,x,3.8,-1.0,scene,.4)); box(12,1.4,4,couch,0,1.2,.2,scene,.3);
+[[-1.9,4.6],[1.9,4.6],[-1.9,3.2],[1.9,3.2],[-5.7,4.6],[5.7,4.6]].forEach(([x,y])=>{ const b=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),M(0x9c8a52)); b.position.set(x,y,-.78); scene.add(b); });
+const pil=box(2.6,2.2,.6,M(0xe9efe6),-4.3,3.0,-.5,scene,.35); pil.rotation.z=.25; const pp=new THREE.Mesh(new THREE.PlaneGeometry(2,1.6),new THREE.MeshStandardMaterial({map:canvasTex(256,200,x=>{ x.fillStyle='#e9efe6'; x.fillRect(0,0,256,200); x.fillStyle='#6aa38f'; for(let i=0;i<8;i++){ x.beginPath(); x.ellipse(40+i*28,100+Math.sin(i)*40,10,26,i,0,7); x.fill(); } }),transparent:true})); pp.position.set(-4.3,3.0,-.19); pp.rotation.z=.25; scene.add(pp);
+
+// the character: white tee, messy black fringe, smug smile
+const face=(x,open)=>{ x.lineCap='round'; x.lineWidth=10; x.beginPath(); x.moveTo(74,118); x.quadraticCurveTo(92,108,110,118); x.moveTo(146,118); x.quadraticCurveTo(164,108,182,118); x.stroke(); x.beginPath(); x.arc(92,124,7,0,7); x.arc(164,124,7,0,7); x.fill();
+  x.beginPath(); x.moveTo(98,170); x.quadraticCurveTo(128,188,160,166); x.stroke(); x.fillStyle='rgba(230,110,110,.35)'; x.beginPath(); x.ellipse(70,152,14,8,0,0,7); x.ellipse(186,152,14,8,0,0,7); x.fill(); };
+const A=avatar({skin:0xe6b48c,shirt:0x6cc46b,pants:0x2b3550,face,extra:o=>{ const h=M(0x161616); box(1.38,.42,1.38,h,0,.78,0,o.head,.15); box(1.38,.3,.3,h,0,.62,.58,o.head,.1); [[-.45,.5],[0,.47],[.42,.52]].forEach(([x,y])=>{ const f=box(.42,.32,.2,h,x,y,.68,o.head,.08); f.rotation.z=(x)*.4; }); box(.3,.9,1.1,h,-.62,.25,-.05,o.head,.1); box(.3,.9,1.1,h,.62,.25,-.05,o.head,.1); }});
+A.g.position.set(.6,.4,1.4); /* woopi green tee */ A.g.scale.setScalar(1.15); A.head.rotation.z=-.12; A.head.rotation.y=-.12;
+A.armL.rotation.set(-1.15,0,.62); A.armR.rotation.set(-1.15,0,-.62);
+// heart between the hands
+const hs=new THREE.Shape(); hs.moveTo(0,-.55); hs.bezierCurveTo(-.9,.05,-.6,.75,0,.4); hs.bezierCurveTo(.6,.75,.9,.05,0,-.55);
+const heart=new THREE.Mesh(new THREE.ExtrudeGeometry(hs,{depth:.18,bevelEnabled:true,bevelThickness:.08,bevelSize:.07,bevelSegments:3}),M(0xe53935,{roughness:.35,emissive:0x550000,emissiveIntensity:.3})); scene.add(heart);
+A.g.updateMatrixWorld(true); const hl=new THREE.Vector3(), hr=new THREE.Vector3(); A.armL.localToWorld(hl.set(0,-1.9,0)); A.armR.localToWorld(hr.set(0,-1.9,0));
+heart.position.set((hl.x+hr.x)/2,(hl.y+hr.y)/2+.05,(hl.z+hr.z)/2+.15); heart.scale.setScalar(.95);
+camera.position.set(1.1,6.6,8.6); camera.lookAt(.55,5.0,0);
+renderer.render(scene,camera);
+document.fonts.ready.then(()=>{ window.READY=true; });
+</script></body></html>
