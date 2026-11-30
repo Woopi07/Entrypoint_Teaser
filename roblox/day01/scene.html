@@ -1,0 +1,174 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Woopi School Day 1 teaser</title>
+<!--
+  Woopi Pinoy school comedy (Roblox-like blocky 3D style), Day 1 teaser, 1080x1920.
+  0-3.2 s empty classroom push-in with flickering lights; 3.2-10.2 s each cast member flashes in as a silhouette,
+  then in full colour with a name tag; then the whole cast as silhouettes and the title card.
+  render(t) draws one deterministic frame; timings come from timeline.js.
+-->
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#c{position:absolute;inset:0;width:1080px;height:1920px}
+#ui{position:absolute;inset:0;pointer-events:none}
+#cap{position:absolute;left:50%;top:560px;transform:translateX(-50%);background:#fff;color:#111;font:700 54px Georgia,"DejaVu Serif",serif;letter-spacing:1px;padding:10px 26px;white-space:nowrap;box-shadow:0 6px 0 rgba(0,0,0,.25);opacity:0}
+#tag{position:absolute;left:0;right:0;top:1380px;text-align:center;opacity:0}
+#tag b{display:inline-block;background:#ffd23f;color:#111;font:900 92px "Inter Display",Inter,sans-serif;padding:8px 34px;border:8px solid #111;border-radius:22px;transform:rotate(-2deg)}
+#tag i{display:block;font:800 44px Inter,sans-serif;font-style:normal;color:#fff;margin-top:22px;text-shadow:0 4px 0 #000,0 0 18px #000}
+#title{position:absolute;left:0;right:0;top:250px;text-align:center;opacity:0}
+#title .w{font:900 230px "Inter Display",Inter,sans-serif;color:#ffd23f;letter-spacing:-6px;-webkit-text-stroke:12px #111;paint-order:stroke;text-shadow:0 14px 0 #111}
+#title .s{display:inline-block;margin-top:24px;background:#e53935;color:#fff;font:900 56px Inter,sans-serif;padding:12px 34px;border-radius:999px;border:6px solid #111}
+#title .d{display:block;margin-top:26px;font:800 46px Inter,sans-serif;color:#fff;text-shadow:0 4px 0 #000}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#fade{position:absolute;inset:0;background:#000;opacity:0}
+</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="ui">
+  <div id="tag"><b id="tname">WOOPI</b><i id="tsub">calm. always in chaos.</i></div>
+  <div id="title"><div class="w">woopi</div><div class="s">SEASON 1</div><span class="d">Day 2 drops tomorrow 👀</span></div>
+  <div id="flash"></div><div id="fade"></div>
+</div>
+<script src="timeline.js"></script>
+<script type="module">
+import * as THREE from './node_modules/three/build/three.module.js';
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), seg=(t,a,b)=>clamp((t-a)/(b-a));
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, eout=x=>1-Math.pow(1-x,3), lerp=(a,b,x)=>a+(b-a)*x;
+const back=x=>{const c=1.7,d=c+1;return 1+d*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
+const TL=window.TL;
+
+// ---------------------------------------------------------------- renderer
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1); renderer.setSize(1080,1920,false); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xdfe9f5);
+const camera=new THREE.PerspectiveCamera(48,1080/1920,.1,200);
+const hemi=new THREE.HemisphereLight(0xffffff,0x9aa8bb,1.4); scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffffff,2.2); sun.position.set(6,10,8); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12}); scene.add(sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:0,...o});
+function box(w,h,d,mat,x,y,z,parent=scene,r=0){ const g=r?roundBox(w,h,d,r):new THREE.BoxGeometry(w,h,d); const m=new THREE.Mesh(g,mat); m.position.set(x,y,z); m.castShadow=m.receiveShadow=true; parent.add(m); return m; }
+function roundBox(w,h,d,r){ const s=new THREE.Shape(), x=-w/2, y=-h/2; s.moveTo(x+r,y); s.lineTo(x+w-r,y); s.quadraticCurveTo(x+w,y,x+w,y+r); s.lineTo(x+w,y+h-r); s.quadraticCurveTo(x+w,y+h,x+w-r,y+h); s.lineTo(x+r,y+h); s.quadraticCurveTo(x,y+h,x,y+h-r); s.lineTo(x,y+r); s.quadraticCurveTo(x,y,x+r,y);
+  const g=new THREE.ExtrudeGeometry(s,{depth:d-2*r,bevelEnabled:true,bevelThickness:r,bevelSize:r*.9,bevelSegments:3,curveSegments:6}); g.translate(0,0,-(d-2*r)/2); return g; }
+function canvasTex(w,h,fn){ const c=document.createElement('canvas'); c.width=w; c.height=h; fn(c.getContext('2d')); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+
+// ---------------------------------------------------------------- the classroom set
+const room=new THREE.Group(); scene.add(room);
+const floorTex=canvasTex(512,512,x=>{ for(let i=0;i<8;i++) for(let j=0;j<8;j++){ x.fillStyle=(i+j)%2?'#eef2f7':'#c9d6e6'; x.fillRect(i*64,j*64,64,64); } }); floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping; floorTex.repeat.set(4,4);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,24),new THREE.MeshStandardMaterial({map:floorTex,roughness:.35})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; room.add(floor);
+const wall=M(0x8fb6e3), trim=M(0xffffff);
+box(24,8,.3,wall,0,4,-8,room); box(.3,8,24,wall,-9,4,0,room); box(.3,8,24,wall,9,4,0,room); box(24,.4,.4,trim,0,.2,-7.8,room);
+// chalkboard with writing
+const boardTex=canvasTex(1024,512,x=>{ x.fillStyle='#2f5c49'; x.fillRect(0,0,1024,512); x.strokeStyle='rgba(255,255,255,.85)'; x.fillStyle='rgba(255,255,255,.85)'; x.font='bold 70px Georgia'; x.fillText('x + y = ?',80,140); x.fillText('Ano’ng ulam?',80,270); x.font='bold 54px Georgia'; x.fillText('Quiz on Friday!!',520,420); });
+const board=new THREE.Mesh(new THREE.PlaneGeometry(7,3.4),new THREE.MeshStandardMaterial({map:boardTex,roughness:.9})); board.position.set(-.5,4.2,-7.83); room.add(board); box(7.4,.25,.4,M(0x9a6a3a),-.5,2.4,-7.7,room);
+// windows on the right wall
+for(let k=0;k<3;k++){ const z=-5+k*4; box(.1,2.6,2.6,M(0xbfe3ff,{emissive:0x9fd2ff,emissiveIntensity:.6}),8.83,4.3,z,room); box(.2,2.8,.15,trim,8.8,4.3,z,room); box(.2,.15,2.8,trim,8.8,4.3,z,room); }
+// clock and a flag
+const clockTex=canvasTex(256,256,x=>{ x.fillStyle='#fff'; x.beginPath(); x.arc(128,128,120,0,7); x.fill(); x.strokeStyle='#222'; x.lineWidth=14; x.stroke(); x.lineWidth=10; x.beginPath(); x.moveTo(128,128); x.lineTo(128,50); x.moveTo(128,128); x.lineTo(180,150); x.stroke(); });
+const clk=new THREE.Mesh(new THREE.CircleGeometry(.6,40),new THREE.MeshBasicMaterial({map:clockTex})); clk.position.set(4.6,6.3,-7.83); room.add(clk);
+const flagTex=canvasTex(300,150,x=>{ x.fillStyle='#0038a8'; x.fillRect(0,0,300,75); x.fillStyle='#ce1126'; x.fillRect(0,75,300,75); x.fillStyle='#fff'; x.beginPath(); x.moveTo(0,0); x.lineTo(130,75); x.lineTo(0,150); x.fill(); x.fillStyle='#fcd116'; x.beginPath(); x.arc(42,75,16,0,7); x.fill(); });
+const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.9),new THREE.MeshStandardMaterial({map:flagTex,roughness:.8})); flag.position.set(-6.6,5.6,-7.83); room.add(flag);
+// desks in rows
+const deskTop=M(0xf2e3c6), deskLeg=M(0x2c3e66), chair=M(0x3a6fd6);
+for(let r=0;r<3;r++) for(let c=0;c<3;c++){ const x=-4+c*4, z=-3+r*3.4; box(2.2,.18,1.4,deskTop,x,1.55,z,room,.05); [[-1,-.6],[1,-.6],[-1,.6],[1,.6]].forEach(([a,b])=>box(.12,1.5,.12,deskLeg,x+a,.75,z+b,room));
+  box(1.2,.15,1.1,chair,x,.95,z+1.25,room,.05); box(1.2,1.1,.15,chair,x,1.5,z+1.8,room,.05);
+  // papers on some desks
+  if((r+c)%2===0){ const p=box(.7,.02,.9,M(0xffffff),x+.3,1.66,z,room); p.rotation.y=.3; } }
+// teacher's table
+box(3.4,.25,1.6,M(0xa87445),2.5,1.75,-6,room,.06); box(3.2,1.6,.15,M(0x8a5a33),2.5,.85,-6.7,room);
+// ceiling lights
+const lights=[]; for(let k=0;k<3;k++){ const m=new THREE.Mesh(new THREE.BoxGeometry(3,.12,.6),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1})); m.position.set(0,7.9,-5+k*4); room.add(m); lights.push(m); }
+
+// ---------------------------------------------------------------- blocky characters
+function faceTex(draw){ return canvasTex(256,256,x=>{ x.clearRect(0,0,256,256); x.strokeStyle='#111'; x.fillStyle='#111'; x.lineCap='round'; x.lineWidth=12; draw(x); }); }
+function avatar(o){ const g=new THREE.Group(); scene.add(g);
+  const skin=M(o.skin||0xf5cd30), shirt=M(o.shirt), pants=M(o.pants);
+  const torso=box(2,2,1,shirt,0,3,0,g,.12); const hips=new THREE.Group(); g.add(hips);
+  const legL=new THREE.Group(); legL.position.set(-.5,2,0); g.add(legL); box(.95,2,.95,pants,0,-1,0,legL,.1);
+  const legR=new THREE.Group(); legR.position.set(.5,2,0); g.add(legR); box(.95,2,.95,pants,0,-1,0,legR,.1);
+  const armL=new THREE.Group(); armL.position.set(-1.5,3.9,0); g.add(armL); box(.95,2,.95,o.sleeve?M(o.sleeve):skin,0,-.9,0,armL,.12);
+  const armR=new THREE.Group(); armR.position.set(1.5,3.9,0); g.add(armR); box(.95,2,.95,o.sleeve?M(o.sleeve):skin,0,-.9,0,armR,.12);
+  const head=new THREE.Group(); head.position.set(0,4.75,0); g.add(head);
+  const hm=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,1.2,32),skin); hm.castShadow=true; head.add(hm);
+  [-.6,.6].forEach(y=>{ const cap=new THREE.Mesh(new THREE.SphereGeometry(.62,32,12,0,Math.PI*2,y<0?Math.PI/2:0,Math.PI/2),skin); cap.scale.y=.35; cap.position.y=y; head.add(cap); });
+  const face=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.1),new THREE.MeshBasicMaterial({map:faceTex(o.face),transparent:true})); face.position.set(0,0,.63); head.add(face);
+  if(o.extra) o.extra({g,torso,head,armL,armR,skin});
+  return {g,head,armL,armR,legL,legR,all:[]}; }
+const eyes=(x,y=110,s=16)=>{ x.beginPath(); x.arc(92,y,s,0,7); x.arc(164,y,s,0,7); x.fill(); };
+const smile=(x,w=50,y=160)=>{ x.beginPath(); x.arc(128,y-30,w,.2*Math.PI,.8*Math.PI); x.stroke(); };
+const flat=(x)=>{ x.beginPath(); x.moveTo(100,170); x.lineTo(156,170); x.stroke(); };
+const hair=(col,h=.28,y=.8,w=1.3)=>({head})=>{ const m=box(w,h,w,M(col),0,y,0,head,.15); return m; };
+const CAST=[
+  {name:'WOOPI',sub:'calm. always in chaos.',skin:0xf2c9a6,shirt:0xf4f4f2,pants:0x2b3550,sleeve:0xf4f4f2,
+   face:x=>{ eyes(x,112,12); x.lineWidth=8; x.strokeRect(60,86,62,52); x.strokeRect(134,86,62,52); x.beginPath(); x.moveTo(122,108); x.lineTo(134,108); x.stroke(); x.lineWidth=10; flat(x); },
+   extra:o=>{ hair(0x2b1d14)(o); box(1.3,.7,.28,M(0x2b1d14),0,.5,-.55,o.head,.12); const c=M(0xc9a227); box(.12,.5,.06,c,0,.35,.53,o.torso); box(.32,.1,.06,c,0,.48,.53,o.torso); }},
+  {name:'TAG-LISH GUY',sub:'half English, half Tagalog.',skin:0xd9a074,shirt:0xff7a1a,pants:0x1f6fd1,
+   face:x=>{ eyes(x,110,17); smile(x,56); },
+   extra:o=>{ const cap=M(0xe53935); box(1.4,.35,1.4,cap,0,.82,0,o.head,.12); box(1.1,.1,.8,cap,0,.68,.9,o.head,.05); }},
+  {name:'PROF. VEST',sub:'strict outside, soft inside.',skin:0xf0c49e,shirt:0xffffff,pants:0x24262e,sleeve:0xffffff,
+   face:x=>{ eyes(x,112,13); x.lineWidth=8; x.beginPath(); x.moveTo(70,82); x.lineTo(112,92); x.moveTo(186,82); x.lineTo(144,92); x.stroke(); x.lineWidth=10; flat(x); },
+   extra:o=>{ box(2.04,1.7,1.04,M(0x3a2a55),0,3.05,0,o.g,.12); box(1,2.1,1.06,M(0xffffff),0,3.05,0,o.g,.05); box(.28,1.4,1.08,M(0xb81d3b),0,3.1,0,o.g,.04); hair(0x2a1a12)(o); const bun=new THREE.Mesh(new THREE.SphereGeometry(.4,20,14),M(0x2a1a12)); bun.position.set(0,1.05,-.3); o.head.add(bun); }},
+  {name:'SIR ANTOK',sub:'always sleepy. zzz.',skin:0xf5cd30,shirt:0x1b2238,pants:0x1b2238,
+   face:x=>{ x.lineWidth=12; x.beginPath(); x.moveTo(70,118); x.quadraticCurveTo(92,130,114,118); x.moveTo(142,118); x.quadraticCurveTo(164,130,186,118); x.stroke(); flat(x); },
+   extra:o=>{ const w=M(0xf2f2f2); for(let i=0;i<9;i++){ const s=box(.4,.5,.4,w,-.55+(i%5)*.28,.85+(i>4?.2:0),(i%3-1)*.35,o.head,.1); s.rotation.z=(i%2?.4:-.4); } box(1.5,.5,1.5,M(0xc62828),0,1.15,0,o.head,.12); }},
+  {name:'MANANG LUNCH',sub:'"Ano’ng ulam?" "Surprise."',skin:0xe8b98d,shirt:0x7fc4a3,pants:0x5a6b8a,
+   face:x=>{ x.lineWidth=12; x.beginPath(); x.arc(92,116,16,Math.PI,0); x.arc(164,116,16,Math.PI,0); x.stroke(); smile(x,44); },
+   extra:o=>{ box(1.7,1.6,.15,M(0xffffff),0,2.9,.55,o.g,.06); const net=new THREE.Mesh(new THREE.SphereGeometry(.74,24,12,0,Math.PI*2,0,Math.PI/2),M(0xbfbfbf,{transparent:true,opacity:.85})); net.position.y=.45; net.scale.y=.6; o.head.add(net); }},
+  {name:'PRINCIPAL BOSSING',sub:'appears out of nowhere.',skin:0xf0c49e,shirt:0x1f3a7a,pants:0x1f3a7a,sleeve:0x1f3a7a,
+   face:x=>{ eyes(x,108,13); x.fillRect(90,140,76,20); x.lineWidth=10; flat(x); },
+   extra:o=>{ box(.7,2.04,1.04,M(0xffffff),0,3,0,o.g,.04); box(.24,1.5,1.08,M(0xd32f2f),0,3.05,0,o.g,.04); const ring=new THREE.Mesh(new THREE.TorusGeometry(.66,.14,10,28),M(0xd9d9d9)); ring.rotation.x=Math.PI/2; ring.position.y=.2; o.head.add(ring); }},
+];
+const avs=CAST.map(c=>avatar(c));
+// Itlog (boiled egg) and Loaf (meatloaf) with faces, on a tray
+const food=new THREE.Group(); scene.add(food);
+box(3.4,.2,2,M(0xd6dbe3),0,1.0,0,food,.08); box(4.2,.2,2.6,M(0xa87445),0,.8,0,food,.06); [[-1.9,-1.1],[1.9,-1.1],[-1.9,1.1],[1.9,1.1]].forEach(([a,b])=>box(.15,.8,.15,M(0x8a5a33),a,.4,b,food));
+const egg=new THREE.Mesh(new THREE.SphereGeometry(.7,32,24),M(0xffffff,{roughness:.35})); egg.scale.y=1.25; egg.position.set(-.8,1.95,0); egg.castShadow=true; food.add(egg);
+const eggFace=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:faceTex(x=>{ eyes(x,112,14); x.lineWidth=10; x.beginPath(); x.arc(128,170,20,Math.PI*1.15,Math.PI*1.85); x.stroke(); }),transparent:true})); eggFace.position.set(-.8,1.95,.72); food.add(eggFace);
+const loaf=box(1.4,.9,1.1,M(0x8a4a2a),.9,1.55,0,food,.25); box(1.42,.18,1.12,M(0xc0392b),.9,2.0,0,food,.08);
+const loafFace=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:faceTex(x=>{ x.lineWidth=12; x.beginPath(); x.moveTo(70,100); x.lineTo(112,118); x.moveTo(186,100); x.lineTo(144,118); x.stroke(); eyes(x,128,11); flat(x); }),transparent:true})); loafFace.position.set(.9,1.5,.57); food.add(loafFace);
+const itemsAll=[...avs.map(a=>a.g),food];
+const SUBJECTS=[...CAST.map(c=>({name:c.name,sub:c.sub})),{name:'ITLOG & LOAF',sub:'do NOT want to be eaten.'}];
+
+// silhouette material swap
+const black=new THREE.MeshBasicMaterial({color:0x000000});
+const orig=new Map(); itemsAll.forEach(g=>g.traverse(m=>{ if(m.isMesh) orig.set(m,m.material); }));
+function silhouette(g,on){ g.traverse(m=>{ if(m.isMesh) m.material=on?black:orig.get(m); }); }
+
+// ---------------------------------------------------------------- timeline
+const T_CAST=3.2, PER=1.0, T_END=T_CAST+SUBJECTS.length*PER;
+window.POPS=SUBJECTS.map((s,i)=>T_CAST+i*PER+.35); window.CLICKS=[]; window.CONFS=[T_END+1.2]; window.SWAPS=SUBJECTS.map((s,i)=>T_CAST+i*PER); window.WORDS=[T_END+.05]; window.XP=[];
+
+function render(t){
+  itemsAll.forEach(g=>{ g.visible=false; silhouette(g,false); g.position.set(0,0,0); g.rotation.set(0,0,0); g.scale.setScalar(1); });
+  room.visible=true; scene.background.set(0xdfe9f5); hemi.intensity=1.4; sun.intensity=2.2;
+  let cam=[0,6,9], tgt=[0,3,-4];
+  // 1) empty classroom push-in, lights flicker
+  if(t<T_CAST){ const k=eio(seg(t,0,T_CAST)); cam=[lerp(3.5,0,k),lerp(7,4.2,k),lerp(11,4.5,k)]; tgt=[lerp(0,-.5,k),lerp(3,3.6,k),-7];
+    const fl=(t>1.6&&t<1.75)||(t>2.2&&t<2.3)?.25:1; hemi.intensity=1.4*fl; sun.intensity=2.2*fl; lights.forEach(l=>l.material.emissiveIntensity=fl); }
+  // 2) cast flashes: silhouette against a bright backlight, then full colour
+  else if(t<T_END){ const i=Math.floor((t-T_CAST)/PER), f=(t-T_CAST)/PER-i, g=itemsAll[i]; g.visible=true; room.visible=f>.35;
+    const isFood=i===itemsAll.length-1; g.position.set(0,0,6.5); g.rotation.y=Math.sin(t*2)*.12;
+    const lit=f>.35; silhouette(g,!lit); scene.background.set(lit?0xdfe9f5:(i%2?0xffd23f:0xffffff));
+    cam=isFood?[lerp(.5,0,f),3.0,6.5+lerp(6.4,5.6,f)]:[lerp(.8,0,f),4.6,6.5+lerp(9.6,8.4,f)]; tgt=isFood?[0,1.7,6.5]:[0,3.9,6.5];
+    if(!isFood){ const a=avs[i]; a.armR.rotation.z=lit?-2.6+Math.sin(t*10)*.2:0; a.head.rotation.z=lit?Math.sin(t*4)*.08:0; if(i===3&&lit){ a.head.rotation.x=.25+Math.sin(t*3)*.08; a.armR.rotation.z=0; } }
+    else { egg.position.y=1.95+Math.abs(Math.sin(t*8))*.25*(lit?1:0); }
+    g.scale.setScalar(lit?lerp(1.08,1,eout(seg(f,.35,.55))):1); }
+  // 3) lineup of silhouettes, then the title
+  else { room.visible=false; scene.background.set(0xffd23f); const n=itemsAll.length;
+    itemsAll.forEach((g,i)=>{ g.visible=true; silhouette(g,true); const x=(i-(n-1)/2)*2.15; g.position.set(x,0,-Math.abs(i-(n-1)/2)*.6); g.scale.setScalar(.9); g.rotation.y=-x*.06;
+      const pop=back(seg(t,T_END+i*.05,T_END+i*.05+.35)); g.position.y=(1-clamp(pop,0,1))*-6; });
+    cam=[0,9,34]; tgt=[0,2.6,0]; }
+  camera.position.set(...cam); camera.lookAt(...tgt); renderer.render(scene,camera);
+
+  // overlays
+  const tg=$('tag'); if(t>=T_CAST&&t<T_END){ const i=Math.floor((t-T_CAST)/PER), f=(t-T_CAST)/PER-i; $('tname').textContent=SUBJECTS[i].name; $('tsub').textContent=SUBJECTS[i].sub;
+    const k=back(seg(f,.35,.6)); tg.style.opacity=f>.35?clamp(k*1.5):0; tg.style.transform=`scale(${lerp(.6,1,clamp(k,0,1.2))})`; } else tg.style.opacity=0;
+  const ti=$('title'), k=back(seg(t,T_END+.5,T_END+1.0)); ti.style.opacity=t>T_END+.5?clamp(k*1.5):0; ti.style.transform=`scale(${lerp(.6,1,clamp(k,0,1.2))}) rotate(${Math.sin(t*3)*1.5}deg)`;
+  // white flash on every cut
+  let fl=0; [T_CAST,...SUBJECTS.map((s,i)=>T_CAST+i*PER+.35),T_END].forEach(c=>{ fl=Math.max(fl,1-seg(t,c,c+.18)*(t>=c?1:0)-(t<c?1:0)); }); $('flash').style.opacity=fl;
+  $('fade').style.opacity=t<.2?1-seg(t,0,.2):seg(t,TL.total-.4,TL.total);
+}
+window.render=render;
+document.fonts.ready.then(()=>{ render(0); window.READY=true; });
+if(!location.search.includes('render')){ const t0=performance.now(); (function loop(){ if(window.READY) render(((performance.now()-t0)/1000)%TL.total); requestAnimationFrame(loop); })(); }
+</script></body></html>

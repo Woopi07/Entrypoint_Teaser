@@ -1,0 +1,8 @@
+1
+00:00:01,000 --> 00:00:02,944
+Something is coming to this school.
+
+2
+00:00:10,694 --> 00:00:12,793
+Season one. Dropping soon.
+
