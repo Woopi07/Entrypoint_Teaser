@@ -13,7 +13,7 @@
 #name{font:600 46px Inter,sans-serif;color:#111}
 </style></head><body>
 <canvas id="c" width="1080" height="560"></canvas>
-<div id="card"><div id="msg">Sana lahat ng effort mo ngayong taon ay doble ang balik ngayong December! Claim it! 🙏</div>
+<div id="card"><div id="msg">Sana bumalik sa'yo nang sampung beses ang lahat ng kabutihang ibinigay mo ngayong taon! Type "AKIN 'TO!" 🎁✨</div>
 <div id="who"><div id="av"><img src="logo.png" style="width:96px;height:96px;display:block"></div><div><div id="name">Woopi</div><div id="handle">@Woopi.roblox</div></div></div><div id="stats"><div><b>82K</b><span>Likes</span></div><div><b>10M</b><span>Views</span></div></div></div>
 <script type="module">
 import * as THREE from './node_modules/three/build/three.module.js';
@@ -21,7 +21,7 @@ const $=id=>document.getElementById(id);
 let rs=7; const rnd=()=>{ rs=(rs*16807)%2147483647; return rs/2147483647; };
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true}); renderer.setPixelRatio(1); renderer.setSize(1080,560,false);
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.outputColorSpace=THREE.SRGBColorSpace;
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0xb8c2c4);
+const scene=new THREE.Scene(); 
 const camera=new THREE.PerspectiveCamera(42,1080/560,.1,100);
 scene.add(new THREE.HemisphereLight(0xffffff,0x8a8a7a,1.5)); const sun=new THREE.DirectionalLight(0xfff4e6,2.2); sun.position.set(3,8,8); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); scene.add(sun);
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:0,...o});
@@ -74,25 +74,33 @@ const CAST=[
 
 
 
-// grey wall, olive leather couch with tufted back, a pillow, a frame
-box(30,14,.3,M(0xb6c0c2),0,6,-3);
-const couch=M(0xc9b77a,{roughness:.45});
-box(12,3.6,1.4,couch,0,3.6,-1.8,scene,.3); [-3.8,0,3.8].forEach(x=>box(3.6,3.2,.4,couch,x,3.8,-1.0,scene,.4)); box(12,1.4,4,couch,0,1.2,.2,scene,.3);
-[[-1.9,4.6],[1.9,4.6],[-1.9,3.2],[1.9,3.2],[-5.7,4.6],[5.7,4.6]].forEach(([x,y])=>{ const b=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),M(0x9c8a52)); b.position.set(x,y,-.78); scene.add(b); });
-const pil=box(2.6,2.2,.6,M(0xe9efe6),-4.3,3.0,-.5,scene,.35); pil.rotation.z=.25; const pp=new THREE.Mesh(new THREE.PlaneGeometry(2,1.6),new THREE.MeshStandardMaterial({map:canvasTex(256,200,x=>{ x.fillStyle='#e9efe6'; x.fillRect(0,0,256,200); x.fillStyle='#6aa38f'; for(let i=0;i<8;i++){ x.beginPath(); x.ellipse(40+i*28,100+Math.sin(i)*40,10,26,i,0,7); x.fill(); } }),transparent:true})); pp.position.set(-4.3,3.0,-.19); pp.rotation.z=.25; scene.add(pp);
-
-// the character: white tee, messy black fringe, smug smile
-const face=(x,open)=>{ x.lineCap='round'; x.lineWidth=10; x.beginPath(); x.moveTo(74,118); x.quadraticCurveTo(92,108,110,118); x.moveTo(146,118); x.quadraticCurveTo(164,108,182,118); x.stroke(); x.beginPath(); x.arc(92,124,7,0,7); x.arc(164,124,7,0,7); x.fill();
-  x.beginPath(); x.moveTo(98,170); x.quadraticCurveTo(128,188,160,166); x.stroke(); x.fillStyle='rgba(230,110,110,.35)'; x.beginPath(); x.ellipse(70,152,14,8,0,0,7); x.ellipse(186,152,14,8,0,0,7); x.fill(); };
-const A=avatar({skin:0xe6b48c,shirt:0x6cc46b,pants:0x2b3550,face,extra:o=>{ const h=M(0x161616); box(1.38,.42,1.38,h,0,.78,0,o.head,.15); box(1.38,.3,.3,h,0,.62,.58,o.head,.1); [[-.45,.5],[0,.47],[.42,.52]].forEach(([x,y])=>{ const f=box(.42,.32,.2,h,x,y,.68,o.head,.08); f.rotation.z=(x)*.4; }); box(.3,.9,1.1,h,-.62,.25,-.05,o.head,.1); box(.3,.9,1.1,h,.62,.25,-.05,o.head,.1); }});
-A.g.position.set(.6,.4,1.4); /* woopi green tee */ A.g.scale.setScalar(1.15); A.head.rotation.z=-.12; A.head.rotation.y=-.12;
-A.armL.rotation.set(-1.15,0,.62); A.armR.rotation.set(-1.15,0,-.62);
-// heart between the hands
-const hs=new THREE.Shape(); hs.moveTo(0,-.55); hs.bezierCurveTo(-.9,.05,-.6,.75,0,.4); hs.bezierCurveTo(.6,.75,.9,.05,0,-.55);
-const heart=new THREE.Mesh(new THREE.ExtrudeGeometry(hs,{depth:.18,bevelEnabled:true,bevelThickness:.08,bevelSize:.07,bevelSegments:3}),M(0xe53935,{roughness:.35,emissive:0x550000,emissiveIntensity:.3})); scene.add(heart);
-A.g.updateMatrixWorld(true); const hl=new THREE.Vector3(), hr=new THREE.Vector3(); A.armL.localToWorld(hl.set(0,-1.9,0)); A.armR.localToWorld(hr.set(0,-1.9,0));
-heart.position.set((hl.x+hr.x)/2,(hl.y+hr.y)/2+.05,(hl.z+hr.z)/2+.15); heart.scale.setScalar(.95);
-camera.position.set(1.1,6.4,9.2); camera.lookAt(.55,5.0,0);
+// ---------------- Christmas scene: night room, tree, parol lanterns, a gift overflowing with gold coins
+scene.background=new THREE.Color(0x1d2a52);
+box(30,14,.3,M(0x2b3d6e),0,6,-3); const fl=new THREE.Mesh(new THREE.PlaneGeometry(30,20),M(0x8a5a3a,{roughness:.7})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; scene.add(fl);
+box(4,3,.1,M(0x9fc8ff,{emissive:0x4a78c8,emissiveIntensity:.6}),5.4,6.4,-2.8); box(4.3,.2,.2,M(0xffffff),5.4,6.4,-2.75); box(.2,3.2,.2,M(0xffffff),5.4,6.4,-2.75);
+const tree=new THREE.Group(); tree.position.set(-4.2,0,-1.2); scene.add(tree);
+box(.6,1,.6,M(0x6b4423),0,.5,0,tree);
+[[2.4,2.2,1.6],[1.9,2.0,3.0],[1.3,1.8,4.3]].forEach(([r,h,y])=>{ const c=new THREE.Mesh(new THREE.ConeGeometry(r,h,8),M(0x2e8b3e,{roughness:.8})); c.position.y=y; c.castShadow=true; tree.add(c); });
+const bulbs=[0xff4040,0xffd23f,0x40a0ff,0xff80d0,0xffffff]; for(let i=0;i<34;i++){ const a=i*2.4, y=1.2+(i/34)*4, r=2.2-(i/34)*1.7; const b=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),new THREE.MeshBasicMaterial({color:bulbs[i%5]})); b.position.set(Math.cos(a)*r,y,Math.sin(a)*r); tree.add(b); }
+const ss=new THREE.Shape(); for(let i=0;i<10;i++){ const r=i%2?.22:.5, a=Math.PI/2+i*Math.PI/5; i?ss.lineTo(Math.cos(a)*r,Math.sin(a)*r):ss.moveTo(Math.cos(a)*r,Math.sin(a)*r); }
+const star=new THREE.Mesh(new THREE.ExtrudeGeometry(ss,{depth:.12,bevelEnabled:false}),new THREE.MeshBasicMaterial({color:0xffd23f})); star.position.y=5.6; tree.add(star);
+const tl=new THREE.PointLight(0xffd6a0,18,12,1.4); tl.position.set(-4.2,4,0); scene.add(tl);
+function parol(x,y,col){ const g=new THREE.Group(); g.position.set(x,y,-1.6); scene.add(g); const p=new THREE.Mesh(new THREE.ExtrudeGeometry(ss,{depth:.15,bevelEnabled:false}),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.9})); p.scale.setScalar(1.6); g.add(p);
+  for(let k=0;k<3;k++) box(.06,1.1,.06,M(col,{emissive:col,emissiveIntensity:.6}),-.25+k*.25,-1.1,.05,g); box(.03,2.5,.03,M(0x333333),0,1.9,0,g); const l=new THREE.PointLight(col,5,7,1.6); g.add(l); }
+parol(-1.2,8.6,0xff3b3b); parol(2.6,8.9,0xffc93c); parol(6.6,8.2,0x3fa9f5);
+const gift=new THREE.Group(); gift.position.set(2.0,0,1.2); scene.add(gift);
+box(2.6,1.8,2.2,M(0xd62828),0,.9,0,gift,.08); box(.4,1.82,2.24,M(0xffd23f),0,.9,0,gift); box(2.64,1.82,.4,M(0xffd23f),0,.9,0,gift);
+const lid=box(2.8,.35,2.4,M(0xd62828),-.9,2.3,-.8,gift,.08); lid.rotation.z=.9; lid.rotation.x=-.3;
+const coinM=M(0xf2c14e,{metalness:.8,roughness:.25,emissive:0x6b4a00,emissiveIntensity:.35});
+for(let i=0;i<70;i++){ const c=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.06,20),coinM); const a=rnd()*6.28, r=rnd()*1.0, h=1.85+rnd()*.5*(1-r); c.position.set(Math.cos(a)*r,h,Math.sin(a)*r*.85); c.rotation.set(rnd()*1.2,rnd()*3,rnd()*1.2); c.castShadow=true; gift.add(c); }
+for(let i=0;i<22;i++){ const c=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.06,20),coinM); c.position.set(-1.6+rnd()*3.4,.05,1.2+rnd()*1.4); c.rotation.set(rnd()*.3,rnd()*3,rnd()*.3); gift.add(c); }
+for(let i=0;i<14;i++){ const sp=new THREE.Mesh(new THREE.ExtrudeGeometry(ss,{depth:.02,bevelEnabled:false}),new THREE.MeshBasicMaterial({color:0xfff2a8})); sp.scale.setScalar(.25+rnd()*.25); sp.position.set(gift.position.x-1.6+rnd()*3.2,3+rnd()*2.6,gift.position.z+rnd()*.6); scene.add(sp); }
+const gl=new THREE.PointLight(0xffd060,14,8,1.4); gl.position.set(2,3.2,2.4); scene.add(gl);
+const face=(x,open)=>{ x.lineCap='round'; x.lineWidth=10; x.beginPath(); x.arc(92,122,16,Math.PI,0); x.arc(164,122,16,Math.PI,0); x.stroke(); x.beginPath(); x.arc(128,150,42,0,Math.PI); x.fill(); x.fillStyle='#fff'; x.fillRect(98,152,60,12); x.fillStyle='rgba(230,110,110,.4)'; x.beginPath(); x.ellipse(66,150,15,9,0,0,7); x.ellipse(190,150,15,9,0,0,7); x.fill(); };
+const A=avatar({skin:0xe6b48c,shirt:0x6cc46b,pants:0x2b3550,face,extra:o=>{ const h=M(0x161616); box(1.38,.42,1.38,h,0,.78,0,o.head,.15); box(1.38,.3,.3,h,0,.62,.58,o.head,.1); box(.3,.9,1.1,h,-.62,.25,-.05,o.head,.1); box(.3,.9,1.1,h,.62,.25,-.05,o.head,.1);
+  const hat=new THREE.Mesh(new THREE.ConeGeometry(.75,1.4,20),M(0xd62828)); hat.position.set(.1,1.55,0); hat.rotation.z=-.35; o.head.add(hat); const pom=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),M(0xffffff)); pom.position.set(.45,2.15,0); o.head.add(pom); const rim=new THREE.Mesh(new THREE.TorusGeometry(.7,.14,10,24),M(0xffffff)); rim.rotation.x=Math.PI/2; rim.position.y=.98; o.head.add(rim); }});
+A.g.position.set(-.6,0,1.6); A.g.rotation.y=.45; A.armL.rotation.set(0,0,-2.35); A.armR.rotation.set(0,0,2.35); A.head.rotation.set(.05,.15,0);
+camera.position.set(.4,5.4,12.5); camera.lookAt(.3,3.8,0);
 renderer.render(scene,camera);
 document.fonts.ready.then(()=>{ window.READY=true; });
 </script></body></html>
