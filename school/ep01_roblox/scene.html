@@ -59,7 +59,8 @@ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), seg=(t,a,b)=>clamp((t-a)/(b-
 const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, eout=x=>1-Math.pow(1-x,3), lerp=(a,b,x)=>a+(b-a)*x;
 const back=x=>{const c=1.7,d=c+1;return 1+d*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
 const TL=window.TL, L=TL.lines, SC={}; TL.scenes.forEach(s=>SC[s.id]=s);
-function when(id,word){ for(const l of L.filter(l=>l.scene===id)){ const i=l.text.toLowerCase().indexOf(word.toLowerCase()); if(i>=0) return l.start+(l.end-l.start)*i/l.text.length; } throw new Error('cue '+word); }
+function when(id,word){ for(const l of L.filter(l=>l.scene===id)){ const i=l.text.toLowerCase().indexOf(word.toLowerCase()); if(i<0) continue;
+  if(l.words){ let c=0; for(const [w,t] of l.words){ if(i<c+w.length+1) return t; c+=w.length+1; } } return l.start+(l.end-l.start)*i/l.text.length; } throw new Error('cue '+word); }
 let rs=11; const rnd=()=>{ rs=(rs*16807)%2147483647; return rs/2147483647; };
 
 // ---------------------------------------------------------------- renderer
@@ -387,7 +388,7 @@ const C={
   phones:SC.phones.start, took:when('phones','took out'), lunchV:when('phones','By lunch'), views:when('phones','thousand'), sound:when('phones','funny sound'), posted:when('phones','posted'),
   lunch:SC.lunch.start, walked:when('lunch','walked by'), flipped:when('lunch','flipped'), oops:when('lunch','Oops'), egg:when('lunch','one egg'), cry:when('lunch','cry'),
   night:SC.night.start, smiledN:when('night','I smiled'), works:when('night','works'), lights:when('night','lights went out'), pillow:when('night','pillow'),
-  stand:SC.stand.start, again:when('stand','foot came out'), caught:when('stand','caught'), jun:when('stand','It was Jun'), enough:when('stand','enough'), bealaugh:when('stand','She laughed'), move:when('stand',"didn't move"), another:when('stand','another student'), another2:when('stand','And another'), down:when('stand','phones went down'),
+  stand:SC.stand.start, again:when('stand','foot came out'), caught:when('stand','caught'), jun:when('stand','It was Jo'), enough:when('stand','enough'), bealaugh:when('stand','She laughed'), move:when('stand',"didn't move"), another:when('stand','another student'), another2:when('stand','And another'), down:when('stand','phones went down'),
   lesson:SC.lesson.start, called:when('lesson','called'), money:when('lesson','Money'), respect:when('lesson','respect'), help:when('lesson','If you see'), helpW:when('lesson','Help.'), end:SC.end.start,
 };
 C.impact=C.fell+.38; C.land=C.flipped+.8;
@@ -551,10 +552,7 @@ const CH=[];
 (function(){ const envA=TL.env||[];
   L.forEach((ln,li)=>{ const words=ln.text.split(' '); const groups=[]; let cur=[];
     words.forEach(w=>{ cur.push(w); const len=cur.join(' ').length; if(len>=15||(/[.,!?:]["”]?$/.test(w)&&len>=6)||cur.length>=4){ groups.push(cur); cur=[]; } }); if(cur.length){ if(groups.length&&cur.join(' ').length<6) groups[groups.length-1].push(...cur); else groups.push(cur); }
-    const f0=Math.floor(ln.start*30), f1=Math.ceil(ln.end*30); const cum=[0]; for(let f=f0;f<f1;f++) cum.push(cum[cum.length-1]+((envA[f]||0)>.06?1:0)); const tot=cum[cum.length-1]||1;
-    const at=fr=>{ const target=fr*tot; for(let j=0;j<cum.length;j++) if(cum[j]>=target) return (f0+j)/30; return ln.end; };
-    const total=ln.text.length; let acc=0;
-    groups.forEach((g,gi)=>{ const s=g.join(' '); CH.push({t0:gi?at(acc/total)-.04:ln.start-.05,text:s,li}); acc+=s.length+1; }); });
+    let wi=0; groups.forEach((g,gi)=>{ const s=g.join(' '); const t=ln.words?ln.words[wi][1]:ln.start; CH.push({t0:t-.05,text:s,li}); wi+=g.length; }); });
   for(let i=0;i<CH.length;i++){ const a=CH[i], b=CH[i+1]; a.t1=b?(b.li===a.li?b.t0:Math.min(L[a.li].end+.3,b.t0-.02)):L[a.li].end+.6; } })();
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 let lastSub='';
