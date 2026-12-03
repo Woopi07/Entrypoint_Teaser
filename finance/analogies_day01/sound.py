@@ -1,0 +1,49 @@
+"""Soft bed + one subtle sound per on-screen action. Usage: python3 sound.py events.json out.wav"""
+import json, sys, wave
+import numpy as np
+from scipy.signal import butter, sosfilt, fftconvolve
+SR = 44100; ev = json.load(open(sys.argv[1])); TOTAL = ev['total']; N = int(TOTAL * SR)
+rng = np.random.default_rng(3); mus = np.zeros((N, 2)); sfx = np.zeros((N, 2))
+T = lambda d: np.arange(int(d * SR)) / SR
+filt = lambda x, k, f: sosfilt(butter(2, f, k, fs=SR, output='sos'), x)
+note = lambda n: 440 * 2 ** ((n - 69) / 12)
+def env(n, a, d): t = np.arange(n) / SR; return np.minimum(1, t / a) * np.exp(-t / d)
+def put(buf, t, x, g=1., pan=0.):
+    i = int(t * SR); x = x[:max(0, N - i)]
+    buf[i:i + len(x), 0] += x * g * (1 - pan) ** .5; buf[i:i + len(x), 1] += x * g * (1 + pan) ** .5
+def bell(f, d=1.4):
+    t = T(d); return sum(a * np.sin(2 * np.pi * f * m * t) * np.exp(-t / dd) for m, a, dd in [(1, 1, .6), (2.0, .35, .35), (3.01, .18, .2), (4.2, .08, .12)]) * env(len(t), .002, 9)
+def clink(seed, f0=2600):
+    r = np.random.default_rng(seed); f = f0 * r.uniform(.85, 1.15); t = T(.35)
+    return sum(a * np.sin(2 * np.pi * f * m * t) * np.exp(-t / d) for m, a, d in [(1, 1, .09), (2.76, .5, .05), (5.4, .25, .03)]) * .3
+def thud(f=90, d=.18): t = T(d + .1); return np.sin(2 * np.pi * np.cumsum(f + 60 * np.exp(-t * 30)) / SR) * env(len(t), .002, d * .5)
+def tick(f): t = T(.06); return np.sin(2 * np.pi * f * t) * env(len(t), .0005, .012) * .5
+def pop(f=500): t = T(.12); return np.sin(2 * np.pi * np.cumsum(f + f * 1.8 * t / .12) / SR) * env(len(t), .001, .03)
+# bed: slow warm chords + very soft pulse
+chords = [(50, 57, 62, 65), (46, 53, 58, 65), (48, 55, 60, 64), (45, 52, 57, 64)]; BAR = 3.5
+for b in range(int(TOTAL / BAR) + 1):
+    t = T(BAR + .6); ch = chords[b % 4]
+    pad = sum(np.sin(2 * np.pi * note(n) * t) + .25 * np.sin(2 * np.pi * note(n) * 2.004 * t) for n in ch) * .03
+    pad *= np.minimum(1, t / .5) * np.minimum(1, np.maximum(0, (BAR + .6 - t) / .6))
+    put(mus, b * BAR, filt(pad, 'lowpass', 1500)); put(mus, b * BAR, np.tanh(np.sin(2 * np.pi * note(ch[0] - 12) * t) * 1.5) * env(len(t), .02, 1.2) * .08)
+    for q in (0, 1.75): put(mus, b * BAR + q, thud(70, .25), .18)
+for c in ev['cues']:
+    k, t0, n = c['k'], c['t'], c.get('n', 0)
+    if k == 'pour':
+        d = c['d']; m = int(d * 9)
+        for i in range(m): put(sfx, t0 + i * d / m + rng.uniform(0, .04), clink(i + 50 * n, 3000), .13 * (1 - .3 * (i / m)), -.3 if n == 0 else .3)
+    elif k == 'chime': put(sfx, t0, bell(note([84, 86, 88, 91, 93][n])) * .35 + bell(note([79, 81, 83, 86, 88][n])) * .2, .9)
+    elif k == 'thump': put(sfx, t0, thud(140, .08), .25, .3); put(sfx, t0, clink(200 + n, 1800), .12, .3)
+    elif k == 'seed': put(sfx, t0, filt(rng.standard_normal(int(.05 * SR)), 'bandpass', [2000, 6000]) * env(int(.05 * SR), .001, .01), .2, .3)
+    elif k == 'grow': put(sfx, t0, pop(380 + n * 60), .18, .3)
+    elif k == 'tick': put(sfx, t0, tick(900 + n * 45), .55)
+    elif k == 'down': t = T(.5); put(sfx, t0, np.sin(2 * np.pi * np.cumsum(330 * (1 - .4 * t / .5)) / SR) * env(len(t), .01, .18), .22, -.3)
+    elif k == 'block': put(sfx, t0, clink(300 + n, 2300), .35, .3); put(sfx, t0, thud(110 + 20 * n, .12), .3, .3)
+    elif k == 'pop': put(sfx, t0, pop(600), .3)
+def verb(x, seed):
+    r = np.random.default_rng(seed); t = T(1.6); ir = filt(r.standard_normal(len(t)) * np.exp(-t / .35), 'lowpass', 5000); ir /= np.sqrt((ir ** 2).sum())
+    return x * .78 + np.stack([fftconvolve(x[:, c], np.roll(ir, 173 * c), 'full')[:len(x)] for c in range(2)], 1) * .3
+mix = verb(mus, 1) * .7 + verb(sfx, 2)
+mix /= np.abs(mix).max(); mix *= .9; fo = int(.5 * SR); mix[-fo:] *= np.linspace(1, 0, fo)[:, None]; mix[:int(.2 * SR)] *= np.linspace(0, 1, int(.2 * SR))[:, None]
+with wave.open(sys.argv[2], 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype('<i2').tobytes())
+print('wrote', TOTAL)
