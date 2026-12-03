@@ -30,7 +30,7 @@ function ground(y = 1150, a = 1) { line([[80, y], [1000, y]], '#b9b9c0', 5, a); 
 function coin(x, y, r = 11, a = 1, col = YEL) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); }
 function punch(u, l1, l2) { text(l1, W / 2, 1470, 46, '#fff', 500, cl((u - 4.5) / .35)); text(l2, W / 2, 1548, 52, YEL, 700, cl((u - 4.95) / .35), 22); }
 function title(u, s) { text(s, W / 2, 410, 58, '#fff', 500, cl(u / .4)); }
-function tag(u, n, topic) { text(('LESSON ' + n + ' · ' + topic).toUpperCase(), W / 2, 330, 28, YEL, 700, cl(u / .4) * .9, 8); }
+function tag(u, n, topic) { text(topic.toUpperCase(), W / 2, 330, 28, YEL, 700, cl(u / .4) * .9, 8); }
 
 // ---------- stick figure ----------
 const L = { body: 92, ua: 46, fa: 44, th: 54, sh: 52, head: 22 };

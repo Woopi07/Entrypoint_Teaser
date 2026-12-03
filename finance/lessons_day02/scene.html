@@ -1,0 +1,251 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Money Lessons Day 2</title>
+<style>
+@font-face{font-family:P;src:url(poppins-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:P;src:url(poppins-500.woff2) format('woff2');font-weight:500}
+@font-face{font-family:P;src:url(poppins-700.woff2) format('woff2');font-weight:700}
+html,body{margin:0;background:#0a0a0c;overflow:hidden}canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Money Analogies — Day 1: Pay Yourself First. 5 metaphors × 7s + end card. Deterministic render(t).
+const W = 1080, H = 1920, cv = document.getElementById('c'), g = cv.getContext('2d');
+const SC = 7.0, NS = 5, ENDS = SC * NS, TOTAL = ENDS + 2.8;
+window.TL = { total: TOTAL };
+const YEL = '#ffe14d', BLUE = '#8fc8ff', RED = '#ff6b6b', GREY = '#8c8c94';
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
+const ease = (k) => (k = cl(k), k * k * (3 - 2 * k)), out = (k) => 1 - Math.pow(1 - cl(k), 3);
+const back = (k) => { k = cl(k); const s = 1.8; return 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2); };
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// ---------- drawing helpers ----------
+function text(s, x, y, size, col = '#fff', weight = 500, a = 1, glow = 16) {
+  if (a <= 0) return; g.save(); g.globalAlpha *= a; g.font = `${weight} ${size}px P`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = col === '#fff' ? 'rgba(255,255,255,.55)' : col; g.shadowBlur = glow; g.fillStyle = col; g.fillText(s, x, y); g.restore();
+}
+function glow(x, y, r, a, col = '255,225,77') { if (a <= 0) return; const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `rgba(${col},${.55 * a})`); rg.addColorStop(.45, `rgba(${col},${.22 * a})`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+function line(pts, col = '#fff', lw = 5, a = 1, dash) { g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = col; g.shadowBlur = 10; if (dash) g.setLineDash(dash);
+  g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.stroke(); g.restore(); }
+function ground(y = 1150, a = 1) { line([[80, y], [1000, y]], '#b9b9c0', 5, a); }
+function coin(x, y, r = 11, a = 1, col = YEL) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); }
+function punch(u, l1, l2) { text(l1, W / 2, 1470, 46, '#fff', 500, cl((u - 4.5) / .35)); text(l2, W / 2, 1548, 52, YEL, 700, cl((u - 4.95) / .35), 22); }
+function title(u, s) { text(s, W / 2, 410, 58, '#fff', 500, cl(u / .4)); }
+function tag(u, n, topic) { text(topic.toUpperCase(), W / 2, 330, 28, YEL, 700, cl(u / .4) * .9, 8); }
+
+// ---------- stick figure ----------
+const L = { body: 92, ua: 46, fa: 44, th: 54, sh: 52, head: 22 };
+const dir = (a) => [Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)];
+const POSE = {
+  stand: { lean: 0, nod: 0, aL: [-10, -5], aR: [10, 5], lL: [-8, -3], lR: [8, 3], dip: 0 },
+  cheer: { lean: -4, nod: -10, aL: [-158, -172], aR: [158, 172], lL: [-10, -3], lR: [10, 3], dip: 0 },
+  slump: { lean: 16, nod: 40, aL: [12, 18], aR: [22, 26], lL: [-6, 8], lR: [8, 12], dip: 12 },
+  reach: { lean: 10, nod: 8, aL: [-14, -6], aR: [70, 95], lL: [-9, -3], lR: [9, 3], dip: 2 },
+  eat:   { lean: 4, nod: 6, aL: [-10, -5], aR: [35, -150], lL: [-8, -3], lR: [8, 3], dip: 0 },
+  toss:  { lean: 18, nod: 20, aL: [-20, -8], aR: [55, 35], lL: [-10, -3], lR: [12, 3], dip: 6 },
+  give:  { lean: 6, nod: 4, aL: [-12, -6], aR: [75, 80], lL: [-9, -3], lR: [9, 3], dip: 0 },
+  tired: { lean: 22, nod: 30, aL: [10, 20], aR: [25, 30], lL: [-12, 10], lR: [6, 14], dip: 14 },
+};
+const mixP = (a, b, k) => { const o = {}; for (const key in a) o[key] = Array.isArray(a[key]) ? a[key].map((v, i) => lerp(v, b[key][i], k)) : lerp(a[key], b[key], k); return o; };
+function joints(x, gy, P, s = 1) {
+  const hip = [x, gy - (L.th + L.sh - P.dip) * s];
+  const leg = (a) => { const k = [hip[0] + dir(a[0])[0] * L.th * s, hip[1] + dir(a[0])[1] * L.th * s]; return [k, [k[0] + dir(a[1])[0] * L.sh * s, k[1] + dir(a[1])[1] * L.sh * s]]; };
+  const up = dir(180 + P.lean), neck = [hip[0] + up[0] * L.body * s, hip[1] + up[1] * L.body * s];
+  const arm = (a) => { const e = [neck[0] + dir(a[0])[0] * L.ua * s, neck[1] + 6 * s + dir(a[0])[1] * L.ua * s]; return [e, [e[0] + dir(a[1])[0] * L.fa * s, e[1] + dir(a[1])[1] * L.fa * s]]; };
+  const hd = dir(180 + P.lean + P.nod), head = [neck[0] + hd[0] * (L.head + 8) * s, neck[1] + hd[1] * (L.head + 8) * s];
+  return { hip, neck, head, aL: arm(P.aL), aR: arm(P.aR), lL: leg(P.lL), lR: leg(P.lR), s };
+}
+function fig(x, gy, P, s = 1, col = '#fff', a = 1) {
+  const J = joints(x, gy, P, s); g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 12 * s; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = col; g.shadowBlur = 14;
+  const pl = (...p) => { g.beginPath(); g.moveTo(...p[0]); for (const q of p.slice(1)) g.lineTo(...q); g.stroke(); };
+  pl(J.hip, ...J.lL); pl(J.hip, ...J.lR); pl(J.hip, J.neck);
+  const sh = [J.neck[0], J.neck[1] + 6 * s]; pl(sh, ...J.aL); pl(sh, ...J.aR);
+  g.beginPath(); g.arc(J.head[0], J.head[1], L.head * s, 0, 7); g.fill(); g.restore(); return J;
+}
+
+// ---------- props ----------
+function jar(x, gy, w, h, fill, label, glowA = 0) {
+  if (glowA > 0) glow(x, gy - h / 2, 260, glowA);
+  const top = gy - h;
+  if (fill > 0) { const fh = (h - 16) * cl(fill); g.save(); const gr = g.createLinearGradient(0, gy - fh, 0, gy); gr.addColorStop(0, YEL); gr.addColorStop(1, '#d8a520'); g.fillStyle = gr; g.shadowColor = YEL; g.shadowBlur = glowA * 30;
+    g.beginPath(); g.roundRect(x - w / 2 + 8, gy - 8 - fh, w - 16, fh, 6); g.fill(); g.restore(); }
+  line([[x - w / 2 + 6, top + 12], [x - w / 2, top + 30], [x - w / 2, gy], [x + w / 2, gy], [x + w / 2, top + 30], [x + w / 2 - 6, top + 12]], '#e6e6ea', 5);
+  line([[x - w / 2 + 4, top + 4], [x + w / 2 - 4, top + 4]], '#9a9aa2', 10);
+  if (label) text(label, x, gy + 40, 30, GREY, 500, 1, 0);
+}
+function pie(x, y, r, have, out_ = 0) {   // have: array of 8 booleans (slice present)
+  for (let i = 0; i < 8; i++) { if (!have[i]) continue; const a0 = -Math.PI / 2 + i * Math.PI / 4, a1 = a0 + Math.PI / 4;
+    g.save(); g.fillStyle = '#f2c36b'; g.shadowColor = 'rgba(255,200,90,.6)'; g.shadowBlur = 10; g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, a0 + .02, a1 - .02); g.closePath(); g.fill();
+    g.strokeStyle = '#7a4b1c'; g.lineWidth = 3; g.stroke(); g.restore(); }
+  g.save(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r + 16, 0, 7); g.stroke(); g.restore(); // plate
+}
+function slice(x, y, r, rot, a = 1) { g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(rot); g.fillStyle = '#f2c36b'; g.shadowColor = 'rgba(255,200,90,.6)'; g.shadowBlur = 10;
+  g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, -Math.PI / 8, Math.PI / 8); g.closePath(); g.fill(); g.strokeStyle = '#7a4b1c'; g.lineWidth = 3; g.stroke(); g.restore(); }
+function sack(x, gy, full) { const h = 70 + 50 * full; g.save(); g.fillStyle = '#c9b48a'; g.shadowColor = 'rgba(255,230,160,.4)'; g.shadowBlur = 10;
+  g.beginPath(); g.moveTo(x - 46, gy); g.quadraticCurveTo(x - 60, gy - h * .6, x - 26, gy - h); g.lineTo(x + 26, gy - h); g.quadraticCurveTo(x + 60, gy - h * .6, x + 46, gy); g.closePath(); g.fill();
+  g.fillStyle = '#7d6a45'; g.fillRect(x - 28, gy - h - 4, 56, 10); g.restore(); text('Seeds', x, gy - h * .45, 24, '#4a3c22', 700, 1, 0); }
+function stalk(x, gy, k, goldA) {   // k: growth 0..1
+  if (k <= 0) return; const h = 30 + 190 * k;
+  line([[x, gy], [x + Math.sin(k * 3) * 6, gy - h]], '#9fdc7a', 6);
+  if (k > .3) { line([[x, gy - h * .45], [x - 26 * k, gy - h * .62]], '#9fdc7a', 5); line([[x, gy - h * .6], [x + 26 * k, gy - h * .76]], '#9fdc7a', 5); }
+  if (k > .65) { const a = (k - .65) / .35; g.save(); g.fillStyle = goldA > 0 ? YEL : '#d7e9a6'; g.shadowColor = YEL; g.shadowBlur = 20 * goldA;
+    for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(x + (i % 2 ? 7 : -7), gy - h - 6 - i * 15 * a, 8, 12, i % 2 ? .4 : -.4, 0, 7); g.fill(); } g.restore(); }
+}
+
+// ---------- scenes (u = local seconds) ----------
+const EV = [];
+function cue(t, k, x = {}) { EV.push({ t, k, ...x }); }
+
+// 1. EMERGENCY FUND — the umbrella
+function umbrella(J, a = 1, gl = 0) {
+  const hx = J.aR[1][0], hy = J.aR[1][1], cx = hx, cy = hy - 70, r = 115;
+  if (gl > 0) glow(cx, cy, 300, gl);
+  line([[hx, hy + 10], [cx, cy]], '#e6e6ea', 6, a);
+  g.save(); g.globalAlpha *= a; g.fillStyle = gl > 0 ? YEL : '#e9e9ee'; g.shadowColor = gl > 0 ? YEL : '#fff'; g.shadowBlur = 16 + 20 * gl;
+  g.beginPath(); g.arc(cx, cy, r, Math.PI, 0); for (let i = 0; i < 4; i++) g.quadraticCurveTo(cx + r - (i + .5) * r / 2, cy - 18, cx + r - (i + 1) * r / 2, cy); g.closePath(); g.fill(); g.restore();
+  text('Emergency fund', cx, cy - 48, 22, '#333', 700, a, 0);
+  return [cx - r, cx + r, cy - r];
+}
+function s1(u) {
+  tag(u, 1, 'Saving'); title(u, 'The emergency fund'); ground();
+  text('No savings', 290, 600, 40, '#fff', 500, cl((u - .2) / .4)); text('3 months saved', 790, 600, 40, '#fff', 500, cl((u - .2) / .4));
+  const BOLT = 1.7, rainA = cl((u - .6) / .4) * cl((4.3 - u) / .4);
+  // lightning flash + label
+  const fl = Math.max(0, 1 - Math.abs(u - BOLT) / .12); if (fl > 0) { g.save(); g.fillStyle = `rgba(255,255,255,${.25 * fl})`; g.fillRect(0, 0, W, H); g.restore(); }
+  if (u > BOLT) { line([[540, 520], [500, 640], [560, 650], [520, 780]], YEL, 6, cl(1 - (u - BOLT) / .5)); text('Job loss', 540, 700, 34, RED, 700, cl((u - BOLT) / .2) * cl((4.2 - u) / .3), 10); }
+  // left: soaked, shocked then slumped
+  let PL = POSE.stand; if (u > BOLT) PL = u < BOLT + .5 ? mixP(POSE.stand, POSE.cheer, back((u - BOLT) / .2) * .6) : mixP(POSE.stand, POSE.slump, ease((u - BOLT - .5) / .5));
+  fig(290, 1150, PL);
+  const pud = cl((u - 1.0) / 3); if (pud > 0) { g.save(); g.fillStyle = 'rgba(143,200,255,.35)'; g.beginPath(); g.ellipse(290, 1152, 40 + 90 * pud, 6 + 8 * pud, 0, 0, 7); g.fill(); g.restore(); }
+  if (u > 3.4) text('Borrowed to survive', 290, 1210, 30, RED, 500, cl((u - 3.4) / .3), 8);
+  // right: umbrella opens, stays calm
+  const PR = { ...POSE.stand, aR: [150, 178] }, JR = fig(790, 1150, PR);
+  const gl = cl((u - 3.4) / .4) * (.85 + .15 * Math.sin(u * 5)), um = umbrella(JR, cl((u - .4) / .4), gl);
+  if (u > 3.4) text('Still okay', 790, 1210, 30, YEL, 700, cl((u - 3.4) / .3), 12);
+  // rain (skips the umbrella)
+  if (rainA > 0) { g.save(); g.globalAlpha = rainA * .75; g.strokeStyle = BLUE; g.lineWidth = 3; g.shadowColor = BLUE; g.shadowBlur = 6; g.beginPath();
+    for (let i = 0; i < 90; i++) { const x = 60 + rnd(i) * 960, y = 480 + ((rnd(i + 50) * 700 + u * 900) % 680); if (x > um[0] && x < um[1] && y > um[2]) continue; g.moveTo(x, y); g.lineTo(x - 6, y + 26); }
+    g.stroke(); g.restore(); }
+  punch(u, "You can't stop the storm.", 'You can prepare for it.');
+}
+cue(.6, 'rain', { d: 3.7 }); cue(1.7, 'thunder'); cue(3.4, 'chime', { n: 0 });
+
+// 2. START EARLY — two climbers on the growth curve
+const FV = (m) => 100 * (Math.pow(1 + .08 / 12, m) - 1) / (.08 / 12);
+function s2(u) {
+  tag(u, 2, 'Investing'); title(u, 'Start early');
+  text('$100 a month at 8% a year', W / 2, 480, 30, GREY, 500, cl((u - .2) / .4), 0);
+  const X = (age) => 150 + (age - 25) / 40 * 760, Y = (v) => 1200 - v / 349101 * 560;
+  line([[150, 1200], [930, 1200]], '#b9b9c0', 4); line([[150, 1200], [150, 620]], '#6d6d75', 3);
+  [25, 35, 45, 55, 65].forEach((a) => text(String(a), X(a), 1240, 28, GREY, 500, cl(u / .4), 0)); text('Age', 960, 1240, 26, GREY, 500, cl(u / .4), 0);
+  const age = 25 + 40 * ease((u - .6) / 3.4);
+  text('Age ' + Math.round(age), W / 2, 545, 38, '#fff', 500, cl((u - .4) / .3), 6);
+  const curve = (start, col, lw) => { const pts = []; for (let a = start; a <= age + .001; a += .5) pts.push([X(a), Y(FV((a - start) * 12))]); if (pts.length > 1) line(pts, col, lw); return pts[pts.length - 1]; };
+  const done = cl((u - 4.0) / .4) * (.85 + .15 * Math.sin(u * 5));
+  const pB = age >= 35 ? curve(35, '#9a9aa2', 6) : null, pA = curve(25, done > 0 ? YEL : '#fff', 7);
+  if (done > 0) glow(pA[0], pA[1], 260, done);
+  if (pA) { coin(pA[0], pA[1], 13, 1, done > 0 ? YEL : '#fff'); text('Started at 25', pA[0] - 120, pA[1] - 40, 28, '#fff', 500, cl((u - .6) / .3) * cl((3.9 - u) / .3), 6); }
+  if (pB) { coin(pB[0], pB[1], 11, 1, '#9a9aa2'); text('Started at 35', pB[0] + 20, pB[1] + 44, 28, GREY, 500, cl((age - 35) / 2) * cl((3.9 - u) / .3), 0); }
+  if (u > 4.0) { text('Started at 25: $349K', 380, 730, 34, YEL, 700, cl((u - 4.0) / .3), 14); text('Started at 35: $149K', 380, 790, 32, GREY, 500, cl((u - 4.1) / .3), 0); }
+  punch(u, 'The best time was earlier.', 'The next best is now.');
+}
+[35, 45, 55, 65].forEach((a, i) => cue(SC + .6 + 3.4 * ((a - 25) / 40), 'tick', { n: i * 3 }));
+cue(SC + 4.0, 'chime', { n: 1 });
+
+// 3. INTEREST WORKS AGAINST YOU — the monster
+function monster(x, gy, r, open, a = 1) {
+  g.save(); g.globalAlpha *= a; g.strokeStyle = RED; g.fillStyle = '#2a1214'; g.lineWidth = 6; g.shadowColor = RED; g.shadowBlur = 20;
+  const cy = gy - r; g.beginPath(); g.arc(x, cy, r, -Math.PI / 2 + .02, -Math.PI / 2 - .02 + 0); g.closePath();
+  g.beginPath(); g.moveTo(x, cy); g.arc(x, cy, r, -.55 * open, .55 * open, true); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#fff'; g.shadowBlur = 0; g.beginPath(); g.arc(x - r * .15, cy - r * .45, r * .16, 0, 7); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(x - r * .1, cy - r * .45, r * .07, 0, 7); g.fill();
+  for (let i = 0; i < 3; i++) { g.fillStyle = '#fff'; const ang = -.5 * open + i * .3 * open; g.beginPath(); g.moveTo(x + Math.cos(ang) * r * .95, cy + Math.sin(ang) * r * .95); g.lineTo(x + Math.cos(ang + .1) * r * .7, cy + Math.sin(ang + .1) * r * .7); g.lineTo(x + Math.cos(ang + .2) * r * .95, cy + Math.sin(ang + .2) * r * .95); g.fill(); }
+  g.restore(); text('INTEREST', x, gy + 40, 28, RED, 700, a, 8);
+}
+function s3(u) {
+  tag(u, 3, 'Debt'); title(u, 'Interest works against you');
+  text('$5,000 card at 22% a year', W / 2, 480, 30, GREY, 500, cl((u - .2) / .4), 0); ground();
+  const T_ = [.7, 1.25, 1.8, 2.35, 2.9, 3.45], eaten = T_.filter((t) => u >= t + .3).length, debt = 5000 - 8 * T_.filter((t) => u >= t + .6).length;
+  text('Debt left: $' + debt.toLocaleString('en-US'), 850, 560, 34, '#fff', 700, cl(u / .4), 8);
+  // payer on the left
+  let P = POSE.stand; for (const t of T_) { const k = (u - t + .15) / .3; if (k > 0 && k < 1) P = k < .5 ? mixP(POSE.stand, POSE.toss, ease(k / .4)) : mixP(POSE.toss, POSE.stand, ease((k - .5) / .4)); }
+  if (u > 4.0) P = mixP(POSE.stand, POSE.tired, ease((u - 4.0) / .4)); const J = fig(220, 1150, P);
+  // debt box on the right
+  line([[780, 1150], [780, 1010], [940, 1010], [940, 1150]], '#e6e6ea', 5); text('DEBT', 860, 1080, 32, '#fff', 700, 1, 6);
+  const r = 46 + eaten * 12, mx = 560;
+  let open = .25; for (const t of T_) { const k = (u - t) / .35; if (k > -0.2 && k < 1) open = Math.max(open, Math.sin(cl(k + .2) * Math.PI)); }
+  monster(mx, 1150, r, open);
+  for (const t of T_) {
+    const k = (u - t) / .3; if (k > 0 && k < 1) coin(lerp(260, mx, k), lerp(1020, 1150 - r, k) - Math.sin(k * Math.PI) * 120, 16);
+    const k2 = (u - t - .3) / .3; if (k2 > 0 && k2 < 1) coin(lerp(mx + r * .6, 860, k2), lerp(1150 - r, 1060, k2) - Math.sin(k2 * Math.PI) * 80, 5);
+    const k3 = (u - t - .25) / .6; if (k3 > 0 && k3 < 1) text('-$92', mx, 1150 - 2 * r - 30 - k3 * 50, 34, RED, 700, 1 - k3, 10);
+  }
+  text('You pay $100. Interest eats $92.', W / 2, 1290, 32, '#fff', 500, cl((u - 3.7) / .3), 6);
+  punch(u, 'Interest', 'never sleeps.');
+}
+[.7, 1.25, 1.8, 2.35, 2.9, 3.45].forEach((t, i) => { cue(2 * SC + t, 'toss2', { n: i }); cue(2 * SC + t + .3, 'chomp', { n: i }); });
+cue(2 * SC + 4.0, 'down');
+
+// 4. SKILLS = INCOME — the ladder of books
+const BOOKS = ['Excel', 'Sales', 'Coding', 'People'], BT = [.6, 1.35, 2.1, 2.85], PAY = [2000, 2600, 3400, 4500, 6000];
+function book(x, y, w, h, label, a = 1) { g.save(); g.globalAlpha *= a; g.fillStyle = '#1b1b22'; g.strokeStyle = '#e6e6ea'; g.lineWidth = 4; g.shadowColor = '#fff'; g.shadowBlur = 8; g.beginPath(); g.roundRect(x - w / 2, y - h, w, h, 6); g.fill(); g.stroke();
+  g.strokeStyle = YEL; g.lineWidth = 3; g.beginPath(); g.moveTo(x - w / 2 + 10, y - h + 8); g.lineTo(x - w / 2 + 10, y - 8); g.stroke(); g.restore(); if (label) text(label, x + 6, y - h / 2, 22, '#fff', 500, a, 0); }
+function s4(u) {
+  tag(u, 4, 'Income'); title(u, 'Skills = income'); ground();
+  // left: scrolls, pay never changes
+  text('Scrolls', 200, 600, 38, '#fff', 500, cl((u - .2) / .4)); text('Learns', 700, 600, 38, '#fff', 500, cl((u - .2) / .4));
+  const PS = { ...POSE.stand, aR: [140, 200], nod: 30 }; const JS = fig(200, 1150, u > 4.0 ? mixP(PS, POSE.slump, ease((u - 4.0) / .4)) : PS);
+  if (u < 4.0) { g.save(); g.fillStyle = '#e6e6ea'; g.fillRect(JS.aR[1][0] - 12, JS.aR[1][1] - 20, 24, 40); g.restore(); }
+  text('$2,000/mo', 200, 780, 32, GREY, 700, cl((u - .4) / .3), 0);
+  // right: book stairs
+  const n = BT.filter((t) => u >= t).length, colX = (i) => 470 + i * 140;
+  for (let i = 0; i < n; i++) { const s = back((u - BT[i]) / .25); for (let j = 0; j <= i; j++) book(colX(i), 1150 - j * 58, 130 * s, 54 * s, j === i ? BOOKS[i] : ''); }
+  // climber hops onto the newest column
+  const hop = BT.map((t) => t + .35); let step = hop.filter((t) => u >= t + .3).length - 1, x = 360, y = 1150;
+  const cur = hop.findIndex((t) => u >= t && u < t + .3);
+  const pos = (i) => i < 0 ? [360, 1150] : [colX(i), 1150 - (i + 1) * 58];
+  if (cur >= 0) { const k = (u - hop[cur]) / .3, a = pos(cur - 1), b = pos(cur); x = lerp(a[0], b[0], k); y = lerp(a[1], b[1], k) - Math.sin(k * Math.PI) * 60; } else [x, y] = pos(step);
+  const done = cl((u - 3.5) / .4) * (.85 + .15 * Math.sin(u * 5)); if (done > 0) glow(x, y - 150, 300, done);
+  fig(x, y, u > 3.5 ? mixP(POSE.stand, POSE.cheer, back((u - 3.5) / .35)) : POSE.stand, .85);
+  const lvl = Math.max(0, hop.filter((t) => u >= t + .3).length), pay = PAY[lvl] || 2000;
+  text('$' + pay.toLocaleString('en-US') + '/mo', x, y - 260, 34, done > 0 ? YEL : '#fff', 700, cl((u - .4) / .3), done > 0 ? 16 : 6);
+  punch(u, 'Your skills', 'are your best asset.');
+}
+BT.forEach((t, i) => { cue(3 * SC + t, 'thump', { n: i }); cue(3 * SC + t + .65, 'raise', { n: i }); }); cue(3 * SC + 3.5, 'chime', { n: 3 });
+
+// 5. COMPARISON TRAP — the window
+function house(x, gy, s, a) { const w = 150 * s, h = 120 * s; line([[x - w / 2, gy], [x - w / 2, gy - h], [x, gy - h - 80 * s], [x + w / 2, gy - h], [x + w / 2, gy], [x - w / 2, gy]], '#c9c9d0', 5, a);
+  line([[x - 18 * s, gy], [x - 18 * s, gy - 50 * s], [x + 18 * s, gy - 50 * s], [x + 18 * s, gy]], '#c9c9d0', 4, a); }
+function s5(u) {
+  tag(u, 5, 'Mindset'); title(u, 'The comparison trap'); ground();
+  const HT = [.6, 1.1, 1.6], TURN = 2.6, hA = cl((TURN + .4 - u) / .4);
+  HT.forEach((t, i) => house(600 + i * 150, 1150, (.9 + i * .35) * back((u - t) / .3), hA));
+  if (u > .6) text('Their highlight reel', 750, 690, 30, GREY, 500, cl((u - .6) / .3) * hA, 0);
+  const shrink = HT.filter((t) => u >= t).length, base = 1 - .12 * shrink * cl((TURN + .2 - u) / .2 + 0) ;
+  let sc = u < TURN ? 1 - .12 * shrink : lerp(.64, 1.1, ease((u - TURN - .3) / .8));
+  const gl = cl((u - 3.4) / .4) * (.85 + .15 * Math.sin(u * 5));
+  if (gl > 0) glow(360, 1000, 300, gl);
+  fig(360, 1150, u < TURN ? mixP(POSE.stand, POSE.slump, shrink / 3) : (u > 3.4 ? mixP(POSE.stand, POSE.cheer, back((u - 3.4) / .35)) : POSE.stand), sc, '#fff', u < TURN ? 1 - .12 * shrink : 1);
+  // yesterday's you appears
+  const ya = cl((u - TURN) / .4); if (ya > 0) { fig(180, 1150, POSE.stand, .72, '#8c8c94', ya * .8); text("Yesterday's you", 180, 1210, 28, GREY, 500, ya, 0); text('Today', 360, 1210, 28, YEL, 700, cl((u - 3.4) / .3), 12); }
+  punch(u, 'Compare', "to yesterday's you.");
+}
+[.6, 1.1, 1.6].forEach((t, i) => cue(4 * SC + t, 'house', { n: i })); cue(4 * SC + 2.6, 'whoosh'); cue(4 * SC + 3.4, 'chime', { n: 4 });
+
+// END CARD
+function endCard(u) {
+  text('5 money lessons.', W / 2, 800, 72, '#fff', 700, cl(u / .4), 20); text('Save this so you remember 📌', W / 2, 880, 36, '#fff', 500, cl((u - .2) / .4), 6);
+  text('Day 2 of 50', W / 2, 950, 36, GREY, 500, cl((u - .3) / .4), 0);
+  if (u > .8) { const s = back((u - .8) / .3); g.save(); g.translate(W / 2, 1110); g.scale(s, s); g.fillStyle = YEL; g.shadowColor = YEL; g.shadowBlur = 30; g.beginPath(); g.roundRect(-270, -50, 540, 100, 50); g.fill(); g.restore();
+    g.save(); g.translate(W / 2, 1110); g.scale(s, s); g.fillStyle = '#111'; g.font = '700 40px P'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Follow for Day 3 👉', 0, 2); g.restore(); }
+}
+cue(ENDS + .8, 'pop');
+window.EV = { total: TOTAL, scene: SC, cues: EV.sort((a, b) => a.t - b.t) };
+
+const SCENES = [s1, s2, s3, s4, s5];
+window.render = function (t) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#0a0a0c'; g.fillRect(0, 0, W, H);
+  const i = Math.floor(t / SC);
+  if (i < NS) { const u = t - i * SC; g.save(); g.globalAlpha = cl(u / .35) * cl((SC - u) / .35); SCENES[i](u); g.restore(); }
+  else { g.save(); g.globalAlpha = cl((TOTAL - t) / .4); endCard(t - ENDS); g.restore(); }
+};
+Promise.all([document.fonts.load('500 40px P'), document.fonts.load('700 40px P'), document.fonts.load('400 40px P')]).then(() => { window.render(0); window.READY = true; });
+</script></body></html>
