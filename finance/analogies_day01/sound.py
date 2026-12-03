@@ -40,6 +40,18 @@ for c in ev['cues']:
     elif k == 'down': t = T(.5); put(sfx, t0, np.sin(2 * np.pi * np.cumsum(330 * (1 - .4 * t / .5)) / SR) * env(len(t), .01, .18), .22, -.3)
     elif k == 'block': put(sfx, t0, clink(300 + n, 2300), .35, .3); put(sfx, t0, thud(110 + 20 * n, .12), .3, .3)
     elif k == 'pop': put(sfx, t0, pop(600), .3)
+    elif k == 'roll':
+        d = c['d']; t = T(d); n_ = filt(rng.standard_normal(len(t)), 'lowpass', 300) * (t / d) ** 1.5
+        put(sfx, t0, n_ * np.minimum(1, (d - t) / .1 + .0) * 1.2, .5); put(sfx, t0 + d, thud(60, .3), .4)
+    elif k == 'scoop': x = filt(rng.standard_normal(int(.18 * SR)), 'bandpass', [600, 3500]) * env(int(.18 * SR), .01, .05); put(sfx, t0, x, .25, .3)
+    elif k == 'sand': x = filt(rng.standard_normal(int(.3 * SR)), 'bandpass', [1500, 6000]) * np.sin(np.pi * T(.3) / .3) ** 2; put(sfx, t0, x, .08, -.2)
+    elif k == 'flow':
+        d = c['d']; t = T(d); x = filt(rng.standard_normal(len(t)), 'bandpass', [400, 1800]) * np.minimum(1, t / .4) * np.minimum(1, (d - t) / .4) * .05
+        put(sfx, t0, x, 1.0)
+    elif k == 'snip': t = T(.06); put(sfx, t0, (filt(rng.standard_normal(len(t)), 'highpass', 3000) * env(len(t), .0005, .01)) + tick(1800), .45)
+    elif k == 'grab': put(sfx, t0, clink(77, 2400), .35, -.3)
+    elif k == 'double':
+        for j in range(2 ** (n + 1) // 2 if n else 1): put(sfx, t0 + j * .03, clink(400 + 10 * n + j, 2400 + 150 * n), .22, .3)
 def verb(x, seed):
     r = np.random.default_rng(seed); t = T(1.6); ir = filt(r.standard_normal(len(t)) * np.exp(-t / .35), 'lowpass', 5000); ir /= np.sqrt((ir ** 2).sum())
     return x * .78 + np.stack([fftconvolve(x[:, c], np.roll(ir, 173 * c), 'full')[:len(x)] for c in range(2)], 1) * .3

@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Pay Yourself First</title>
+<html><head><meta charset="utf-8"><title>Money Lessons Day 1</title>
 <style>
 @font-face{font-family:P;src:url(poppins-400.woff2) format('woff2');font-weight:400}
 @font-face{font-family:P;src:url(poppins-500.woff2) format('woff2');font-weight:500}
@@ -29,7 +29,8 @@ function line(pts, col = '#fff', lw = 5, a = 1, dash) { g.save(); g.globalAlpha 
 function ground(y = 1150, a = 1) { line([[80, y], [1000, y]], '#b9b9c0', 5, a); }
 function coin(x, y, r = 11, a = 1, col = YEL) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); }
 function punch(u, l1, l2) { text(l1, W / 2, 1470, 46, '#fff', 500, cl((u - 4.5) / .35)); text(l2, W / 2, 1548, 52, YEL, 700, cl((u - 4.95) / .35), 22); }
-function title(u, s) { text(s, W / 2, 400, 58, '#fff', 500, cl(u / .4)); }
+function title(u, s) { text(s, W / 2, 410, 58, '#fff', 500, cl(u / .4)); }
+function tag(u, n, topic) { text(('LESSON ' + n + ' · ' + topic).toUpperCase(), W / 2, 330, 28, YEL, 700, cl(u / .4) * .9, 8); }
 
 // ---------- stick figure ----------
 const L = { body: 92, ua: 46, fa: 44, th: 54, sh: 52, head: 22 };
@@ -97,7 +98,7 @@ function cue(t, k, x = {}) { EV.push({ t, k, ...x }); }
 // 1. TWO JARS
 const S1 = { lx: [200, 380], rx: [700, 880] };
 function s1(u) {
-  title(u, 'Two jars'); ground();
+  tag(u, 1, 'Saving'); title(u, 'Pay yourself first'); ground();
   text('Spend first', 290, 600, 40, '#fff', 500, cl((u - .2) / .4)); text('Save first', 790, 600, 40, '#fff', 500, cl((u - .2) / .4));
   // pour schedule: [jarIndex, t0, t1, fillTo]
   const L_ = [[0, .7, 2.7, .92], [1, 2.95, 3.35, .06]], R_ = [[1, .7, 1.9, .38], [0, 2.15, 3.35, .62]];
@@ -124,104 +125,112 @@ function s1(u) {
 }
 cue(.7, 'pour', { d: 2.65, n: 0 }); cue(2.15, 'pour', { d: 1.2, n: 1 }); cue(3.62, 'chime', { n: 0 });
 
-// 2. THE CAKE
+// 2. COMPOUND INTEREST — the snowball
+const SA = [90, 700], SB = [990, 1230];
 function s2(u) {
-  title(u, 'The cake'); ground(1250, .0);
-  const W8 = 8, wk = cl(Math.floor((u - .6) / .42) + 1, 1, W8), on = u >= .6 && u < .6 + W8 * .42, ph = ((u - .6) / .42) % 1;
-  text('Week ' + (u < .6 ? 1 : wk), W / 2, 520, 36, GREY, 500, cl(u / .4), 0);
-  text('Eat it all', 290, 640, 40, '#fff', 500, cl((u - .2) / .4)); text('Save a slice', 790, 640, 40, '#fff', 500, cl((u - .2) / .4));
-  // left cake: slices disappear across the week
-  const eaten = on ? Math.floor(ph * 9) : (u >= .6 ? 8 : 0);
-  pie(290, 860, 120, [...Array(8)].map((_, i) => i >= eaten));
-  // right cake: 7 eaten, slice 0 flies to freezer first
-  const flying = on && ph < .35, eatenR = on ? Math.floor(cl((ph - .3) / .7) * 8) : (u >= .6 ? 8 : 0);
-  pie(790, 860, 120, [...Array(8)].map((_, i) => i === 0 ? (u < .6 || (on && ph < .05)) : i > eatenR));
-  // freezer
-  const saved = u < .6 ? 0 : Math.min(W8, Math.floor((u - .6) / .42 + .65));
-  const fx = 790, fy = 1270, gl = cl((u - 4.1) / .4) * (.85 + .15 * Math.sin(u * 5));
-  if (gl > 0) glow(fx, fy - 90, 300, gl);
-  line([[fx - 140, fy - 210], [fx + 140, fy - 210], [fx + 140, fy], [fx - 140, fy], [fx - 140, fy - 210]], '#cfe6ff', 5);
-  text('Freezer', fx, fy + 40, 30, GREY, 500, 1, 0);
-  for (let i = 0; i < saved; i++) slice(fx - 100 + (i % 4) * 66, fy - 40 - Math.floor(i / 4) * 80, 60, -Math.PI / 2, 1);
-  if (flying && u >= .6) { const k = ease(ph / .35); slice(lerp(805, fx - 100 + (wk - 1) % 4 * 66, k), lerp(800, fy - 40 - Math.floor((wk - 1) / 4) * 80, k), 60, -Math.PI / 2 * k - Math.PI / 8 * (1 - k)); }
-  text('Plate: 0 saved', 290, 1060, 30, RED, 500, cl((u - 4.0) / .3), 6);
-  text(saved + ' slices saved', fx, 1005, 30, YEL, 700, cl((u - 4.1) / .3), 12);
-  punch(u, 'Save a slice.', 'Every single time.');
+  tag(u, 2, 'Investing'); title(u, 'Compound interest');
+  line([SA, SB], '#b9b9c0', 5);
+  const p = cl((u - .6) / 3.6), pk = p * p, yr = Math.round(30 * p), val = 1000 * Math.pow(1.08, 30 * p);
+  text('Year ' + yr, W / 2, 520, 38, GREY, 500, cl(u / .4), 0);
+  const r = 16 + 118 * Math.pow(pk, 1.15), dx = SB[0] - SA[0], dy = SB[1] - SA[1], len = Math.hypot(dx, dy), nx = dy / len, ny = -dx / len;
+  const px = lerp(SA[0] + 30, SB[0] - 270, pk), py = lerp(SA[1] + 30 * dy / dx, SB[1] - 270 * dy / dx, pk), cx = px + nx * r, cy = py + ny * r;
+  const done = cl((u - 4.2) / .4) * (.85 + .15 * Math.sin(u * 5));
+  if (done > 0) glow(cx, cy, r * 2.6, done);
+  g.save(); const gr = g.createRadialGradient(cx - r * .3, cy - r * .3, r * .1, cx, cy, r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#c4ccd8');
+  g.fillStyle = gr; g.shadowColor = done > 0 ? YEL : '#fff'; g.shadowBlur = 20; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); g.restore();
+  const rot = pk * 3 * len / 60; g.save(); g.strokeStyle = 'rgba(120,130,150,.5)'; g.lineWidth = Math.max(2, r * .06);
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(cx, cy, r * (.35 + i * .2), rot + i * 2, rot + i * 2 + 1.6); g.stroke(); } g.restore();
+  const vs = '$' + Math.round(val).toLocaleString('en-US');
+  if (r > 60) text(vs, cx, cy, Math.min(54, r * .36), done > 0 ? '#7a5a00' : '#3a4150', 700, 1, 0); else text(vs, cx, cy - r - 36, 32, '#fff', 700, cl((u - .4) / .3), 8);
+  text('$1,000 left alone at 8% a year', W / 2, 580, 30, GREY, 500, cl((u - .2) / .4), 0);
+  punch(u, 'Small money rolls slowly.', 'Then it snowballs.');
 }
-for (let w = 0; w < 8; w++) cue(SC + .6 + w * .42 + .15, 'thump', { n: w });
-cue(SC + 4.1, 'chime', { n: 1 });
+cue(SC + .6, 'roll', { d: 3.6 }); cue(SC + 4.2, 'chime', { n: 1 });
 
-// 3. THE SEED BAG
+// 3. THE CREDIT CARD TRAP — the hole that refills
+const PIT = { x0: 380, x1: 700, top: 1150, bot: 1370 };
 function s3(u) {
-  title(u, 'The seed bag'); ground();
-  text('Eat them all', 290, 600, 40, '#fff', 500, cl((u - .2) / .4)); text('Plant some', 790, 600, 40, '#fff', 500, cl((u - .2) / .4));
-  // left: eats handfuls
-  const eatK = cl((u - .6) / 2.4), bites = Math.floor(eatK * 5), bp = (eatK * 5) % 1;
-  let PL = POSE.stand; if (u > .6 && u < 3.0) PL = bp < .5 ? mixP(POSE.reach, POSE.eat, ease(bp / .4)) : mixP(POSE.eat, POSE.reach, ease((bp - .5) / .4)); else if (u >= 3.0) PL = mixP(POSE.stand, POSE.slump, ease((u - 3.0) / .5));
-  sack(420, 1150, 1 - eatK); fig(260, 1150, PL);
-  if (u > 3.4) text('Nothing grows', 290, 1210, 28, RED, 500, cl((u - 3.4) / .3), 8);
-  // right: tosses 5 seeds, then field grows
-  const xs = [640, 700, 760, 820, 880];
-  let PR = POSE.stand; const tk = (u - .6) / 1.2; if (tk > 0 && tk < 1) { const p = (tk * 5) % 1; PR = p < .5 ? mixP(POSE.stand, POSE.toss, ease(p / .4)) : mixP(POSE.toss, POSE.stand, ease((p - .5) / .4)); }
-  if (u > 4.0) PR = mixP(POSE.stand, POSE.cheer, back((u - 4.0) / .4));
-  sack(1000, 1150, .7); fig(560, 1150, PR, .9);
-  const goldA = cl((u - 3.7) / .4);
-  if (goldA > 0) glow(760, 1000, 330, goldA * (.85 + .15 * Math.sin(u * 5)));
-  xs.forEach((x, i) => { const t0 = .6 + i * .24, k = (u - t0) / .3; if (k > 0 && k < 1) coin(lerp(600, x, k), lerp(1040, 1146, k) - Math.sin(k * Math.PI) * 60, 6, 1, '#d8c38f');
-    stalk(x, 1150, out((u - 1.9 - i * .18) / 1.6), goldA); });
-  punch(u, 'Eat some.', 'Plant some.');
+  tag(u, 3, 'Debt'); title(u, 'The credit card trap');
+  const CY = [.6, 1.3, 2.0, 2.7, 3.4];                  // cycles: scoop (+.0–.3), interest refill (+.38–.62)
+  let lvl = .8, owe = 5000;
+  for (const c of CY) { lvl -= .1 * ease((u - c - .05) / .2); owe -= 100 * (u >= c + .25 ? 1 : 0); lvl += .092 * ease((u - c - .38) / .24); owe += 95 * (u >= c + .62 ? 1 : 0); }
+  text('Still owe: $' + owe.toLocaleString('en-US'), W / 2, 560, 44, owe < 5000 ? '#fff' : '#fff', 700, cl(u / .4), 10);
+  text('Paying the minimum: $100 a month', W / 2, 625, 30, GREY, 500, cl((u - .2) / .4), 0);
+  // ground with pit
+  line([[80, PIT.top], [PIT.x0, PIT.top], [PIT.x0, PIT.bot], [PIT.x1, PIT.bot], [PIT.x1, PIT.top], [1000, PIT.top]], '#b9b9c0', 5);
+  const dh = (PIT.bot - PIT.top) * lvl; g.save(); g.fillStyle = '#6e5a43'; g.shadowColor = 'rgba(255,200,120,.25)'; g.shadowBlur = 10; g.fillRect(PIT.x0 + 4, PIT.bot - dh, PIT.x1 - PIT.x0 - 8, dh - 3); g.restore();
+  text('DEBT', (PIT.x0 + PIT.x1) / 2, PIT.bot - dh / 2, 34, '#e9d8bf', 700, cl(u / .4), 0);
+  // digger on the right edge
+  let P = POSE.stand; for (const c of CY) { const k = (u - c) / .32; if (k > 0 && k < 1) P = k < .5 ? mixP(POSE.stand, POSE.toss, ease(k / .4)) : mixP(POSE.toss, POSE.reach, ease((k - .5) / .4)); }
+  if (u > 4.1) P = mixP(POSE.stand, POSE.slump, ease((u - 4.1) / .4));
+  const J = fig(790, PIT.top, P);
+  line([J.aR[1], [J.aR[1][0] - 70, J.aR[1][1] + 70]], '#d9d9de', 6);  // shovel handle
+  for (const c of CY) { const k = (u - c - .2) / .3; if (k > 0 && k < 1) { g.save(); g.fillStyle = '#8a7356'; g.beginPath(); g.arc(lerp(620, 930, k), lerp(PIT.bot - dh, 1130, k) - Math.sin(k * Math.PI) * 120, 14, 0, 7); g.fill(); g.restore(); } }
+  const pile = CY.filter((c) => u >= c + .5).length; if (pile) { g.save(); g.fillStyle = '#6e5a43'; g.beginPath(); g.ellipse(935, 1150, 30 + pile * 8, 10 + pile * 6, 0, Math.PI, 0); g.fill(); g.restore(); }
+  // interest pours back in
+  for (const c of CY) { const a = cl((u - c - .34) / .05) * cl((c + .66 - u) / .05); if (a > 0) { text('+ Interest', 470, 760, 32, RED, 700, a, 10);
+    g.save(); g.globalAlpha = a; g.fillStyle = '#8a7356'; for (let i = 0; i < 18; i++) { const ph = (u * 2.6 + i / 18) % 1; g.fillRect(530 + (rnd(i) - .5) * 26, lerp(800, PIT.bot - dh, ph), 6, 6); } g.restore(); } }
+  punch(u, 'Minimum payment =', 'maximum time.');
 }
-[0, 1, 2, 3, 4].forEach((i) => cue(2 * SC + .6 + i * .24 + .3, 'seed', { n: i }));
-[0, 1, 2, 3, 4].forEach((i) => cue(2 * SC + 1.9 + i * .18 + .5, 'grow', { n: i }));
-cue(2 * SC + 3.7, 'chime', { n: 2 });
+[.6, 1.3, 2.0, 2.7, 3.4].forEach((c, i) => { cue(2 * SC + c + .05, 'scoop', { n: i }); cue(2 * SC + c + .38, 'sand', { n: i }); });
+cue(2 * SC + 4.1, 'down');
 
-// 4. SAVINGS... LOADING BAR
-const PAYS = [.6, .95, 1.25, 1.55, 1.85, 2.15, 2.45, 2.75, 3.0, 3.25, 3.5, 3.72, 3.92];
+// 4. MULTIPLE INCOME STREAMS — the pipes
+function tank(x, lvl, glowA, label) {
+  const w = 230, h = 250, y1 = 1150, y0 = y1 - h; if (glowA > 0) glow(x, y1 - h / 2, 300, glowA);
+  g.save(); g.fillStyle = 'rgba(143,200,255,.85)'; g.shadowColor = BLUE; g.shadowBlur = 18; const fh = (h - 10) * cl(lvl); g.fillRect(x - w / 2 + 6, y1 - 4 - fh, w - 12, fh); g.restore();
+  line([[x - w / 2, y0], [x - w / 2, y1], [x + w / 2, y1], [x + w / 2, y0]], '#e6e6ea', 5); text(label, x, y1 + 44, 34, '#fff', 500, 1, 6);
+}
+function pipe(x, label, flowing, cutT, u) {
+  const cut = u >= cutT, top = 700, bot = 880;
+  if (!cut) line([[x, top], [x, bot - 40]], '#d0d0d6', 12); else { line([[x, top], [x, 760]], '#d0d0d6', 12); const k = cl((u - cutT) / .6); line([[x + 8 * k, 790 + 500 * k * k], [x + 20 * k, 840 + 500 * k * k]], '#d0d0d6', 12, 1 - k); }
+  text(label, x, top - 30, 24, cut ? RED : GREY, 500, 1, cut ? 8 : 0);
+  if (flowing && !cut) for (let i = 0; i < 8; i++) { const ph = (u * 2.4 + i / 8) % 1; coin(x, lerp(bot - 40, 1060, ph), 6, 1, BLUE); }
+  if (cut && u < cutT + .5) { const a = 1 - (u - cutT) / .5; line([[x - 26, 760], [x + 26, 790]], RED, 6, a); line([[x - 26, 790], [x + 26, 760]], RED, 6, a); }
+}
 function s4(u) {
-  text('Saving...', W / 2, 400, 58, '#fff', 500, cl(u / .4));
-  const n = PAYS.filter((p) => u >= p).length, pct = Math.round(100 * n / PAYS.length), done = n === PAYS.length;
-  const gl = done ? cl((u - PAYS[12]) / .3) * (.85 + .15 * Math.sin(u * 5)) : 0;
-  if (gl > 0) glow(W / 2, 640, 520, gl);
-  g.save(); g.strokeStyle = '#e6e6ea'; g.lineWidth = 5; g.shadowColor = '#fff'; g.shadowBlur = 10; g.beginPath(); g.roundRect(150, 600, 780, 80, 10); g.stroke();
-  const fw = 764 * pct / 100; g.fillStyle = done ? YEL : '#fff'; g.shadowColor = done ? YEL : '#fff'; g.shadowBlur = done ? 30 : 8; if (fw > 0) { g.beginPath(); g.roundRect(158, 608, fw, 64, 6); g.fill(); } g.restore();
-  text(pct + '%', W / 2, 740, 44, done ? YEL : '#fff', 700, cl(u / .4), done ? 20 : 8);
-  text(n ? 'Payday ' + n + ': saved a little' : 'Payday 0', W / 2, 800, 30, GREY, 500, cl(u / .4), 0);
-  ground();
-  // two savers: one stops at 38%
-  const qT = PAYS[4] + .05, quitK = cl((u - qT) / 1.4);
-  let PA = POSE.stand; if (u > qT) PA = mixP(POSE.stand, POSE.slump, ease((u - qT) / .4));
-  const ax = 420 - 260 * ease(quitK - .25) ; fig(ax, 1150, PA, 1, u > qT ? '#6d6d75' : '#fff', 1 - .6 * ease(quitK));
-  if (u > qT + .3) text('Stopped at 38%', 300, 1210, 28, GREY, 500, cl((u - qT - .3) / .3), 0);
-  let PB = POSE.stand; if (done) PB = mixP(POSE.stand, POSE.cheer, back((u - PAYS[12]) / .35)); fig(660, 1150, PB);
-  punch(u, 'Slow is still progress.', 'Keep loading.');
+  tag(u, 4, 'Income'); title(u, 'Multiple income streams');
+  text('One income', 290, 560, 38, '#fff', 500, cl((u - .2) / .4)); text('Three incomes', 790, 560, 38, '#fff', 500, cl((u - .2) / .4));
+  const CUT = 2.3, on = u > .5;
+  pipe(290, 'Job', on, CUT, u);
+  pipe(690, 'Job', on, CUT, u); pipe(790, 'Side gig', on, 99, u); pipe(890, 'Stocks', on, 99, u);
+  const lL = u < CUT ? .62 * ease((u - .5) / 1.8) : .62 * (1 - ease((u - CUT - .2) / 1.8));
+  const lR = .75 * ease((u - .5) / 1.8) + .1 * ease((u - CUT) / 1.5);
+  // bills drain out of both tanks
+  for (const [x, l] of [[290, lL], [790, lR]]) if (l > .02) for (let i = 0; i < 3; i++) { const ph = (u * 1.6 + i / 3) % 1; coin(x + 120 + ph * 30, 1130 + ph * 10, 5, 1 - ph, BLUE); }
+  tank(290, lL, 0, 'Bills keep coming'); tank(790, lR, cl((u - 3.6) / .4) * (.85 + .15 * Math.sin(u * 5)), 'Still flowing');
+  if (u > CUT + .2) text('Job lost', 290, 820, 34, RED, 700, cl((u - CUT - .2) / .3), 10);
+  if (u > 4.0) text('Empty', 290, 1000, 40, RED, 700, cl((u - 4.0) / .3), 10);
+  punch(u, "Don't rely", 'on one stream.');
 }
-PAYS.forEach((p, i) => cue(3 * SC + p, 'tick', { n: i }));
-cue(3 * SC + PAYS[4] + .05, 'down'); cue(3 * SC + PAYS[12], 'chime', { n: 3 });
+cue(3 * SC + .5, 'flow', { d: 3.8 }); cue(3 * SC + 2.3, 'snip'); cue(3 * SC + 3.6, 'chime', { n: 3 }); cue(3 * SC + 4.0, 'down');
 
-// 5. FUTURE YOU
+// 5. DELAYED GRATIFICATION — one coin now or more later
 function s5(u) {
-  title(u, 'Your future self'); ground();
-  text('You', 300, 640, 42, '#fff', 500, cl((u - .2) / .4)); text('Future you', 780, 640, 42, '#fff', 500, cl((u - .2) / .4));
-  const C = [1.0, 1.7, 2.4];     // coin launch times
-  const landed = C.filter((c) => u >= c + .55).length, blockH = 46 * landed + 46 * ease((u - Math.max(...C.filter((c) => u >= c + .55), -9) - .55) / .25) * 0;
-  let PY = POSE.stand; const gv = C.find((c) => u >= c - .25 && u < c + .3); if (gv !== undefined) PY = mixP(POSE.stand, POSE.give, ease((u - gv + .25) / .2)); if (u > 3.1) PY = mixP(POSE.stand, POSE.tired, ease((u - 3.1) / .4));
-  fig(300, 1150, PY);
-  const bh = C.reduce((s, c) => s + 48 * back((u - c - .55) / .25), 0);
-  const gl = cl((u - 3.1) / .4) * (.85 + .15 * Math.sin(u * 5)), gl2 = Math.min(1, bh / 144) * .5 + gl * .5;
-  if (bh > 0) { glow(780, 1000, 380, gl2); g.save(); const gr = g.createLinearGradient(0, 1150 - bh, 0, 1150); gr.addColorStop(0, '#fff6b0'); gr.addColorStop(1, YEL); g.fillStyle = gr; g.shadowColor = YEL; g.shadowBlur = 30; g.fillRect(730, 1150 - bh, 100, bh); g.restore(); }
-  let PF = u > 3.1 ? mixP(POSE.stand, POSE.cheer, back((u - 3.1) / .35)) : (u < .9 ? mixP(POSE.slump, POSE.slump, 0) : mixP(POSE.slump, POSE.stand, ease((u - .9) / 1.6)));
-  fig(780, 1150 - bh, PF);
-  C.forEach((c) => { const k = (u - c) / .55; if (k > 0 && k < 1) { coin(lerp(350, 760, k), lerp(1040, 1060 - bh, k) - Math.sin(k * Math.PI) * 120, 13); } });
-  text('Saved today', 520, 860, 34, BLUE, 500, cl((u - .9) / .3) * cl((3.4 - u) / .3), 12);
-  punch(u, 'Every coin you save', 'is a gift to future you.');
+  tag(u, 5, 'Mindset'); title(u, 'Delayed gratification');
+  ground();
+  text('Take it now', 290, 600, 40, '#fff', 500, cl((u - .2) / .4)); text('Wait for it', 790, 600, 40, '#fff', 500, cl((u - .2) / .4));
+  // left: grabs the coin at 1.2, then nothing more
+  const grab = 1.2; let PL = POSE.stand; if (u > grab - .3 && u < grab + .4) PL = mixP(POSE.stand, POSE.cheer, ease((u - grab + .3) / .25) * (1 - ease((u - grab - .1) / .3)));
+  if (u > 3.9) PL = mixP(POSE.stand, POSE.slump, ease((u - 3.9) / .4));
+  const JL = fig(290, 1150, PL);
+  const kL = cl((u - grab + .2) / .25); coin(lerp(290, JL.aR[1][0], kL), lerp(770, JL.aR[1][1], kL), 18, cl((u - .5) / .3));
+  if (u > 3.9) text('Just 1 coin', 290, 1210, 30, GREY, 500, cl((u - 3.9) / .3), 0);
+  // right: waits — timer ring, then coins double: 1 → 2 → 4 → 8
+  const D = [2.4, 3.0, 3.6], n = 1 * Math.pow(2, D.filter((d) => u >= d).length);
+  const ring = cl((u - .9) / 1.5); if (u < 2.5) { g.save(); g.globalAlpha = cl((u - .9) / .2) * cl((2.6 - u) / .2); g.strokeStyle = '#e6e6ea'; g.lineWidth = 6; g.shadowColor = '#fff'; g.shadowBlur = 10; g.beginPath(); g.arc(790, 760, 46, -Math.PI / 2, -Math.PI / 2 + ring * 6.283); g.stroke(); g.restore(); text('wait...', 790, 840, 28, GREY, 500, cl((u - 1.0) / .3) * cl((2.4 - u) / .2), 0); }
+  const gl = cl((u - 3.7) / .4) * (.85 + .15 * Math.sin(u * 5)); if (gl > 0) glow(790, 870, 330, gl);
+  for (let i = 0; i < n; i++) { const pop = back((u - (i === 0 ? .5 : D[Math.floor(Math.log2(i))]) ) / .25); coin(790 + ((i % 4) - 1.5) * 50, 780 - Math.floor(i / 4) * 50 + (u < 2.4 ? 0 : 0), 18 * pop); }
+  if (u > 2.4) text(n + ' coins', 790, 850, 34, YEL, 700, cl((u - 2.4) / .3), 12);
+  let PR = POSE.stand; if (u > 3.7) PR = mixP(POSE.stand, POSE.cheer, back((u - 3.7) / .35)); fig(790, 1150, PR);
+  punch(u, 'Waiting', 'is winning.');
 }
-[1.0, 1.7, 2.4].forEach((c, i) => cue(4 * SC + c + .55, 'block', { n: i }));
-cue(4 * SC + 3.1, 'chime', { n: 4 });
+cue(4 * SC + 1.2, 'grab'); [2.4, 3.0, 3.6].forEach((d, i) => cue(4 * SC + d, 'double', { n: i })); cue(4 * SC + 3.7, 'chime', { n: 4 });
 
 // END CARD
 function endCard(u) {
-  text('Pay yourself first.', W / 2, 860, 72, '#fff', 700, cl(u / .4), 20);
-  text('Day 1 of 50', W / 2, 960, 36, GREY, 500, cl((u - .3) / .4), 0);
+  text('5 money lessons.', W / 2, 800, 72, '#fff', 700, cl(u / .4), 20); text('Save this so you remember 📌', W / 2, 880, 36, '#fff', 500, cl((u - .2) / .4), 6);
+  text('Day 1 of 50', W / 2, 950, 36, GREY, 500, cl((u - .3) / .4), 0);
   if (u > .8) { const s = back((u - .8) / .3); g.save(); g.translate(W / 2, 1110); g.scale(s, s); g.fillStyle = YEL; g.shadowColor = YEL; g.shadowBlur = 30; g.beginPath(); g.roundRect(-270, -50, 540, 100, 50); g.fill(); g.restore();
     g.save(); g.translate(W / 2, 1110); g.scale(s, s); g.fillStyle = '#111'; g.font = '700 40px P'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Follow for Day 2 👉', 0, 2); g.restore(); }
 }
