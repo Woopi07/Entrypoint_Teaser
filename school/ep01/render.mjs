@@ -25,7 +25,7 @@ p.on('pageerror', (e) => console.log('PAGEERR', e.message));
 await p.goto(`http://127.0.0.1:${port}/scene.html?render`);
 await p.waitForFunction(() => window.READY === true, null, { timeout: 120000 });
 const total = await p.evaluate(() => window.TL.total), fps = +fpsArg;
-if (process.env.EVENTS_OUT) writeFileSync(process.env.EVENTS_OUT, JSON.stringify(await p.evaluate(() => ({ clicks: window.CLICKS, pops: window.POPS, confs: window.CONFS, swaps: window.SWAPS, words: window.WORDS, xp: window.XP }))));
+if (process.env.EVENTS_OUT) writeFileSync(process.env.EVENTS_OUT, JSON.stringify(await p.evaluate(() => window.EV)));
 const times = only ? only.split(',').map(Number) : [...Array(Math.round(fps * total)).keys()].map((i) => i / fps);
 const [fa, fb] = (process.env.FRAMES || `0-${times.length - 1}`).split('-').map(Number);
 const t0 = Date.now();

@@ -1,5 +1,7 @@
-"""School Stories Ep 1: Rich vs Poor (bullying). First-person, female narrator (Mia). Entries: (scene, text).
+"""School Stories Ep 1: Rich vs Poor (bullying). Narrator: Mia (af_heart). Dialogue lines carry (voice, speaker).
+Entries: (scene, text[, voice, speaker]). Every line is one subtitle, so keep lines short.
 Every line is one subtitle, so keep lines short."""
+BEA, JUN, MIA = 'bf_emma', 'am_puck', 'af_heart'   # character voices (girl / boy / Mia)
 LINES = [
     ('home', 'My name is Mia. Every morning, I walk two kilometers to school.'),
     ('home', 'My shoes are taped together. My lunch is rice and one egg.'),
@@ -12,24 +14,27 @@ LINES = [
     ('trip', 'Every day, she played the same game.'),
     ('trip', 'Her foot came out of nowhere.'),
     ('trip', 'I fell. My notebooks flew everywhere.'),
-    ('trip', 'Everyone laughed. Watch where you are going, scholar.'),
+    ('trip', 'Everyone laughed.'),
+    ('trip', "Watch where you're going, scholar.", BEA, 'bea'),
     ('phones', 'Nobody helped me up. They just took out their phones.'),
     ('phones', 'By lunch, the video had a thousand views.'),
     ('phones', 'Someone added a funny sound. Someone posted it with a laughing face.'),
     ('lunch', 'At lunch, I sat alone, like always.'),
     ('lunch', 'Bea walked by and flipped my lunchbox over.'),
-    ('lunch', 'Oops. Poor people food.'),
+    ('lunch', 'Oops. Poor people food.', BEA, 'bea'),
     ('lunch', 'My one egg, on the floor. I did not cry. Not in front of them.'),
     ('night', 'That night, Mama asked me if school was okay.'),
-    ('night', 'I smiled and said, everything is fine, Ma.'),
+    ('night', 'I smiled and said,'),
+    ('night', "Everything's fine, Ma.", MIA, 'mia'),
     ('night', 'She was already working so hard for me.'),
     ('night', 'But when the lights went out, I cried into my pillow until morning.'),
     ('stand', 'The next day, her foot came out again.'),
     ('stand', 'But this time, someone caught me.'),
     ('stand', 'It was Jun, the quiet boy from the back row.'),
-    ('stand', 'That is enough, Bea.'),
-    ('stand', 'Bea laughed. Who are you to tell me that?'),
-    ('stand', 'Someone who is tired of just watching.'),
+    ('stand', "That's enough, Bea.", JUN, 'jun'),
+    ('stand', 'Bea laughed.'),
+    ('stand', 'Who are you to tell me that?', BEA, 'bea'),
+    ('stand', "Someone who's tired of just watching.", JUN, 'jun'),
     ('stand', 'Then another student stood beside me. And another.'),
     ('stand', 'For the first time, the phones went down.'),
     ('lesson', 'Our teacher saw everything.'),
@@ -39,12 +44,6 @@ LINES = [
     ('end', 'Has this happened at your school? Tell me in the comments.'),
 ]
 CAPTIONS = {
-    'Everyone laughed. Watch where you are going, scholar.': 'Everyone laughed. "Watch where you\'re going, scholar."',
-    'Oops. Poor people food.': '"Oops. Poor people food."',
-    'I smiled and said, everything is fine, Ma.': 'I smiled and said, "Everything is fine, Ma."',
-    'That is enough, Bea.': '"That\'s enough, Bea."',
-    'Bea laughed. Who are you to tell me that?': 'Bea laughed. "Who are you to tell me that?"',
-    'Someone who is tired of just watching.': '"Someone who\'s tired of just watching."',
     'My one egg, on the floor. I did not cry. Not in front of them.': "My one egg, on the floor. I didn't cry. Not in front of them.",
     'If you see someone being bullied, do not just record it. Help.': "If you see someone being bullied, don't just record it. Help.",
 }
