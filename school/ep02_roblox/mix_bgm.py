@@ -8,7 +8,7 @@ SR = 44100
 src = open('mix.py').read()
 src = src[:src.index("tl = json.load")] + "tl={'total':%r}; ev=json.load(open(%r)); DUR=tl['total']; N=int(DUR*SR)\nrng=np.random.default_rng(5)\nsfx=np.zeros(N)\n" % (dur, ev_p) + src[src.index("def add("):src.index("vo = np.zeros")]
 src = src.replace("from music import build, SR", "SR=44100")
-g = {}; exec(src, g); sfx = g['sfx']; N = len(sfx)
+g = {'__file__': os.path.abspath('mix.py')}; exec(src, g); sfx = g['sfx']; N = len(sfx)
 b, sr = sf.read(bgm_p); b = b.mean(1) if b.ndim > 1 else b
 xf = int(.6 * SR); music = np.zeros(N + len(b)); pos = 0; ramp = np.linspace(0, 1, xf)
 while pos < N:
