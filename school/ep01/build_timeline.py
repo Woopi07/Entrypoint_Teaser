@@ -25,12 +25,12 @@ GAP = 0.5           # pause between lines in the same scene
 SCENE_GAP = 7.6
 # Introduction and methods carry new ideas, so they get a calmer pace than the results:
 # (speed, gap between lines, gap before the next scene)
-PACE_INTRO = (0.96, 0.42, 1.0)
+PACE_INTRO = (1.12, 0.16, 0.35)
 PACE_RESULTS = PACE_INTRO
 RESULTS_FROM = 'profile'   # first scene paced as results
 TARGET = None     # exact video length in seconds (None = narration + TAIL)
-TAIL = 2.4
-HOLD = {'trip': 0.6, 'lunch': 0.6, 'night': 0.5, 'stand': 0.5, 'lesson': 0.4}
+TAIL = 1.4
+HOLD = {}
 
 
 def trim(x, sr, thresh=.008):

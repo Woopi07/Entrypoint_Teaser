@@ -211,19 +211,19 @@ function car(x,y,s=1,door=0){ X.save(); X.translate(x,y); X.scale(s,s);
 // ---------------------------------------------------------------- cues
 const C={
   shoes:when('home','shoes'), rice:when('home','rice'), mama:when('home','Mama'),
-  gate:SC.gate.start, much:when('gate','much'), bea:when('gate','Bea had'), driver:when('gate','driver'), bag:when('gate','new bag'), friends:when('gate','friends'), firstday:when('gate','first day'), smiled:when('gate','smiled'), knew:when('gate','I knew'),
-  trip:SC.trip.start, foot:when('trip','foot'), fell:when('trip','I fell'), flew:when('trip','flew'), laugh:when('trip','Everyone laughed'), scholar:lineOf('trip','scholar').start,
+  gate:SC.gate.start, much:when('gate','much'), bea:when('gate','Bea had'), driver:when('gate','driver'), bag:when('gate','new bag'), friends:when('gate','friends'), firstday:when('gate','saw my shoes'), smiled:when('gate','smiled'), knew:when('gate','I knew'),
+  trip:SC.trip.start, foot:when('trip','foot'), fell:when('trip','I fell'), flew:when('trip','flew'), laugh:when('trip','flew')+.7, scholar:lineOf('trip','scholar').start,
   phones:SC.phones.start, took:when('phones','took out'), views:when('phones','thousand'), lunchV:when('phones','By lunch'), sound:when('phones','funny sound'), posted:when('phones','posted'),
   lunch:SC.lunch.start, walked:when('lunch','walked by'), flipped:when('lunch','flipped'), oops:lineOf('lunch','Oops').start, egg:when('lunch','one egg'), cry:when('lunch','cry'),
-  night:SC.night.start, smiledN:when('night','I smiled'), fine:lineOf('night','fine').start, working:when('night','working'), lights:when('night','lights went out'), pillow:when('night','pillow'),
-  stand:SC.stand.start, again:when('stand','foot came out'), caught:when('stand','caught'), jun:when('stand','It was Jun'), enough:lineOf('stand','enough').start, bealaugh:when('stand','Bea laughed'), who:lineOf('stand','Who are you').start, tired:lineOf('stand','tired').start, another:when('stand','another student'), another2:when('stand','And another'), down:when('stand','phones went down'),
+  night:SC.night.start, smiledN:when('night','I smiled'), fine:lineOf('night','fine').start, working:when('night','works'), lights:when('night','lights went out'), pillow:when('night','pillow'),
+  stand:SC.stand.start, again:when('stand','foot came out'), caught:when('stand','caught'), jun:when('stand','It was Jun'), enough:lineOf('stand','enough').start, bealaugh:lineOf('stand','Who are you').start-.4, who:lineOf('stand','Who are you').start, tired:lineOf('stand','tired').start, another:when('stand','another student'), another2:when('stand','And another'), down:when('stand','phones went down'),
   lesson:SC.lesson.start, called:when('lesson','called'), money:when('lesson','Money'), respect:when('lesson','respect'), help:when('lesson','If you see'), helpW:when('lesson','Help.'), end:SC.end.start,
 };
 C.impact=C.fell+.42;
 // sound + music cues for mix.py
 window.EV={ swaps:[C.mama,C.gate,C.trip,C.phones,C.lunch,C.night,C.stand,C.lesson,C.money], impacts:[C.impact,C.flipped+.75], booms:[C.foot,C.caught,C.knew], whoosh:[C.walked+1.1,C.flipped,C.caught-.1,C.another,C.another2],
   laughs:[C.laugh,C.bealaugh,C.oops+1.2], shutters:[C.took,C.took+.35,C.took+.6,C.took+1.0], pings:[...Array(9)].map((_,i)=>C.views-.2+i*.28), car:[C.bea-1.4], rain:[C.night,C.pillow+3.2], ring:[C.called],
-  pops:[C.driver,C.bag,C.sound,C.posted,C.posted+.4,C.posted+.8,C.end], sparkle:[C.bea+.1],
+  pops:[C.driver,C.bag,C.sound,C.posted,C.posted+.4,C.posted+.8,C.end,lineOf('end','part two').start], sparkle:[C.bea+.1],
   moods:[[0,'calm'],[C.firstday,'tense'],[C.lunch,'tense'],[C.night,'sad'],[C.stand,'tense'],[C.caught,'hope'],[C.money,'warm']] };
 
 // ---------------------------------------------------------------- talking: speaker's mouth follows their own voice
@@ -313,7 +313,7 @@ function world(t){
     spr(bn,bx,by,bh,{mouth:bn==='bea_annoyed'?talk(t,'bea'):null,sy:1+(bn==='bea_happy'?Math.abs(Math.sin(t*10))*.03:0)});
     // Mia walks right->left, trips, falls flat; notebooks fly
     const [_,my,mh]=hallAt(0,1.45); const walkEnd=C.foot+.9;
-    let mx; if(t<walkEnd){ const u=seg(t,C.trip-.2,walkEnd); mx=lerp(1500,bx+bh*.62,u); }
+    let mx; if(t<walkEnd){ const u=seg(t,C.trip-.2,walkEnd); mx=lerp(1200,bx+bh*.62,u); }
     else mx=bx+bh*.62;
     if(!tripped){ const slow=t>=C.foot; spr('mia_nervous',mx,my-Math.abs(Math.sin(t*(slow?3:7)))*10,mh,{flip:true,rot:Math.sin(t*(slow?3:7))*.03}); }
     else { const u=seg(t,C.fell,C.fell+.42), fx=mx-mh*.1; const r=-Math.PI/2*ein(u); spr('mia_shocked',fx,my,mh,{flip:true,rot:r,shadow:false});
@@ -422,7 +422,7 @@ function world(t){
     spr(bn,bpx,bpy-(t>=C.called?Math.abs(Math.sin(t*6))*6:0),bph,{mouth:bn==='bea_annoyed'?talk(t,'bea'):null,sy:1+(bn==='bea_happy'?Math.abs(Math.sin(t*10))*.03:0)});
     // Mia: walks, stumbles, is caught by Jun
     let mx, mr=0, mn='mia_nervous';
-    if(t<C.again+.9){ mx=lerp(1500,catchX,seg(t,C.stand-.2,C.again+.9)); }
+    if(t<C.again+.9){ mx=lerp(1300,catchX,seg(t,C.stand-.2,C.again+.9)); }
     else mx=catchX;
     if(t>=C.again+.9&&t<C.jun){ mr=-.45*eout(seg(t,C.again+.9,C.caught)); mn='mia_shocked'; }
     if(t>=C.jun){ mr=lerp(-.45,0,eout(seg(t,C.jun,C.jun+.5))); mn=t>=C.another?'mia_nervous':'mia_shocked'; }
@@ -502,7 +502,9 @@ function phoneUI(t){ X.save(); X.setTransform(1,0,0,1,0,0);
   if(t>=C.posted){ X.save(); X.setTransform(1,0,0,1,0,0); for(let i=0;i<14;i++){ const u=clamp((t-C.posted-i*.12)/1.6); if(u<=0||u>=1) continue; X.globalAlpha=Math.sin(u*Math.PI); X.font='80px "Noto Color Emoji", sans-serif'; X.textAlign='center'; X.fillText(['😂','🤣','💀'][i%3],120+hsh(i)*840,1400-u*900); } X.restore();
     ['LOL 😂','she really fell 💀','watch your step 🤣'].forEach((s,i)=>{ const u=back(seg(t,C.posted+.2+i*.45,C.posted+.55+i*.45)); if(u<=0) return; X.save(); X.setTransform(1,0,0,1,0,0); X.translate([250,820,300][i],[300,420,1200][i]); X.scale(u,u); X.font='800 36px Inter'; const w=X.measureText(s).width+50; rrect(-w/2,-34,w,68,34,'#fff',5); X.fillStyle='#111'; X.textAlign='center'; X.textBaseline='middle'; X.fillText(s,0,2); X.restore(); }); } }
 function endCard(t){ const u=back(seg(t,C.end,C.end+.5)); X.save(); X.setTransform(1,0,0,1,0,0); X.translate(540,360); X.scale(u,u);
-  rrect(-430,-150,860,300,40,'#fff',8); X.textAlign='center'; X.fillStyle='#173a7a'; X.font='900 40px Inter'; X.fillText('SCHOOL STORIES',0,-80); X.fillStyle='#111'; X.font='900 66px Inter'; X.fillText('Ep. 1: Rich vs Poor',0,0); X.fillStyle='#e53935'; X.font='800 44px Inter'; X.fillText('💬 Comment below!',0,80); X.restore(); }
+  rrect(-430,-150,860,300,40,'#fff',8); X.textAlign='center'; X.fillStyle='#173a7a'; X.font='900 40px Inter'; X.fillText('SCHOOL STORIES',0,-80); X.fillStyle='#111'; X.font='900 66px Inter'; X.fillText('Ep. 1: Rich vs Poor',0,0); X.fillStyle='#e53935'; X.font='800 44px Inter'; X.fillText('💬 Comment below!',0,80); X.restore();
+  const f=lineOf('end','part two').start, k=back(seg(t,f-.1,f+.35)); if(k<=0) return; const p=1+Math.sin(t*8)*.04*(t>f+.4?1:0);
+  X.save(); X.setTransform(1,0,0,1,0,0); X.translate(540,1380); X.scale(k*p,k*p); rrect(-400,-95,800,190,95,'#e53935',10); txt('FOLLOW FOR PART 2 👉',0,4,62,'#fff',0); X.restore(); }
 
 // ---------------------------------------------------------------- frame
 const WCV=document.createElement('canvas'); WCV.width=1080; WCV.height=1920; const MAIN=X;
