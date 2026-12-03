@@ -40,7 +40,7 @@ for c in ev['cues']:
     elif k == 'down': t = T(.5); put(sfx, t0, np.sin(2 * np.pi * np.cumsum(330 * (1 - .4 * t / .5)) / SR) * env(len(t), .01, .18), .22, -.3)
     elif k == 'block': put(sfx, t0, clink(300 + n, 2300), .35, .3); put(sfx, t0, thud(110 + 20 * n, .12), .3, .3)
     elif k == 'pop': put(sfx, t0, pop(600), .3)
-    elif k == 'crack': t = T(.25); put(sfx, t0, filt(rng.standard_normal(len(t)), 'highpass', 1500) * env(len(t), .0005, .03) * .8 + thud(120, .06)[:len(t)] * .5, .3, -.2)
+    elif k == 'crack': t = T(.16); put(sfx, t0, filt(rng.standard_normal(len(t)), 'highpass', 1500) * env(len(t), .0005, .03) * .8 + thud(120, .06)[:len(t)] * .5, .3, -.2)
     elif k == 'domino': put(sfx, t0, thud(260 - 35 * n, .05 + .03 * n), .35); put(sfx, t0, tick(1400 - 150 * n), .3)
     elif k == 'typing':
         for i in range(int(c['d'] / .11)): put(sfx, t0 + i * .11 + rng.uniform(0, .03), tick(2200 + rng.uniform(-300, 300)), .12)
