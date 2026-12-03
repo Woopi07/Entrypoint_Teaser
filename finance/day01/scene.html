@@ -5,9 +5,10 @@
 <script>
 // Finance Reels #1 — SPENDER vs SAVER. Deterministic render(t); everything is tempo-locked to BEAT.
 const W = 1080, H = 1920, cv = document.getElementById('c'), g = cv.getContext('2d');
-const BEAT = 0.65;                         // 92.3 BPM; one month = one beat
-const M0 = 2 * BEAT, MONTHS = 12, M1 = M0 + MONTHS * BEAT;  // 1.3 → 9.1
-const END = M1, PAY = M1 + 3 * BEAT, TOTAL = PAY + 3 * BEAT; // 9.1, 11.05, 13.0
+// 45s story: intro → year 1 (12 months) → emergency → years 2-5 fast-forward → result → payoff
+const Y1S = 2.4, ML = 1.2, MONTHS = 12, Y1E = Y1S + MONTHS * ML;   // 2.4 → 16.8
+const EMS = Y1E, ROCK = EMS + 1.0, FFS = 23.0, FB = 2.75, FFE = FFS + 4 * FB; // 34.0
+const END = FFE, PAY = 39.0, TOTAL = 45.0;
 window.TL = { total: TOTAL };
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -19,7 +20,7 @@ function rnd(i) { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x -
 // ---------- 5x7 pixel font ----------
 const GL = {A:'01110100011000111111100011000110001',B:'11110100011000111110100011000111110',C:'01110100011000010000100001000101110',D:'11110100011000110001100011000111110',E:'11111100001000011110100001000011111',F:'11111100001000011110100001000010000',G:'01110100011000010111100011000101111',H:'10001100011000111111100011000110001',I:'01110001000010000100001000010001110',J:'00111000100001000010000101001001100',K:'10001100101010011000101001001010001',L:'10000100001000010000100001000011111',M:'10001110111010110101100011000110001',N:'10001100011100110101100111000110001',O:'01110100011000110001100011000101110',P:'11110100011000111110100001000010000',Q:'01110100011000110001101011001001101',R:'11110100011000111110101001001010001',S:'01111100001000001110000010000111110',T:'11111001000010000100001000010000100',U:'10001100011000110001100011000101110',V:'10001100011000110001100010101000100',W:'10001100011000110101101011010101010',X:'10001100010101000100010101000110001',Y:'10001100010101000100001000010000100',Z:'11111000010001000100010001000011111',
 '0':'01110100011001110101110011000101110','1':'00100011000010000100001000010001110','2':'01110100010000100010001000100011111','3':'11110000010000101110000010000111110','4':'00010001100101010010111110001000010','5':'11111100001111000001000011000101110','6':'00110010001000011110100011000101110','7':'11111000010001000100010000100001000','8':'01110100011000101110100011000101110','9':'01110100011000101111000010001001100',
-'$':'00100011111010001110001011111000100',',':'00000000000000000000001000100001000','.':'00000000000000000000000000000001100',' ':'00000000000000000000000000000000000'};
+'$':'00100011111010001110001011111000100',',':'00000000000000000000001000100001000','-':'00000000000000011111000000000000000','.':'00000000000000000000000000000001100',' ':'00000000000000000000000000000000000'};
 function pixW(s, px) { return s.length * 6 * px - px; }
 function pix(s, x, y, px, col = '#fff', align = 'left', alpha = 1) {
   if (align === 'center') x -= pixW(s, px) / 2; else if (align === 'right') x -= pixW(s, px);
@@ -28,7 +29,7 @@ function pix(s, x, y, px, col = '#fff', align = 'left', alpha = 1) {
     for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) if (gl[r * 5 + c] === '1') g.fillRect(x + (i * 6 + c) * px, y + r * px, px * 0.86, px * 0.86); }
   g.restore();
 }
-const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
+const money = (n) => (n < 0 ? '-$' : '$') + Math.round(Math.abs(n)).toLocaleString('en-US');
 
 // ---------- stick figure ----------
 const L = { body: 112, ua: 56, fa: 54, th: 64, sh: 62, head: 31 };
@@ -40,6 +41,7 @@ const POSE = {
   throw: { lean: 8, nod: 6, aL: [-30, -15], aR: [118, 100], lL: [-8, -2], lR: [14, 2], dip: 2 },
   reach: { lean: 14, nod: 14, aL: [-18, -6], aR: [62, 92], lL: [-10, -3], lR: [10, 3], dip: 4 },
   slump: { lean: 13, nod: 38, aL: [16, 22], aR: [26, 30], lL: [-6, 8], lR: [8, 12], dip: 16 },
+  shock: { lean: -9, nod: -12, aL: [-128, -150], aR: [128, 150], lL: [-13, -4], lR: [13, 4], dip: 10 },
   proud: { lean: -5, nod: -10, aL: [-42, 58], aR: [42, -58], lL: [-13, -4], lR: [13, 4], dip: 0 },
 };
 function mix(a, b, k) { const o = {}; for (const key in a) o[key] = Array.isArray(a[key]) ? a[key].map((v, i) => lerp(v, b[key][i], k)) : lerp(a[key], b[key], k); return o; }
@@ -95,121 +97,183 @@ function jar(x, gy, fill, glow) {
 }
 function ground(gy, a = 1) { const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, `rgba(255,255,255,${.45 * a})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(40, gy, W - 80, 3); }
 
-// ---------- timeline helpers ----------
-function month(t) { const k = (t - M0) / BEAT; return { m: Math.floor(k), p: k - Math.floor(k), k }; }
-const DROP = [0.00, 0.05, 0.10, 0.15, 0.20, 0.25];     // payday coin landing phases (6 coins / month)
-const TOSS = [0.38, 0.58, 0.78];                       // spender: 3 throws, 2 coins each
-const SPEND = [0.50, 0.60, 0.70, 0.80, 0.90];          // saver: needs paid (coins fade)
-function phaseOf(t) { const { m, p } = month(t); return { m, p, on: t >= M0 && m < MONTHS }; }
+function sparkle(x, y, s, a) { g.save(); g.globalAlpha = a; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x, y - s * 2); g.lineTo(x + s * .4, y - s * .4); g.lineTo(x + s * 2, y); g.lineTo(x + s * .4, y + s * .4); g.lineTo(x, y + s * 2); g.lineTo(x - s * .4, y + s * .4); g.lineTo(x - s * 2, y); g.lineTo(x - s * .4, y - s * .4); g.closePath(); g.fill(); g.restore(); }
+function jarS(x, gy, s, fill, glow = 0) { g.save(); g.translate(x, gy); g.scale(s, s); jar(0, 0, fill, glow); g.restore(); }
+function rock(x, gy, a = 1, s = 1) {
+  g.save(); g.globalAlpha *= a; g.translate(x, gy); g.scale(s, s);
+  const pts = [[-78, 0], [-70, -46], [-40, -82], [6, -96], [50, -78], [76, -40], [80, 0]];
+  const gr = g.createLinearGradient(-80, -96, 80, 0); gr.addColorStop(0, '#d8d8d8'); gr.addColorStop(1, '#5c5c5c');
+  g.fillStyle = gr; g.beginPath(); g.moveTo(...pts[0]); pts.slice(1).forEach((p) => g.lineTo(...p)); g.closePath(); g.fill();
+  g.strokeStyle = '#2a2a2a'; g.lineWidth = 4; g.beginPath(); g.moveTo(-10, -92); g.lineTo(-2, -60); g.lineTo(-20, -40); g.moveTo(-2, -60); g.lineTo(22, -48); g.stroke(); g.restore();
+}
+function ball(x, gy, r) {
+  const gr = g.createRadialGradient(x - r * .35, gy - r - r * .35, r * .1, x, gy - r, r); gr.addColorStop(0, '#9a9a9a'); gr.addColorStop(1, '#262626');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, gy - r, r, 0, 7); g.fill(); pix('DEBT', x, gy - r - 10, 4, '#fff', 'center');
+}
+function chain(a, b) { const n = 9; g.strokeStyle = '#9a9a9a'; g.lineWidth = 5;
+  for (let i = 0; i < n; i++) { const k = (i + .5) / n, x = lerp(a[0], b[0], k), y = lerp(a[1], b[1], k) + Math.sin(k * Math.PI) * 14; g.beginPath(); g.ellipse(x, y, 9, 6, Math.atan2(b[1] - a[1], b[0] - a[0]) + (i % 2) * 1.2, 0, 7); g.stroke(); } }
 
-// Spender pose over a month: catch → wind/throw ×3
+// ---------- layout + beats ----------
+const TOPG = 900, BOTG = 1480, FX = 300, PILEX = 175, BAGX = 540, CNTX = 1010, ROCKX = 880, BALLX = 78;
+const JX = [470, 595, 695, 795, 895], JSC = [1, .78, .78, .78, .78];
+const DEBT = [-1000, -1220, -1490, -1815, -2215];          // ~22% card interest + new spending
+const DROP = [0, .04, .08, .12, .16, .20], TOSS = [.42, .68], JARP = .41, SPEND = [.52, .62, .72, .82, .92], BAGP = .80;
+const FDROP = [.05, .08, .11, .14], FTOSS = .40, FJAR = .52, FBAG = .55, FDEBT = .70, FSPEND = [.62, .72, .82];
+const SHOCK = ROCK, DRAIN0 = 18.55, DRAIN = 0.16, BALL = 19.45, CRUMB = 19.85;
+const y1 = (t) => { const k = (t - Y1S) / ML, m = Math.floor(k); return { m, p: k - m, on: t >= Y1S && t < Y1E }; };
+const ff = (t) => { const k = (t - FFS) / FB, b = Math.floor(k); return { b, q: k - b, on: t >= FFS && t < FFE }; };
+const cnt = (arr, x) => arr.filter((v) => x >= v).length;
+
+// ---------- poses ----------
+function cycleThrow(p, tosses, w = .1) {
+  for (const s of tosses) { const d = p - (s - w); if (d >= 0 && d < w) return mix(POSE.stand, POSE.wind, ease(d / (w * .8))); if (d >= w && d < w * 2) return mix(POSE.wind, POSE.throw, out((d - w) / (w * .4))); }
+  return null;
+}
 function poseSpender(t) {
-  if (t < M0) return t > 0.5 ? mix(POSE.stand, POSE.catch, ease((t - 0.5) / 0.4)) : POSE.stand;
-  if (t >= END) return mix(POSE.stand, POSE.slump, ease((t - END) / 0.6));
-  const { p } = month(t);
-  if (p < 0.27) return mix(POSE.catch, POSE.stand, ease((p - 0.2) / 0.07));
-  for (const s of TOSS) { const d = p - (s - 0.1); if (d >= 0 && d < 0.1) return mix(POSE.stand, POSE.wind, ease(d / 0.08)); if (d >= 0.1 && d < 0.2) return mix(POSE.wind, POSE.throw, out((d - 0.1) / 0.04)); }
-  const last = p - (TOSS[2] + 0.1); if (last >= 0) return mix(POSE.throw, POSE.catch, ease(last / 0.12));
-  return POSE.throw;
+  if (t < Y1S) return t > .55 ? mix(POSE.stand, POSE.catch, ease((t - .55) / .35)) : POSE.stand;
+  if (t < Y1E) { const { p } = y1(t); if (p < .27) return mix(POSE.catch, POSE.stand, ease((p - .2) / .07));
+    const c = cycleThrow(p, TOSS); if (c) return c; const last = p - (TOSS[1] + .1); return last >= 0 ? mix(POSE.throw, POSE.catch, ease((last - .1) / .12)) : POSE.throw; }
+  if (t < FFS) { if (t < SHOCK - .25) return POSE.catch && mix(POSE.catch, POSE.stand, ease((t - EMS) / .3));
+    if (t < SHOCK + .7) return mix(POSE.stand, POSE.shock, back((t - SHOCK + .25) / .25));
+    return mix(POSE.shock, POSE.slump, ease((t - SHOCK - .7) / .5)); }
+  if (t < FFE) { const { q } = ff(t); if (q < .2) return mix(q < .1 ? POSE.slump : POSE.catch, q < .1 ? POSE.catch : POSE.stand, ease((q % .1) / .1));
+    const c = cycleThrow(q, [FTOSS], .08); if (c) return c; if (q < .7) return mix(POSE.throw, POSE.stand, ease((q - .56) / .12));
+    return mix(POSE.stand, POSE.slump, ease((q - .72) / .15)); }
+  return POSE.slump;
 }
 function poseSaver(t) {
-  if (t < M0) return t > 0.5 ? mix(POSE.stand, POSE.catch, ease((t - 0.5) / 0.4)) : POSE.stand;
-  if (t >= END) return mix(POSE.stand, POSE.proud, back((t - END) / 0.5));
-  const { p } = month(t);
-  if (p < 0.27) return mix(POSE.catch, POSE.stand, ease((p - 0.2) / 0.07));
-  if (p < 0.42) return mix(POSE.stand, POSE.reach, ease((p - 0.27) / 0.08));
-  if (p < 0.6) return mix(POSE.reach, POSE.stand, ease((p - 0.42) / 0.1));
-  return mix(POSE.stand, POSE.catch, ease((p - 0.9) / 0.1));
+  if (t < Y1S) return t > .55 ? mix(POSE.stand, POSE.catch, ease((t - .55) / .35)) : POSE.stand;
+  if (t < Y1E) { const { p } = y1(t); if (p < .27) return mix(POSE.catch, POSE.stand, ease((p - .2) / .07));
+    if (p < .42) return mix(POSE.stand, POSE.reach, ease((p - .27) / .08)); if (p < .6) return mix(POSE.reach, POSE.stand, ease((p - .42) / .1));
+    return mix(POSE.stand, POSE.catch, ease((p - .9) / .1)); }
+  if (t < FFS) { if (t < SHOCK - .25) return mix(POSE.catch, POSE.stand, ease((t - EMS) / .3));
+    if (t < DRAIN0 - .1) return mix(POSE.stand, POSE.shock, back((t - SHOCK + .25) / .25));
+    if (t < CRUMB) return mix(POSE.shock, POSE.reach, ease((t - DRAIN0 + .1) / .2));
+    return mix(POSE.reach, POSE.stand, ease((t - CRUMB) / .3)); }
+  if (t < FFE) { const { q } = ff(t); if (q < .2) return mix(q < .1 ? POSE.stand : POSE.catch, q < .1 ? POSE.catch : POSE.stand, ease((q % .1) / .1));
+    if (q < .45) return mix(POSE.stand, POSE.reach, ease((q - .32) / .1)); return mix(POSE.reach, POSE.stand, ease((q - .55) / .12)); }
+  return mix(POSE.stand, POSE.proud, back((t - END) / .5));
 }
 
-// ---------- layout ----------
-const TOPG = 900, BOTG = 1480, FX = 300, PILEX = 175, BAGX = 470, JARX = 500, CNTX = 1010;
+// ---------- state ----------
+function pileOf(t, isS) {
+  if (t < Y1S) return cl(Math.floor((t - .9) / .06) + 1, 0, 6);
+  if (t < Y1E) { const { m, p } = y1(t); let n = m === 0 ? 6 : cnt(DROP, p);
+    return n - (isS ? 3 * cnt(TOSS.map((s) => s + .1), p) : (p >= JARP ? 1 : 0) + cnt(SPEND, p)); }
+  if (t >= FFS && t < FFE) { const { q } = ff(t); const n = cnt(FDROP, q); return n - (isS ? (q >= FTOSS + .12 ? 4 : 0) : (q >= FJAR ? 1 : 0) + cnt(FSPEND, q)); }
+  return 0;
+}
+function drained(t) { return cl(Math.floor((t - DRAIN0 - .3) / DRAIN) + 1, 0, 6); }
+function saverValue(t) {
+  if (t < Y1S) return 0;
+  if (t < Y1E) { const { m, p } = y1(t); return 1825 * (m + (p >= JARP ? 1 : 0)) / 12; }
+  if (t < FFS) return 1825 - 1000 * drained(t) / 6;
+  if (t < FFE) { const { b, q } = ff(t); return 825 + 1825 * (b + ease((q - FJAR) / .18)); }
+  return 8125;
+}
+function spenderValue(t) {
+  if (t < BALL) return 0; if (t < FFS) return DEBT[0];
+  if (t < FFE) { const { b, q } = ff(t); return DEBT[b + (q >= FDEBT ? 1 : 0)]; } return DEBT[4];
+}
+function bagCount(t) {
+  if (t < Y1S) return 0; if (t < Y1E) { const { m, p } = y1(t); return m + (p >= BAGP ? 1 : 0); }
+  if (t < FFS) return 12; if (t < FFE) { const { b, q } = ff(t); return 12 + b + (q >= FBAG ? 1 : 0); } return 16;
+}
+const bagPop = (i) => i < 12 ? Y1S + (i + BAGP) * ML : FFS + (i - 12 + FBAG) * FB;
+const BAGPOS = (() => { const o = []; [5, 4, 3, 2, 1].forEach((n, r) => { for (let c = 0; c < n; c++) o.push([(c - (n - 1) / 2) * 62, r * 58]); }); o.push([3 * 62 + 8, 0]); return o; })();
 
-// ---------- sound cue list (deterministic) ----------
+// ---------- sound cues: one per visible action ----------
 const EV = [];
-EV.push({ t: 0, k: 'riser', d: M0 });
-for (let i = 0; i < 6; i++) EV.push({ t: 0.75 + i * 0.07, k: 'coin', v: .7, n: i });
-for (let m = 0; m < MONTHS; m++) {
-  const t0 = M0 + m * BEAT;
-  if (m > 0) DROP.forEach((d, i) => EV.push({ t: t0 + d * BEAT, k: 'coin', v: .45, n: m * 7 + i }));
-  TOSS.forEach((s, i) => { EV.push({ t: t0 + (s - 0.02) * BEAT, k: 'whoosh', n: m * 3 + i }); EV.push({ t: t0 + (s + 0.08) * BEAT, k: 'bagcoin', n: m * 3 + i }); });
-  EV.push({ t: t0 + 0.86 * BEAT, k: 'register', n: m });
-  EV.push({ t: t0 + 0.41 * BEAT, k: 'jar', m });       // pitch climbs as the jar fills
-  EV.push({ t: t0, k: 'tick', m });
-}
-EV.push({ t: END, k: 'stop' }, { t: END + 0.15, k: 'sad' }, { t: END + 0.9, k: 'shimmer' }, { t: END + 0.95, k: 'kaching' });
-EV.push({ t: PAY - 0.9, k: 'reverse' }, { t: PAY, k: 'boom' });
-window.EV = { beat: BEAT, m0: M0, end: END, pay: PAY, total: TOTAL, cues: EV.sort((a, b) => a.t - b.t) };
+EV.push({ t: .9, k: 'pay' });
+for (let m = 0; m < MONTHS; m++) { const t0 = Y1S + m * ML;
+  if (m > 0) EV.push({ t: t0, k: 'pay' });
+  TOSS.forEach((s) => EV.push({ t: t0 + (s - .01) * ML, k: 'toss' }));
+  EV.push({ t: t0 + BAGP * ML, k: 'bag' }, { t: t0 + JARP * ML, k: 'jar', n: m }); }
+EV.push({ t: ROCK - .45, k: 'fall' }, { t: ROCK, k: 'impact' });
+for (let i = 0; i < 6; i++) EV.push({ t: DRAIN0 + .3 + i * DRAIN, k: 'drain', n: i });
+EV.push({ t: BALL, k: 'chain' }, { t: CRUMB, k: 'crumble' });
+for (let b = 0; b < 4; b++) { const t0 = FFS + b * FB;
+  EV.push({ t: t0 + FDROP[0] * FB, k: 'pay' }, { t: t0 + FTOSS * FB, k: 'toss' }, { t: t0 + FBAG * FB, k: 'bag' }, { t: t0 + FJAR * FB, k: 'jar', n: 12 + b }, { t: t0 + FDEBT * FB, k: 'debt', n: b }); }
+EV.push({ t: END + .05, k: 'down' }, { t: END + .8, k: 'shimmer' }, { t: PAY, k: 'boom' }, { t: PAY + 2.2, k: 'pop' });
+window.EV = { total: TOTAL, sections: { y1: [Y1S, Y1E], em: [EMS, FFS], ff: [FFS, FFE], end: END, pay: PAY, rock: ROCK, crumb: CRUMB }, cues: EV.sort((a, b) => a.t - b.t) };
+const lastCue = (t, kinds) => { let L = -9; for (const c of EV) { if (c.t > t) break; if (kinds.includes(c.k)) L = c.t; } return L; };
 
 // ---------- render ----------
 function bg(t) {
   g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
   for (let i = 0; i < 70; i++) { const x = rnd(i) * W, y = (rnd(i + 99) * H - t * (10 + rnd(i + 7) * 25)) % H; g.fillStyle = `rgba(255,255,255,${.12 + rnd(i + 3) * .35})`; g.beginPath(); g.arc(x, (y + H) % H, 1.2 + rnd(i + 5) * 2.2, 0, 7); g.fill(); }
 }
-function panel(t, who) {
-  const gy = who === 'spender' ? TOPG : BOTG, isS = who === 'spender';
-  ground(gy);
+function sub(t, gy, text, t0, t1, col) { if (t < t0 || t > t1) return; g.save(); g.globalAlpha *= cl((t - t0) / .3) * cl((t1 - t) / .25); g.fillStyle = col; g.font = '600 44px Inter'; g.textAlign = 'center'; g.fillText(text, W / 2, gy + 74); g.restore(); }
+function panel(t, isS) {
+  const gy = isS ? TOPG : BOTG; ground(gy);
   pix(isS ? 'SPENDER' : 'SAVER', 80, gy - 430, 7, '#cfcfcf');
-  const { m, p } = month(t), mm = cl(m, -1, MONTHS);
-  // coin pile at the figure's feet
-  let pile = 0;
-  if (t >= 0.75 && t < M0) pile = cl(Math.floor((t - 0.75) / 0.07) + 1, 0, 6);
-  else if (t >= M0 && t < END) { pile = DROP.filter((d) => p >= d).length;
-    if (m === 0) pile = 6;
-    if (isS) pile -= 2 * TOSS.filter((s) => p >= s + 0.08).length; else pile -= (p >= 0.41 ? 1 : 0) + SPEND.filter((s) => p >= s).length; }
-  for (let i = 0; i < Math.max(0, pile); i++) coinSide(PILEX + (i % 2 ? 8 : -6), gy - 8 - i * 11);
-  // falling payday coins
-  const dropC = (tl, i) => { const k = (t - tl + 0.35) / 0.35; if (k > 0 && k < 1) coinFly(PILEX + (rnd(i) - .5) * 20, lerp(gy - 620, gy - 8 - i * 11, k * k), t * 9 + i, 1); };
-  if (t < M0 + 0.1) for (let i = 0; i < 6; i++) dropC(0.75 + i * 0.07, i);
-  else if (m > 0 && m < MONTHS) DROP.forEach((d, i) => dropC(M0 + m * BEAT + d * BEAT, i));
-  const poseAt = isS ? poseSpender : poseSaver;
-  const J = figure(FX, gy, poseAt, t);
-  if (isS) {
-    const bags = cl(t >= M0 ? (m + (p >= 0.86 ? 1 : 0)) : 0, 0, MONTHS);
-    for (let b = 0; b < bags; b++) { const row = b < 5 ? 0 : b < 9 ? 1 : 2, col = b < 5 ? b : b < 9 ? b - 5 : b - 9, n = [5, 4, 3][row];
-      const age = t - (M0 + (b + 0.86) * BEAT); bag(BAGX + (col - (n - 1) / 2) * 62 + 70, gy - row * 58, .9 * back(age / 0.25), 1); }
-    if (t >= M0 && t < END) TOSS.forEach((s) => { const k = (p - s + 0.02) / 0.1; if (k > 0 && k < 1) { for (let c = 0; c < 2; c++) coinFly(lerp(J.aR[1][0], BAGX + 70, k) + c * 18, lerp(J.aR[1][1], gy - 140, k) - Math.sin(k * Math.PI) * 120, t * 14 + c, 1, .9); } });
-  } else {
-    const fill = t < M0 ? 0 : cl((t >= END ? MONTHS : m + (p >= 0.41 ? 1 : 0)) / MONTHS);
-    const glow = t >= END ? out((t - END - 0.8) / 0.3) * (0.75 + 0.25 * Math.sin(t * 6)) : 0;
-    jar(JARX, gy, fill, glow);
-    if (t >= M0 && t < END) { const k = (p - 0.29) / 0.12; if (k > 0 && k < 1) coinFly(lerp(J.aR[1][0], JARX, k), lerp(J.aR[1][1], gy - 175, k) - Math.sin(k * Math.PI) * 70, t * 12, 1); }
-    if (t >= M0 && t < END) SPEND.forEach((s, i) => { const k = (p - s) / 0.12; if (k > 0 && k < 1) coinFly(PILEX + 40 + k * 60, gy - 40 - k * 90, t * 8 + i, 1 - k, .8); });
-    if (glow > 0) for (let i = 0; i < 14; i++) { const a = rnd(i + 40) * 6.28, r = 90 + rnd(i + 60) * 120 * out((t - END - 0.85) / 0.6), tw = .5 + .5 * Math.sin(t * 9 + i);
-      sparkle(JARX + Math.cos(a) * r, gy - 90 + Math.sin(a) * r * .8, 6 + rnd(i) * 8, tw * glow); }
+  // pile
+  const pile = Math.max(0, pileOf(t, isS)); for (let i = 0; i < pile; i++) coinSide(PILEX + (i % 2 ? 8 : -6), gy - 8 - i * 11);
+  const dropC = (tl, i) => { const k = (t - tl + .32) / .32; if (k > 0 && k < 1) coinFly(PILEX + (rnd(i) - .5) * 20, lerp(gy - 620, gy - 8 - i * 11, k * k), t * 9 + i); };
+  for (let i = 0; i < 6; i++) dropC(.9 + i * .06, i);
+  for (let m = 1; m < MONTHS; m++) DROP.forEach((d, i) => dropC(Y1S + (m + d) * ML, i));
+  for (let b = 0; b < 4; b++) FDROP.forEach((d, i) => dropC(FFS + (b + d) * FB, i));
+  // rock (emergency)
+  if (t >= ROCK - .45 && t < CRUMB + .7) {
+    if (t < ROCK) { const k = (t - ROCK + .45) / .45; g.fillStyle = `rgba(255,255,255,${.25 * k})`; g.beginPath(); g.ellipse(ROCKX, gy + 4, 80 * k, 10 * k, 0, 0, 7); g.fill(); rock(ROCKX, lerp(gy - 760, gy, k * k)); }
+    else if (t < CRUMB) { rock(ROCKX, gy, 1, 1 + .06 * Math.max(0, 1 - (t - ROCK) / .15)); pix('CAR REPAIR', ROCKX, gy - 128, 4, '#cfcfcf', 'center', cl((t - ROCK) / .2)); }
+    else for (let i = 0; i < 10; i++) { const k = (t - CRUMB) / .7; g.fillStyle = `rgba(180,180,180,${1 - k})`; const a = rnd(i + 20) * Math.PI;
+      g.fillRect(ROCKX + Math.cos(a) * 140 * k - 10, gy - 50 - Math.sin(a) * 160 * k + 300 * k * k, 18 + rnd(i) * 14, 14 + rnd(i + 3) * 10); }
+    if (t >= ROCK && t < ROCK + .5) for (let i = 0; i < 12; i++) { const k = (t - ROCK) / .5, a = Math.PI + rnd(i + 7) * Math.PI; g.fillStyle = `rgba(255,255,255,${.6 * (1 - k)})`; g.beginPath(); g.arc(ROCKX + Math.cos(a) * 160 * k, gy + Math.sin(a) * 60 * k, 4, 0, 7); g.fill(); }
   }
-  // saved counter (right side)
-  const saved = isS ? 0 : 1825 * cl(t < M0 ? 0 : (t >= END ? MONTHS : m + (p >= 0.41 ? 1 : 0)) / MONTHS);
-  const popT = isS ? -9 : M0 + mm * BEAT + 0.41 * BEAT, pop = 1 + 0.18 * Math.max(0, 1 - (t - popT) / 0.18) * (t >= popT ? 1 : 0);
-  const px = 13 * (t >= END ? 1 + 0.12 * back((t - END - .9) / .3) * (isS ? 0 : 1) : pop);
-  pix(money(saved), CNTX, gy - 330 - (px - 13) * 3.5, px, isS && t >= END ? '#8a8a8a' : '#fff', 'right');
-  pix('SAVED', CNTX, gy - 330 + px * 7 + 22, 5, '#9a9a9a', 'right');
-  // end subtitle
-  if (t >= END + 0.3) { g.save(); g.globalAlpha = out((t - END - 0.3) / 0.3); g.fillStyle = isS ? '#bdbdbd' : '#fff'; g.font = '600 46px Inter'; g.textAlign = 'center';
-    g.fillText(isS ? 'Spent it all. Every month.' : 'Saved first. $5 a day.', W / 2, gy + 74); g.restore(); }
+  const J = figure(FX, gy, isS ? poseSpender : poseSaver, t);
+  if (isS) {
+    const n = bagCount(t); for (let i = 0; i < n; i++) bag(BAGX + BAGPOS[i][0], gy - BAGPOS[i][1], .9 * back((t - bagPop(i)) / .25));
+    const fly = (k, cnt_) => { if (k > 0 && k < 1) for (let c = 0; c < cnt_; c++) coinFly(lerp(J.aR[1][0], BAGX, k) + c * 16, lerp(J.aR[1][1], gy - 160, k) - Math.sin(k * Math.PI) * 120, t * 14 + c, 1, .9); };
+    if (t >= Y1S && t < Y1E) { const { p } = y1(t); TOSS.forEach((s) => fly((p - s + .02) / .12, 3)); }
+    if (t >= FFS && t < FFE) { const { q } = ff(t); fly((q - FTOSS + .01) / .12, 4); }
+    if (t >= BALL - .3) { const k = cl((t - BALL + .3) / .3), r = 36 + (Math.abs(spenderValue(t)) - 1000) / 1215 * 16;
+      const by = lerp(gy - 700, gy, k * k); if (k >= 1) chain([BALLX + r * .8, gy - r * .6], J.lL[1]); ball(BALLX, by, r); }
+  } else {
+    let f0 = 0; if (t >= Y1S && t < Y1E) { const { m, p } = y1(t); f0 = (m + (p >= JARP ? 1 : 0)) / 12; } else if (t >= Y1E) f0 = 1 - .55 * drained(t) / 6;
+    const glow = t >= END ? out((t - END - .8) / .3) * (.75 + .25 * Math.sin(t * 6)) : 0;
+    if (glow > 0) { const rg = g.createRadialGradient(690, gy - 90, 10, 690, gy - 90, 380); rg.addColorStop(0, `rgba(255,255,255,${.22 * glow})`); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(250, gy - 480, 880, 720); }
+    jarS(JX[0], gy, 1, f0);
+    for (let j = 1; j < 5; j++) { const tp = FFS + (j - 1 + FJAR) * FB; if (t >= tp) jarS(JX[j], gy, JSC[j] * back((t - tp) / .3), 1); }
+    if (t >= Y1S && t < Y1E) { const { p } = y1(t), k = (p - .29) / .12; if (k > 0 && k < 1) coinFly(lerp(J.aR[1][0], JX[0], k), lerp(J.aR[1][1], gy - 175, k) - Math.sin(k * Math.PI) * 70, t * 12); }
+    if (t >= Y1S && t < Y1E) { const { p } = y1(t); SPEND.forEach((s, i) => { const k = (p - s) / .12; if (k > 0 && k < 1) coinFly(PILEX + 40 + k * 60, gy - 40 - k * 90, t * 8 + i, 1 - k, .8); }); }
+    if (t >= FFS && t < FFE) { const { b, q } = ff(t), k = (q - FTOSS) / .12; if (k > 0 && k < 1) coinFly(lerp(J.aR[1][0], JX[b + 1], k), lerp(J.aR[1][1], gy - 150, k) - Math.sin(k * Math.PI) * 90, t * 12);
+      FSPEND.forEach((s, i) => { const kk = (q - s) / .1; if (kk > 0 && kk < 1) coinFly(PILEX + 40 + kk * 60, gy - 40 - kk * 90, t * 8 + i, 1 - kk, .8); }); }
+    for (let i = 0; i < 6; i++) { const k = (t - DRAIN0 - i * DRAIN) / .3; if (k > 0 && k < 1) coinFly(lerp(JX[0], ROCKX, k), lerp(gy - 180, gy - 60, k) - Math.sin(k * Math.PI) * 150, t * 12 + i); }
+    if (glow > 0) for (let i = 0; i < 18; i++) { const a = rnd(i + 40) * 6.28, r = 120 + rnd(i + 60) * 260 * out((t - END - .85) / .6), tw = .5 + .5 * Math.sin(t * 9 + i);
+      sparkle(690 + Math.cos(a) * r, gy - 100 + Math.sin(a) * r * .45, 6 + rnd(i) * 8, tw * glow); }
+  }
+  // counter
+  const v = isS ? spenderValue(t) : saverValue(t);
+  const lc = lastCue(t, isS ? ['chain', 'debt'] : ['jar', 'drain']), pop = 1 + .2 * cl(1 - (t - lc) / .2);
+  const px = 13 * pop, dimC = isS && t >= END ? '#8a8a8a' : '#fff';
+  pix(money(v), CNTX, gy - 330 - (px - 13) * 3.5, px, dimC, 'right');
+  pix(isS && t >= BALL ? 'DEBT' : 'SAVED', CNTX, gy - 330 + 13 * 7 + 22, 5, '#9a9a9a', 'right');
+  if (isS) { sub(t, gy, 'No savings. Had to borrow it.', CRUMB + .2, FFS - .1, '#bdbdbd'); sub(t, gy, 'Spent it all. Now in debt.', END + .3, 99, '#bdbdbd'); }
+  else { sub(t, gy, 'Paid it from savings. No stress.', CRUMB + .2, FFS - .1, '#fff'); sub(t, gy, 'Saved first. Just $5 a day.', END + .3, 99, '#fff'); }
 }
-function sparkle(x, y, s, a) { g.save(); g.globalAlpha = a; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x, y - s * 2); g.lineTo(x + s * .4, y - s * .4); g.lineTo(x + s * 2, y); g.lineTo(x + s * .4, y + s * .4); g.lineTo(x, y + s * 2); g.lineTo(x - s * .4, y + s * .4); g.lineTo(x - s * 2, y); g.lineTo(x - s * .4, y - s * .4); g.closePath(); g.fill(); g.restore(); }
-
+function header(t) {
+  const S = [[0, 'Same paycheck. Same 365 days.', 'DIFFERENT HABITS'], [EMS, 'Then life happens...', 'EMERGENCY: $1,000'], [FFS, 'Same habits. 4 more years.', 'TIME FLIES'], [END, 'After 5 years...', 'DIFFERENT RESULTS'], [99]];
+  for (let i = 0; i < 4; i++) { const [s, l1, l2] = S[i], e = S[i + 1][0]; if (t < s || t >= e) continue;
+    g.save(); g.globalAlpha *= (i ? cl((t - s) / .3) : 1) * cl((e - t) / .2); g.fillStyle = '#fff'; g.textAlign = 'center';
+    g.font = '500 44px Inter'; g.fillText(l1, W / 2, 250); g.font = '800 60px Inter'; g.fillText(l2, W / 2, 320); g.restore(); }
+  let label;
+  if (t < EMS) label = 'DAY ' + (t < Y1S ? 1 : Math.round(1 + 364 * cl((t - Y1S) / (Y1E - Y1S))));
+  else if (t < FFS) label = 'DAY 366'; else if (t < FFE) label = 'YEAR ' + (ff(t).b + 2); else label = 'YEAR 5';
+  pix(label, W / 2, 365, 6, '#bdbdbd', 'center');
+}
 window.render = function (t) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; bg(t);
-  // beat pulse shake on payday + boom
-  let shake = 0; if (t > PAY && t < PAY + .35) shake = (1 - (t - PAY) / .35) * 10;
+  let shake = 0; if (t > ROCK && t < ROCK + .35) shake = (1 - (t - ROCK) / .35) * 14; if (t > PAY && t < PAY + .3) shake = (1 - (t - PAY) / .3) * 8;
   g.save(); g.translate((rnd(Math.floor(t * 60)) - .5) * shake, (rnd(Math.floor(t * 60) + 3) - .5) * shake);
-  const dim = t > PAY - 0.15 ? 1 - 0.88 * ease((t - PAY + 0.15) / 0.35) : 1;
-  g.globalAlpha = dim;
-  // header
-  g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '500 44px Inter'; g.fillText('Same paycheck. Same 365 days.', W / 2, 250);
-  g.font = '800 60px Inter'; g.fillText('DIFFERENT HABITS', W / 2, 320);
-  const day = t < M0 ? 1 : Math.round(1 + 364 * cl((t - M0) / (M1 - M0)));
-  pix('DAY ' + day, W / 2, 365, 6, '#bdbdbd', 'center');
-  panel(t, 'spender'); panel(t, 'saver');
-  g.restore();
-  // payoff
-  if (t >= PAY) { const k = back((t - PAY) / 0.35); g.save(); g.globalAlpha = cl((t - PAY) / 0.12); g.translate(W / 2, 960); g.scale(k, k); g.textAlign = 'center'; g.fillStyle = '#fff';
-    g.font = '900 96px Inter'; g.fillText('PAY YOURSELF', 0, -20); g.fillText('FIRST.', 0, 82); g.restore();
-    g.save(); g.globalAlpha = cl((t - PAY - 0.45) / 0.3); g.fillStyle = '#bdbdbd'; g.font = '500 44px Inter'; g.textAlign = 'center'; g.fillText('Save before you spend.', W / 2, 1110); g.restore(); }
-  // fades for a clean loop
-  const f = Math.max(1 - cl(t / 0.25), cl((t - TOTAL + 0.35) / 0.35)); if (f > 0) { g.fillStyle = `rgba(0,0,0,${f})`; g.fillRect(0, 0, W, H); }
+  g.globalAlpha = t > PAY - .15 ? 1 - .9 * ease((t - PAY + .15) / .35) : 1;
+  header(t); panel(t, true); panel(t, false); g.restore();
+  if (t >= PAY) { const k = back((t - PAY) / .35); g.save(); g.globalAlpha = cl((t - PAY) / .12); g.translate(W / 2, 930); g.scale(k, k); g.textAlign = 'center'; g.fillStyle = '#fff';
+    g.font = '900 100px Inter'; g.fillText('PAY YOURSELF', 0, -20); g.fillText('FIRST.', 0, 86); g.restore();
+    g.save(); g.globalAlpha = cl((t - PAY - .5) / .3); g.fillStyle = '#bdbdbd'; g.font = '500 46px Inter'; g.textAlign = 'center'; g.fillText('Save before you spend.', W / 2, 1085); g.restore();
+    if (t >= PAY + 2.2) { const s = back((t - PAY - 2.2) / .3); g.save(); g.translate(W / 2, 1230); g.scale(s, s); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-250, -48, 500, 96, 48); g.fill();
+      g.fillStyle = '#000'; g.font = '800 42px Inter'; g.textAlign = 'center'; g.fillText('FOLLOW FOR DAY 2 👉', 0, 15); g.restore(); } }
+  const f = Math.max(1 - cl(t / .25), cl((t - TOTAL + .4) / .4)); if (f > 0) { g.fillStyle = `rgba(0,0,0,${f})`; g.fillRect(0, 0, W, H); }
 };
-document.fonts.load('800 60px Inter').then(() => document.fonts.load('900 96px Inter')).then(() => document.fonts.load('500 44px Inter')).then(() => { window.render(0); window.READY = true; });
+document.fonts.load('800 60px Inter').then(() => document.fonts.load('900 100px Inter')).then(() => document.fonts.load('500 44px Inter')).then(() => document.fonts.load('600 44px Inter')).then(() => { window.render(0); window.READY = true; });
 </script></body></html>
