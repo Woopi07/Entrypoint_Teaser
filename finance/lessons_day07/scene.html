@@ -1,0 +1,240 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Money Lessons Day 7</title>
+<style>
+@font-face{font-family:P;src:url(poppins-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:P;src:url(poppins-500.woff2) format('woff2');font-weight:500}
+@font-face{font-family:P;src:url(poppins-700.woff2) format('woff2');font-weight:700}
+html,body{margin:0;background:#0a0a0c;overflow:hidden}canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Money Analogies — Day 1: Pay Yourself First. 5 metaphors × 7s + end card. Deterministic render(t).
+const W = 1080, H = 1920, cv = document.getElementById('c'), g = cv.getContext('2d');
+const SC = 7.0, NS = 5, ENDS = SC * NS, TOTAL = ENDS + 2.8;
+window.TL = { total: TOTAL };
+const YEL = '#ffe14d', BLUE = '#8fc8ff', RED = '#ff6b6b', GREY = '#8c8c94';
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
+const ease = (k) => (k = cl(k), k * k * (3 - 2 * k)), out = (k) => 1 - Math.pow(1 - cl(k), 3);
+const back = (k) => { k = cl(k); const s = 1.8; return 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2); };
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// ---------- drawing helpers ----------
+function text(s, x, y, size, col = '#fff', weight = 500, a = 1, glow = 16) {
+  if (a <= 0) return; g.save(); g.globalAlpha *= a; g.font = `${weight} ${size}px P`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = col === '#fff' ? 'rgba(255,255,255,.55)' : col; g.shadowBlur = glow; g.fillStyle = col; g.fillText(s, x, y); g.restore();
+}
+function glow(x, y, r, a, col = '255,225,77') { if (a <= 0) return; const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `rgba(${col},${.55 * a})`); rg.addColorStop(.45, `rgba(${col},${.22 * a})`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+function line(pts, col = '#fff', lw = 5, a = 1, dash) { g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = col; g.shadowBlur = 10; if (dash) g.setLineDash(dash);
+  g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.stroke(); g.restore(); }
+function ground(y = 1150, a = 1) { line([[80, y], [1000, y]], '#b9b9c0', 5, a); }
+function coin(x, y, r = 11, a = 1, col = YEL) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); }
+function punch(u, l1, l2) { text(l1, W / 2, 1470, 46, '#fff', 500, cl((u - 4.5) / .35)); text(l2, W / 2, 1548, 52, YEL, 700, cl((u - 4.95) / .35), 22); }
+function title(u, s) { text(s, W / 2, 410, 58, '#fff', 500, cl(u / .4)); }
+function tag(u, n, topic) { text(topic.toUpperCase(), W / 2, 330, 28, YEL, 700, cl(u / .4) * .9, 8); }
+
+// ---------- stick figure ----------
+const L = { body: 92, ua: 46, fa: 44, th: 54, sh: 52, head: 22 };
+const dir = (a) => [Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)];
+const POSE = {
+  stand: { lean: 0, nod: 0, aL: [-10, -5], aR: [10, 5], lL: [-8, -3], lR: [8, 3], dip: 0 },
+  cheer: { lean: -4, nod: -10, aL: [-158, -172], aR: [158, 172], lL: [-10, -3], lR: [10, 3], dip: 0 },
+  shock: { lean: -9, nod: -12, aL: [-128, -150], aR: [128, 150], lL: [-13, -4], lR: [13, 4], dip: 10 },
+  slump: { lean: 16, nod: 40, aL: [12, 18], aR: [22, 26], lL: [-6, 8], lR: [8, 12], dip: 12 },
+  reach: { lean: 10, nod: 8, aL: [-14, -6], aR: [70, 95], lL: [-9, -3], lR: [9, 3], dip: 2 },
+  eat:   { lean: 4, nod: 6, aL: [-10, -5], aR: [35, -150], lL: [-8, -3], lR: [8, 3], dip: 0 },
+  toss:  { lean: 18, nod: 20, aL: [-20, -8], aR: [55, 35], lL: [-10, -3], lR: [12, 3], dip: 6 },
+  give:  { lean: 6, nod: 4, aL: [-12, -6], aR: [75, 80], lL: [-9, -3], lR: [9, 3], dip: 0 },
+  tired: { lean: 22, nod: 30, aL: [10, 20], aR: [25, 30], lL: [-12, 10], lR: [6, 14], dip: 14 },
+};
+const mixP = (a, b, k) => { const o = {}; for (const key in a) o[key] = Array.isArray(a[key]) ? a[key].map((v, i) => lerp(v, b[key][i], k)) : lerp(a[key], b[key], k); return o; };
+function joints(x, gy, P, s = 1) {
+  const hip = [x, gy - (L.th + L.sh - P.dip) * s];
+  const leg = (a) => { const k = [hip[0] + dir(a[0])[0] * L.th * s, hip[1] + dir(a[0])[1] * L.th * s]; return [k, [k[0] + dir(a[1])[0] * L.sh * s, k[1] + dir(a[1])[1] * L.sh * s]]; };
+  const up = dir(180 + P.lean), neck = [hip[0] + up[0] * L.body * s, hip[1] + up[1] * L.body * s];
+  const arm = (a) => { const e = [neck[0] + dir(a[0])[0] * L.ua * s, neck[1] + 6 * s + dir(a[0])[1] * L.ua * s]; return [e, [e[0] + dir(a[1])[0] * L.fa * s, e[1] + dir(a[1])[1] * L.fa * s]]; };
+  const hd = dir(180 + P.lean + P.nod), head = [neck[0] + hd[0] * (L.head + 8) * s, neck[1] + hd[1] * (L.head + 8) * s];
+  return { hip, neck, head, aL: arm(P.aL), aR: arm(P.aR), lL: leg(P.lL), lR: leg(P.lR), s };
+}
+function fig(x, gy, P, s = 1, col = '#fff', a = 1) {
+  const J = joints(x, gy, P, s); g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 12 * s; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = col; g.shadowBlur = 14;
+  const pl = (...p) => { g.beginPath(); g.moveTo(...p[0]); for (const q of p.slice(1)) g.lineTo(...q); g.stroke(); };
+  pl(J.hip, ...J.lL); pl(J.hip, ...J.lR); pl(J.hip, J.neck);
+  const sh = [J.neck[0], J.neck[1] + 6 * s]; pl(sh, ...J.aL); pl(sh, ...J.aR);
+  g.beginPath(); g.arc(J.head[0], J.head[1], L.head * s, 0, 7); g.fill(); g.restore(); return J;
+}
+
+// ---------- props ----------
+function jar(x, gy, w, h, fill, label, glowA = 0) {
+  if (glowA > 0) glow(x, gy - h / 2, 260, glowA);
+  const top = gy - h;
+  if (fill > 0) { const fh = (h - 16) * cl(fill); g.save(); const gr = g.createLinearGradient(0, gy - fh, 0, gy); gr.addColorStop(0, YEL); gr.addColorStop(1, '#d8a520'); g.fillStyle = gr; g.shadowColor = YEL; g.shadowBlur = glowA * 30;
+    g.beginPath(); g.roundRect(x - w / 2 + 8, gy - 8 - fh, w - 16, fh, 6); g.fill(); g.restore(); }
+  line([[x - w / 2 + 6, top + 12], [x - w / 2, top + 30], [x - w / 2, gy], [x + w / 2, gy], [x + w / 2, top + 30], [x + w / 2 - 6, top + 12]], '#e6e6ea', 5);
+  line([[x - w / 2 + 4, top + 4], [x + w / 2 - 4, top + 4]], '#9a9aa2', 10);
+  if (label) text(label, x, gy + 40, 30, GREY, 500, 1, 0);
+}
+function pie(x, y, r, have, out_ = 0) {   // have: array of 8 booleans (slice present)
+  for (let i = 0; i < 8; i++) { if (!have[i]) continue; const a0 = -Math.PI / 2 + i * Math.PI / 4, a1 = a0 + Math.PI / 4;
+    g.save(); g.fillStyle = '#f2c36b'; g.shadowColor = 'rgba(255,200,90,.6)'; g.shadowBlur = 10; g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, a0 + .02, a1 - .02); g.closePath(); g.fill();
+    g.strokeStyle = '#7a4b1c'; g.lineWidth = 3; g.stroke(); g.restore(); }
+  g.save(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r + 16, 0, 7); g.stroke(); g.restore(); // plate
+}
+function slice(x, y, r, rot, a = 1) { g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(rot); g.fillStyle = '#f2c36b'; g.shadowColor = 'rgba(255,200,90,.6)'; g.shadowBlur = 10;
+  g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, -Math.PI / 8, Math.PI / 8); g.closePath(); g.fill(); g.strokeStyle = '#7a4b1c'; g.lineWidth = 3; g.stroke(); g.restore(); }
+function sack(x, gy, full) { const h = 70 + 50 * full; g.save(); g.fillStyle = '#c9b48a'; g.shadowColor = 'rgba(255,230,160,.4)'; g.shadowBlur = 10;
+  g.beginPath(); g.moveTo(x - 46, gy); g.quadraticCurveTo(x - 60, gy - h * .6, x - 26, gy - h); g.lineTo(x + 26, gy - h); g.quadraticCurveTo(x + 60, gy - h * .6, x + 46, gy); g.closePath(); g.fill();
+  g.fillStyle = '#7d6a45'; g.fillRect(x - 28, gy - h - 4, 56, 10); g.restore(); text('Seeds', x, gy - h * .45, 24, '#4a3c22', 700, 1, 0); }
+function stalk(x, gy, k, goldA) {   // k: growth 0..1
+  if (k <= 0) return; const h = 30 + 190 * k;
+  line([[x, gy], [x + Math.sin(k * 3) * 6, gy - h]], '#9fdc7a', 6);
+  if (k > .3) { line([[x, gy - h * .45], [x - 26 * k, gy - h * .62]], '#9fdc7a', 5); line([[x, gy - h * .6], [x + 26 * k, gy - h * .76]], '#9fdc7a', 5); }
+  if (k > .65) { const a = (k - .65) / .35; g.save(); g.fillStyle = goldA > 0 ? YEL : '#d7e9a6'; g.shadowColor = YEL; g.shadowBlur = 20 * goldA;
+    for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(x + (i % 2 ? 7 : -7), gy - h - 6 - i * 15 * a, 8, 12, i % 2 ? .4 : -.4, 0, 7); g.fill(); } g.restore(); }
+}
+
+// ---------- scenes (u = local seconds) ----------
+const EV = [];
+function cue(t, k, x = {}) { EV.push({ t, k, ...x }); }
+
+const WALK_A = { lean: 4, nod: 0, aL: [25, 10], aR: [-25, -30], lL: [-22, -5], lR: [22, 30], dip: 2 };
+const WALK_B = { lean: 4, nod: 0, aL: [-25, -30], aR: [25, 10], lL: [22, 30], lR: [-22, -5], dip: 2 };
+const walkP = (ph) => mixP(WALK_A, WALK_B, Math.sin(ph) * .5 + .5);
+const RUN_A = { lean: 18, nod: 6, aL: [45, -30], aR: [-45, -110], lL: [-40, 10], lR: [35, 75], dip: 6 };
+const RUN_B = { lean: 18, nod: 6, aL: [-45, -110], aR: [45, -30], lL: [35, 75], lR: [-40, 10], dip: 6 };
+const runP = (ph) => mixP(RUN_A, RUN_B, Math.sin(ph) * .5 + .5);
+const invE = (y) => { let a = 0, b = 1; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (ease(m) < y) a = m; else b = m; } return a; };
+
+// 1. IMPULSE BUYING — the fishing hook
+function fish(x, y, d, col, s = 1, a = 1) { g.save(); g.globalAlpha *= a; g.translate(x, y); g.scale(d * s, s); g.strokeStyle = col; g.fillStyle = '#0d1420'; g.lineWidth = 5; g.shadowColor = col; g.shadowBlur = 12;
+  g.beginPath(); g.ellipse(0, 0, 70, 34, 0, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-66, 0); g.lineTo(-110, -30); g.lineTo(-110, 30); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = col; g.beginPath(); g.arc(38, -8, 6, 0, 7); g.fill(); g.restore(); }
+function s1(u) {
+  tag(u, 1, 'Saving'); title(u, 'Impulse buying');
+  const WY = 620; g.save(); const wg = g.createLinearGradient(0, WY, 0, 1420); wg.addColorStop(0, 'rgba(143,200,255,.16)'); wg.addColorStop(1, 'rgba(143,200,255,.02)'); g.fillStyle = wg; g.fillRect(60, WY, 960, 800); g.restore();
+  const wp = []; for (let x = 60; x <= 1020; x += 20) wp.push([x, WY + Math.sin(x * .02 + u * 3) * 6]); line(wp, BLUE, 4);
+  const BITE = 1.8, up = ease((u - BITE - .15) / .6), hx = 560 + Math.sin(u * 3) * 10, hy = 930 - 520 * up;
+  line([[hx, 470], [hx, hy - 40]], '#cfcfd6', 2);
+  g.save(); g.strokeStyle = '#cfcfd6'; g.lineWidth = 4; g.beginPath(); g.arc(hx - 12, hy, 16, 0, Math.PI); g.stroke(); g.restore();
+  if (up < 1) { g.save(); g.fillStyle = YEL; g.shadowColor = YEL; g.shadowBlur = 24; g.beginPath(); g.roundRect(hx - 70, hy - 40, 140, 54, 10); g.fill(); g.restore(); text('50% OFF', hx, hy - 13, 26, '#3a2a00', 700, 1, 0); }
+  // fish A bites, gets pulled up
+  const ax = u < BITE ? lerp(160, hx - 150, ease((u - .4) / 1.4)) : hx - 150, ay = u < BITE ? 960 + Math.sin(u * 4) * 12 : hy + 30;
+  fish(ax, ay, 1, '#fff', 1, 1 - cl((u - BITE - .6) / .3)); text('Impulse buyer', 300, 1100, 28, GREY, 500, cl((u - .4) / .3) * cl((BITE - u) / .3), 0);
+  if (u > BITE + .6) text('Hooked: -$120', 300, 760, 32, RED, 700, cl((u - BITE - .6) / .3), 10);
+  // fish B approaches, turns away
+  const TURN = 2.3, bx = u < TURN ? lerp(160, hx - 220, ease((u - .9) / 1.4)) : lerp(hx - 220, 900, ease((u - TURN) / 1.2)), by = 1180 + Math.sin(u * 4 + 1) * 12, dB = u < TURN + .1 ? 1 : 1;
+  const gl = cl((u - 3.4) / .4) * (.85 + .15 * Math.sin(u * 5)); if (gl > 0) glow(bx, by, 220, gl);
+  fish(bx, by, u < TURN ? 1 : (u < TURN + .2 ? 1 - 2 * (u - TURN) / .2 : 1), gl > 0 ? YEL : '#fff', .9);
+  if (u > TURN) text('Swam away', bx, by + 70, 28, YEL, 700, cl((u - TURN - .2) / .3), 10);
+  for (let i = 0; i < 6; i++) { const ph = (u * .5 + i / 6) % 1; g.save(); g.strokeStyle = 'rgba(143,200,255,.5)'; g.lineWidth = 2; g.beginPath(); g.arc(200 + i * 130, 1380 - ph * 700, 5 + i % 3, 0, 7); g.stroke(); g.restore(); }
+  punch(u, 'Not every deal', 'is a deal.');
+}
+cue(1.8, 'snap'); cue(2.0, 'reel'); cue(2.3, 'whoosh'); cue(3.4, 'chime', { n: 0 });
+
+// 2. GET-RICH-QUICK — the shiny bridge
+function cliffs(y) { line([[80, y], [380, y], [380, y + 120]], '#b9b9c0', 5); line([[700, y + 120], [700, y], [1000, y]], '#b9b9c0', 5); }
+function s2(u) {
+  tag(u, 2, 'Investing'); title(u, 'Get-rich-quick traps');
+  const G1 = 900, G2 = 1290; cliffs(G1); cliffs(G2);
+  // top: gold bridge collapses
+  const CR = 1.7, ck = ease((u - CR) / .4);
+  text('10x GUARANTEED!', 540, G1 - 200, 30, YEL, 700, cl((u - .2) / .3) * (1 - ck), 14);
+  for (const side of [0, 1]) { g.save(); g.translate(side ? 700 : 380, G1); g.rotate((side ? -1 : 1) * ck * 1.3); g.fillStyle = YEL; g.shadowColor = YEL; g.shadowBlur = 24 * (1 - ck); g.fillRect(side ? -160 : 0, -6, 160, 16); g.restore(); }
+  const rx = u < CR ? 150 + 360 * ease((u - .4) / 1.3) : 510, ry = u < CR ? G1 : G1 + 600 * Math.pow(cl((u - CR) / .8), 2);
+  if (ry < G1 + 500) fig(rx, ry, u < .4 ? POSE.stand : u < CR ? runP(u * 14) : POSE.cheer, .8, '#fff', 1 - cl((u - CR) / .8));
+  if (u > CR + .4) text('Lost it all', 540, G1 + 70, 30, RED, 700, cl((u - CR - .4) / .3), 8);
+  // bottom: plank bridge
+  text('Slow & steady', 540, G2 - 120, 30, '#fff', 500, cl((u - .2) / .3), 6);
+  line([[380, G2 - 50], [540, G2 - 20], [700, G2 - 50]], '#9a9aa2', 3);
+  for (let i = 0; i < 10; i++) { const x = 386 + i * 31.6; g.save(); g.fillStyle = '#b08a5a'; g.fillRect(x, G2 - 4 + Math.sin((x - 380) / 320 * Math.PI) * 10, 26, 12); g.restore(); }
+  const wx = 140 + 760 * ease((u - .4) / 3.2), wy = G2 + (wx > 380 && wx < 700 ? Math.sin((wx - 380) / 320 * Math.PI) * 10 : 0);
+  const gl = cl((u - 3.6) / .4) * (.85 + .15 * Math.sin(u * 5)); if (gl > 0) glow(wx, wy - 120, 240, gl);
+  fig(wx, wy, u < .4 ? POSE.stand : u < 3.6 ? walkP(u * 7) : mixP(POSE.stand, POSE.cheer, back((u - 3.6) / .35)), .8);
+  if (u > 3.6) text('Made it across', 850, G2 + 50, 30, YEL, 700, cl((u - 3.6) / .3), 12);
+  punch(u, 'Slow money', 'stays.');
+}
+cue(SC + .4, 'steps', { d: 3.2 }); cue(SC + 1.7, 'crack'); cue(SC + 1.8, 'fall'); cue(SC + 3.6, 'chime', { n: 1 });
+
+// 3. CREDIT SCORE — the gauge
+const PAYS = ['✓', '✓', '✓', '✗', '✓', '✓', '✓', '✓'], SCORES = [580, 620, 655, 690, 610, 640, 675, 710, 745], PT = (i) => .6 + i * .42;
+function s3(u) {
+  tag(u, 3, 'Debt'); title(u, 'Your credit score');
+  const cx = 540, cy = 1010, R = 280, n = PAYS.filter((p, i) => u >= PT(i)).length;
+  let sc = SCORES[0]; for (let i = 0; i < 8; i++) sc = lerp(sc, SCORES[i + 1], ease((u - PT(i)) / .3));
+  [[RED, 0, .33], ['#9a9aa2', .33, .66], [YEL, .66, 1]].forEach(([c, a, b]) => { g.save(); g.strokeStyle = c; g.lineWidth = 34; g.shadowColor = c; g.shadowBlur = 12; g.globalAlpha = .85; g.beginPath(); g.arc(cx, cy, R, Math.PI + a * Math.PI + .01, Math.PI + b * Math.PI - .01); g.stroke(); g.restore(); });
+  const f = (sc - 300) / 550, ang = Math.PI + f * Math.PI, gl = cl((u - 4.0) / .4) * (.85 + .15 * Math.sin(u * 5));
+  if (gl > 0) glow(cx, cy - 120, 340, gl);
+  line([[cx, cy], [cx + Math.cos(ang) * (R - 50), cy + Math.sin(ang) * (R - 50)]], '#fff', 8); g.save(); g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, 16, 0, 7); g.fill(); g.restore();
+  const missed = u >= PT(3) && u < PT(4) + .3;
+  text(String(Math.round(sc)), cx, cy - 110, 80, missed ? RED : (gl > 0 ? YEL : '#fff'), 700, cl(u / .4), 18);
+  PAYS.forEach((p, i) => { const x = 190 + i * 100, a = cl((u - PT(i)) / .2), bad = p === '✗';
+    g.save(); g.globalAlpha = a; g.strokeStyle = bad ? RED : YEL; g.lineWidth = 4; g.shadowColor = g.strokeStyle; g.shadowBlur = 10; g.beginPath(); g.roundRect(x - 36, 1110, 72, 72, 10); g.stroke(); g.restore();
+    text(p, x, 1146, 40, bad ? RED : YEL, 700, a, 10); text('M' + (i + 1), x, 1215, 22, GREY, 500, a, 0); });
+  if (u > PT(3)) text('Missed payment', 540, 1270, 30, RED, 700, cl((u - PT(3)) / .2) * cl((PT(5) - u) / .3), 10);
+  if (u > 4.0) text('Paid on time again', 540, 1270, 30, YEL, 700, cl((u - 4.0) / .3), 12);
+  punch(u, 'Pay on time.', 'Every time.');
+}
+PAYS.forEach((p, i) => cue(2 * SC + PT(i), p === '✓' ? 'check' : 'buzz', { n: i })); cue(2 * SC + 4.0, 'chime', { n: 2 });
+
+// 4. PRICE IN HOURS — the shoes
+function shoe(x, y, s = 1, gl = 0) { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = '#f2f2f5'; g.shadowColor = gl > 0 ? YEL : '#fff'; g.shadowBlur = 16 + 20 * gl;
+  g.beginPath(); g.moveTo(-110, 0); g.lineTo(-110, -60); g.quadraticCurveTo(-100, -90, -60, -88); g.lineTo(-20, -50); g.quadraticCurveTo(40, -40, 90, -28); g.quadraticCurveTo(120, -20, 118, 0); g.closePath(); g.fill();
+  g.strokeStyle = '#555'; g.lineWidth = 4; g.shadowBlur = 0; g.beginPath(); g.moveTo(-110, -10); g.lineTo(118, -10); g.stroke(); for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-55 + i * 16, -70 + i * 6); g.lineTo(-35 + i * 16, -66 + i * 6); g.stroke(); } g.restore(); }
+function s4(u) {
+  tag(u, 4, 'Income'); title(u, 'Price it in hours'); ground();
+  shoe(740, 880, 1.1); text('$160', 740, 940, 44, '#fff', 700, cl((u - .3) / .3), 10);
+  text('You earn $20 an hour', W / 2, 530, 34, GREY, 500, cl((u - .2) / .4), 0);
+  const H0 = .9, HS = .3, hrs = Math.min(8, Math.max(0, Math.floor((u - H0) / HS) + 1)) * (u >= H0 ? 1 : 0);
+  // clock
+  const ccx = 300, ccy = 820; g.save(); g.strokeStyle = '#e6e6ea'; g.lineWidth = 5; g.shadowColor = '#fff'; g.shadowBlur = 10; g.beginPath(); g.arc(ccx, ccy, 80, 0, 7); g.stroke(); g.restore();
+  const ha = -Math.PI / 2 + cl((u - H0) / (8 * HS)) * 8 * 2 * Math.PI; line([[ccx, ccy], [ccx + Math.cos(ha) * 60, ccy + Math.sin(ha) * 60]], YEL, 5); line([[ccx, ccy], [ccx + Math.cos(ha / 12 - Math.PI / 2 * 0) * 36, ccy + Math.sin(ha / 12) * 36]], '#fff', 6);
+  for (let i = 0; i < 8; i++) { const x = 220 + i * 92, on = i < hrs; g.save(); g.strokeStyle = on ? YEL : '#6d6d75'; g.fillStyle = on ? 'rgba(255,225,77,.25)' : 'transparent'; g.lineWidth = 4; g.shadowColor = YEL; g.shadowBlur = on ? 10 : 0; g.beginPath(); g.roundRect(x - 36, 1020, 72, 60, 10); g.fill(); g.stroke(); g.restore(); text((i + 1) + 'h', x, 1050, 26, on ? YEL : GREY, 700, 1, on ? 6 : 0); }
+  const work = u > H0 && u < H0 + 8 * HS; fig(160, 1150, work ? mixP(POSE.toss, POSE.stand, Math.sin(u * 12) * .5 + .5) : (u > 3.3 ? { ...POSE.stand, aR: [150, -150], nod: 15 } : POSE.stand), .7);
+  if (u > 3.4) text('= 8 hours of your life', W / 2, 1210, 38, YEL, 700, cl((u - 3.4) / .3), 14);
+  punch(u, 'Price it', 'in hours.');
+}
+for (let i = 0; i < 8; i++) cue(3 * SC + .9 + i * .3, 'tick', { n: i * 2 }); cue(3 * SC + 3.4, 'chime', { n: 3 });
+
+// 5. PATIENCE — the bamboo
+function s5(u) {
+  tag(u, 5, 'Mindset'); title(u, 'Patience');
+  const YT = [.5, 1.05, 1.6, 2.15, 2.7], yr = YT.filter((t) => u >= t).length;
+  text('Year ' + Math.max(1, yr), W / 2, 530, 40, yr === 5 ? YEL : '#fff', 700, cl(u / .4), yr === 5 ? 16 : 8);
+  g.save(); g.fillStyle = 'rgba(110,90,67,.25)'; g.fillRect(80, 1150, 920, 250); g.restore(); line([[80, 1150], [1000, 1150]], '#b9b9c0', 5);
+  // roots
+  const rk = ease((u - .5) / 2.3);
+  for (let i = 0; i < 9; i++) { const a = Math.PI * (.15 + .7 * i / 8), L = 230 * rk * (.6 + .4 * rnd(i)); const ex = 640 + Math.cos(a) * L * 1.5, ey = 1150 + Math.sin(a) * L;
+    line([[640, 1150], [lerp(640, ex, .5) + (rnd(i + 9) - .5) * 30, lerp(1150, ey, .5)], [ex, ey]], '#c9a877', 4, .8); }
+  if (u > .7 && u < 2.9) text('Growing roots', 640, 1370, 28, '#c9a877', 500, cl((u - .7) / .3) * cl((2.8 - u) / .3), 0);
+  if (u > .6 && u < 2.8) text('Nothing to see...', 640, 1090, 28, GREY, 500, cl((u - .6) / .3) * cl((2.7 - u) / .2), 0);
+  // shoots
+  const sk = out((u - 2.8) / .9), gl = cl((u - 3.4) / .4) * (.85 + .15 * Math.sin(u * 5)); if (gl > 0) glow(640, 880, 340, gl);
+  [[600, 1], [650, .85], [700, .7]].forEach(([x, m]) => { const h = 18 + 520 * m * sk; line([[x, 1150], [x + Math.sin(u + x) * 4, 1150 - h]], '#9fdc7a', 14); for (let y = 1150 - 70; y > 1150 - h; y -= 70) line([[x - 10, y], [x + 10, y]], '#5c8f45', 4);
+    if (sk > .3) { line([[x, 1150 - h * .7], [x + 40, 1150 - h * .7 - 30]], '#9fdc7a', 5); line([[x, 1150 - h * .5], [x - 40, 1150 - h * .5 - 26]], '#9fdc7a', 5); } });
+  // waterer
+  let P = POSE.stand; YT.slice(0, 4).forEach((t) => { const k = (u - t) / .4; if (k > 0 && k < 1) P = mixP(POSE.stand, POSE.reach, Math.sin(k * Math.PI)); });
+  if (u > 3.4) P = mixP(POSE.stand, POSE.cheer, back((u - 3.4) / .35)); const J = fig(360, 1150, P, .9);
+  YT.slice(0, 4).forEach((t) => { for (let d = 0; d < 3; d++) { const k = (u - t - .1 - d * .06) / .35; if (k > 0 && k < 1) coin(lerp(J.aR[1][0] + 20, 600, k), lerp(J.aR[1][1], 1140, k * k), 5, 1, BLUE); } });
+  if (u > 3.4) text('It shoots up!', 870, 720, 34, YEL, 700, cl((u - 3.4) / .3), 14);
+  punch(u, 'Results are invisible', "until they're not.");
+}
+[.5, 1.05, 1.6, 2.15].forEach((t) => cue(4 * SC + t + .3, 'drip')); cue(4 * SC + 2.8, 'rise'); cue(4 * SC + 3.4, 'chime', { n: 4 });
+
+// END CARD
+function endCard(u) {
+  text('5 money lessons.', W / 2, 800, 72, '#fff', 700, cl(u / .4), 20); text('Save this so you remember 📌', W / 2, 880, 36, '#fff', 500, cl((u - .2) / .4), 6);
+  text('Day 7 of 50', W / 2, 950, 36, GREY, 500, cl((u - .3) / .4), 0);
+  if (u > .8) { const s = back((u - .8) / .3); g.save(); g.translate(W / 2, 1110); g.scale(s, s); g.fillStyle = YEL; g.shadowColor = YEL; g.shadowBlur = 30; g.beginPath(); g.roundRect(-270, -50, 540, 100, 50); g.fill(); g.restore();
+    g.save(); g.translate(W / 2, 1110); g.scale(s, s); g.fillStyle = '#111'; g.font = '700 40px P'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Follow for Day 8 👉', 0, 2); g.restore(); }
+}
+cue(ENDS + .8, 'pop');
+window.EV = { total: TOTAL, scene: SC, cues: EV.sort((a, b) => a.t - b.t) };
+
+const SCENES = [s1, s2, s3, s4, s5];
+window.render = function (t) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#0a0a0c'; g.fillRect(0, 0, W, H);
+  const i = Math.floor(t / SC);
+  if (i < NS) { const u = t - i * SC; g.save(); g.globalAlpha = cl(u / .35) * cl((SC - u) / .35); SCENES[i](u); g.restore(); }
+  else { g.save(); g.globalAlpha = cl((TOTAL - t) / .4); endCard(t - ENDS); g.restore(); }
+};
+Promise.all([document.fonts.load('500 40px P'), document.fonts.load('700 40px P'), document.fonts.load('400 40px P')]).then(() => { window.render(0); window.READY = true; });
+</script></body></html>
