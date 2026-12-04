@@ -1,6 +1,6 @@
 # Compound Interest: voiceover script (37.8s reel)
 
-Record over `out/compound_interest_explainer.mp4`. Start each line at the time shown; the captions on screen already match these times.
+Record over `out/money_lessons_day09.mp4`. Start each line at the time shown; the captions on screen already match these times.
 
 | Time | Line |
 |---|---|
