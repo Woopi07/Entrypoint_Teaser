@@ -1,0 +1,245 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Money Lessons Day 8</title>
+<style>
+@font-face{font-family:P;src:url(poppins-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:P;src:url(poppins-500.woff2) format('woff2');font-weight:500}
+@font-face{font-family:P;src:url(poppins-700.woff2) format('woff2');font-weight:700}
+html,body{margin:0;background:#0a0a0c;overflow:hidden}canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Money Analogies — Day 1: Pay Yourself First. 5 metaphors × 7s + end card. Deterministic render(t).
+const W = 1080, H = 1920, cv = document.getElementById('c'), g = cv.getContext('2d');
+const SC = 7.0, NS = 5, ENDS = SC * NS, TOTAL = ENDS + 2.8;
+window.TL = { total: TOTAL };
+const YEL = '#ffe14d', BLUE = '#8fc8ff', RED = '#ff6b6b', GREY = '#8c8c94';
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
+const ease = (k) => (k = cl(k), k * k * (3 - 2 * k)), out = (k) => 1 - Math.pow(1 - cl(k), 3);
+const back = (k) => { k = cl(k); const s = 1.8; return 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2); };
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// ---------- drawing helpers ----------
+function text(s, x, y, size, col = '#fff', weight = 500, a = 1, glow = 16) {
+  if (a <= 0) return; g.save(); g.globalAlpha *= a; g.font = `${weight} ${size}px P`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = col === '#fff' ? 'rgba(255,255,255,.55)' : col; g.shadowBlur = glow; g.fillStyle = col; g.fillText(s, x, y); g.restore();
+}
+function glow(x, y, r, a, col = '255,225,77') { if (a <= 0) return; const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `rgba(${col},${.55 * a})`); rg.addColorStop(.45, `rgba(${col},${.22 * a})`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+function line(pts, col = '#fff', lw = 5, a = 1, dash) { g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = col; g.shadowBlur = 10; if (dash) g.setLineDash(dash);
+  g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.stroke(); g.restore(); }
+function ground(y = 1150, a = 1) { line([[80, y], [1000, y]], '#b9b9c0', 5, a); }
+function coin(x, y, r = 11, a = 1, col = YEL) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); }
+function punch(u, l1, l2) { text(l1, W / 2, 1470, 46, '#fff', 500, cl((u - 4.5) / .35)); text(l2, W / 2, 1548, 52, YEL, 700, cl((u - 4.95) / .35), 22); }
+function title(u, s) { text(s, W / 2, 410, 58, '#fff', 500, cl(u / .4)); }
+function tag(u, n, topic) { text(topic.toUpperCase(), W / 2, 330, 28, YEL, 700, cl(u / .4) * .9, 8); }
+
+// ---------- stick figure ----------
+const L = { body: 92, ua: 46, fa: 44, th: 54, sh: 52, head: 22 };
+const dir = (a) => [Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)];
+const POSE = {
+  stand: { lean: 0, nod: 0, aL: [-10, -5], aR: [10, 5], lL: [-8, -3], lR: [8, 3], dip: 0 },
+  cheer: { lean: -4, nod: -10, aL: [-158, -172], aR: [158, 172], lL: [-10, -3], lR: [10, 3], dip: 0 },
+  shock: { lean: -9, nod: -12, aL: [-128, -150], aR: [128, 150], lL: [-13, -4], lR: [13, 4], dip: 10 },
+  slump: { lean: 16, nod: 40, aL: [12, 18], aR: [22, 26], lL: [-6, 8], lR: [8, 12], dip: 12 },
+  reach: { lean: 10, nod: 8, aL: [-14, -6], aR: [70, 95], lL: [-9, -3], lR: [9, 3], dip: 2 },
+  eat:   { lean: 4, nod: 6, aL: [-10, -5], aR: [35, -150], lL: [-8, -3], lR: [8, 3], dip: 0 },
+  toss:  { lean: 18, nod: 20, aL: [-20, -8], aR: [55, 35], lL: [-10, -3], lR: [12, 3], dip: 6 },
+  give:  { lean: 6, nod: 4, aL: [-12, -6], aR: [75, 80], lL: [-9, -3], lR: [9, 3], dip: 0 },
+  tired: { lean: 22, nod: 30, aL: [10, 20], aR: [25, 30], lL: [-12, 10], lR: [6, 14], dip: 14 },
+};
+const mixP = (a, b, k) => { const o = {}; for (const key in a) o[key] = Array.isArray(a[key]) ? a[key].map((v, i) => lerp(v, b[key][i], k)) : lerp(a[key], b[key], k); return o; };
+function joints(x, gy, P, s = 1) {
+  const hip = [x, gy - (L.th + L.sh - P.dip) * s];
+  const leg = (a) => { const k = [hip[0] + dir(a[0])[0] * L.th * s, hip[1] + dir(a[0])[1] * L.th * s]; return [k, [k[0] + dir(a[1])[0] * L.sh * s, k[1] + dir(a[1])[1] * L.sh * s]]; };
+  const up = dir(180 + P.lean), neck = [hip[0] + up[0] * L.body * s, hip[1] + up[1] * L.body * s];
+  const arm = (a) => { const e = [neck[0] + dir(a[0])[0] * L.ua * s, neck[1] + 6 * s + dir(a[0])[1] * L.ua * s]; return [e, [e[0] + dir(a[1])[0] * L.fa * s, e[1] + dir(a[1])[1] * L.fa * s]]; };
+  const hd = dir(180 + P.lean + P.nod), head = [neck[0] + hd[0] * (L.head + 8) * s, neck[1] + hd[1] * (L.head + 8) * s];
+  return { hip, neck, head, aL: arm(P.aL), aR: arm(P.aR), lL: leg(P.lL), lR: leg(P.lR), s };
+}
+function fig(x, gy, P, s = 1, col = '#fff', a = 1) {
+  const J = joints(x, gy, P, s); g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 12 * s; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = col; g.shadowBlur = 14;
+  const pl = (...p) => { g.beginPath(); g.moveTo(...p[0]); for (const q of p.slice(1)) g.lineTo(...q); g.stroke(); };
+  pl(J.hip, ...J.lL); pl(J.hip, ...J.lR); pl(J.hip, J.neck);
+  const sh = [J.neck[0], J.neck[1] + 6 * s]; pl(sh, ...J.aL); pl(sh, ...J.aR);
+  g.beginPath(); g.arc(J.head[0], J.head[1], L.head * s, 0, 7); g.fill(); g.restore(); return J;
+}
+
+// ---------- props ----------
+function jar(x, gy, w, h, fill, label, glowA = 0) {
+  if (glowA > 0) glow(x, gy - h / 2, 260, glowA);
+  const top = gy - h;
+  if (fill > 0) { const fh = (h - 16) * cl(fill); g.save(); const gr = g.createLinearGradient(0, gy - fh, 0, gy); gr.addColorStop(0, YEL); gr.addColorStop(1, '#d8a520'); g.fillStyle = gr; g.shadowColor = YEL; g.shadowBlur = glowA * 30;
+    g.beginPath(); g.roundRect(x - w / 2 + 8, gy - 8 - fh, w - 16, fh, 6); g.fill(); g.restore(); }
+  line([[x - w / 2 + 6, top + 12], [x - w / 2, top + 30], [x - w / 2, gy], [x + w / 2, gy], [x + w / 2, top + 30], [x + w / 2 - 6, top + 12]], '#e6e6ea', 5);
+  line([[x - w / 2 + 4, top + 4], [x + w / 2 - 4, top + 4]], '#9a9aa2', 10);
+  if (label) text(label, x, gy + 40, 30, GREY, 500, 1, 0);
+}
+function pie(x, y, r, have, out_ = 0) {   // have: array of 8 booleans (slice present)
+  for (let i = 0; i < 8; i++) { if (!have[i]) continue; const a0 = -Math.PI / 2 + i * Math.PI / 4, a1 = a0 + Math.PI / 4;
+    g.save(); g.fillStyle = '#f2c36b'; g.shadowColor = 'rgba(255,200,90,.6)'; g.shadowBlur = 10; g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, a0 + .02, a1 - .02); g.closePath(); g.fill();
+    g.strokeStyle = '#7a4b1c'; g.lineWidth = 3; g.stroke(); g.restore(); }
+  g.save(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r + 16, 0, 7); g.stroke(); g.restore(); // plate
+}
+function slice(x, y, r, rot, a = 1) { g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(rot); g.fillStyle = '#f2c36b'; g.shadowColor = 'rgba(255,200,90,.6)'; g.shadowBlur = 10;
+  g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, -Math.PI / 8, Math.PI / 8); g.closePath(); g.fill(); g.strokeStyle = '#7a4b1c'; g.lineWidth = 3; g.stroke(); g.restore(); }
+function sack(x, gy, full) { const h = 70 + 50 * full; g.save(); g.fillStyle = '#c9b48a'; g.shadowColor = 'rgba(255,230,160,.4)'; g.shadowBlur = 10;
+  g.beginPath(); g.moveTo(x - 46, gy); g.quadraticCurveTo(x - 60, gy - h * .6, x - 26, gy - h); g.lineTo(x + 26, gy - h); g.quadraticCurveTo(x + 60, gy - h * .6, x + 46, gy); g.closePath(); g.fill();
+  g.fillStyle = '#7d6a45'; g.fillRect(x - 28, gy - h - 4, 56, 10); g.restore(); text('Seeds', x, gy - h * .45, 24, '#4a3c22', 700, 1, 0); }
+function stalk(x, gy, k, goldA) {   // k: growth 0..1
+  if (k <= 0) return; const h = 30 + 190 * k;
+  line([[x, gy], [x + Math.sin(k * 3) * 6, gy - h]], '#9fdc7a', 6);
+  if (k > .3) { line([[x, gy - h * .45], [x - 26 * k, gy - h * .62]], '#9fdc7a', 5); line([[x, gy - h * .6], [x + 26 * k, gy - h * .76]], '#9fdc7a', 5); }
+  if (k > .65) { const a = (k - .65) / .35; g.save(); g.fillStyle = goldA > 0 ? YEL : '#d7e9a6'; g.shadowColor = YEL; g.shadowBlur = 20 * goldA;
+    for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(x + (i % 2 ? 7 : -7), gy - h - 6 - i * 15 * a, 8, 12, i % 2 ? .4 : -.4, 0, 7); g.fill(); } g.restore(); }
+}
+
+// ---------- scenes (u = local seconds) ----------
+const EV = [];
+function cue(t, k, x = {}) { EV.push({ t, k, ...x }); }
+
+const WALK_A = { lean: 4, nod: 0, aL: [25, 10], aR: [-25, -30], lL: [-22, -5], lR: [22, 30], dip: 2 };
+const WALK_B = { lean: 4, nod: 0, aL: [-25, -30], aR: [25, 10], lL: [22, 30], lR: [-22, -5], dip: 2 };
+const walkP = (ph) => mixP(WALK_A, WALK_B, Math.sin(ph) * .5 + .5);
+const PULL = { lean: -22, nod: -4, aL: [95, 88], aR: [100, 92], lL: [-30, -12], lR: [18, 6], dip: 8 };
+const BOOST = { lean: 0, nod: -8, aL: [-170, -178], aR: [170, 178], lL: [-14, -4], lR: [14, 4], dip: 6 };
+const lane = (y, x0 = 80, x1 = 1000) => line([[x0, y], [x1, y]], '#b9b9c0', 5);
+const pulse = (u, t) => cl((u - t) / .4) * (.85 + .15 * Math.sin(u * 5));
+
+// 1. SAVING GOALS — the destination flag
+function s1(u) {
+  tag(u, 1, 'Saving'); title(u, 'Saving goals');
+  const G1 = 880, G2 = 1270; lane(G1); lane(G2);
+  text('No goal', 200, 560, 32, GREY, 500, cl((u - .2) / .4), 0); text('Has a goal', 200, G1 + 80, 32, GREY, 500, cl((u - .2) / .4), 0);
+  // top: wanders, money drips away
+  const tx = 540 + 300 * Math.sin((u - .4) * 1.4) * cl((u - .4) / .3);
+  fig(tx, G1, u > 3.6 ? mixP(POSE.stand, POSE.shock, cl((u - 3.6) / .3)) : walkP(u * 7), .8);
+  for (let i = 0; i < 7; i++) { const t0 = .7 + i * .42, k = (u - t0) / .8; if (k > 0 && k < 1) { const x0 = 540 + 300 * Math.sin((t0 - .4) * 1.4); coin(x0, G1 - 120 + 110 * k * k, 9, 1 - k); } }
+  const lost = Math.min(7, Math.max(0, Math.floor((u - .7) / .42) + 1));
+  text('$' + (1400 - lost * 200), 860, 560, 34, lost === 7 ? RED : '#fff', 700, cl((u - .2) / .4), 8);
+  if (u > 3.6) text('Where did it go?', 540, 640, 30, RED, 700, cl((u - 3.6) / .3), 8);
+  // bottom: walks to the flag
+  const FX = 880, gl = pulse(u, 3.6); if (gl > 0) glow(FX, G2 - 140, 260, gl);
+  line([[FX, G2], [FX, G2 - 220]], '#e6e6ea', 5); g.save(); g.fillStyle = YEL; g.shadowColor = YEL; g.shadowBlur = 16; g.beginPath(); g.moveTo(FX, G2 - 220); g.lineTo(FX + 90, G2 - 190); g.lineTo(FX, G2 - 160); g.fill(); g.restore();
+  text('$5,000 fund', FX, G2 - 260, 28, YEL, 700, cl((u - .3) / .4), 8);
+  const bx = 160 + 600 * ease((u - .4) / 3.2); fig(bx, G2, u < .4 ? POSE.stand : u < 3.6 ? walkP(u * 7) : mixP(POSE.stand, POSE.cheer, back((u - 3.6) / .35)), .8);
+  const bar = cl((u - .4) / 3.2); g.save(); g.strokeStyle = '#6d6d75'; g.lineWidth = 3; g.strokeRect(300, G2 + 40, 480, 22); g.fillStyle = YEL; g.shadowColor = YEL; g.shadowBlur = 10; g.fillRect(303, G2 + 43, 474 * bar, 16); g.restore();
+  text('$' + Math.round(bar * 5000).toLocaleString('en-US'), 540, G2 + 100, 30, bar >= 1 ? YEL : '#fff', 700, cl((u - .4) / .3), 8);
+  punch(u, 'Money without a goal', 'disappears.');
+}
+cue(.7, 'leak'); cue(.4, 'steps', { d: 3.2 }); cue(3.6, 'chime', { n: 0 });
+
+// 2. BORING INVESTING — tortoise & hare
+function hare(x, y, rot, ph, a = 1) { g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(rot); g.strokeStyle = '#fff'; g.fillStyle = '#0b0b0e'; g.lineWidth = 5; g.shadowColor = '#fff'; g.shadowBlur = 12;
+  const hp = Math.sin(ph); g.beginPath(); g.moveTo(-20, -30); g.lineTo(-30 - 20 * hp, 0); g.moveTo(20, -30); g.lineTo(30 + 20 * hp, 0); g.stroke();
+  g.beginPath(); g.ellipse(0, -48, 52, 26, -.15, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(50, -76, 18, 0, 7); g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(42, -118, 7, 26, -.25, 0, 7); g.stroke(); g.beginPath(); g.ellipse(58, -116, 7, 26, .2, 0, 7); g.stroke(); g.restore(); }
+function tortoise(x, y, ph, col = '#fff') { g.save(); g.translate(x, y); g.strokeStyle = col; g.fillStyle = '#0b0b0e'; g.lineWidth = 5; g.shadowColor = col; g.shadowBlur = 12;
+  const lp = Math.sin(ph) * 8; [[-40, lp], [30, -lp]].forEach(([lx, d]) => { g.beginPath(); g.moveTo(lx, -14); g.lineTo(lx + d, 0); g.stroke(); });
+  g.beginPath(); g.arc(78, -26, 15, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.ellipse(0, -14, 72, 50, 0, Math.PI, 0); g.closePath(); g.fill(); g.stroke();
+  g.lineWidth = 3; g.beginPath(); g.moveTo(-36, -14); g.lineTo(-20, -50); g.lineTo(20, -50); g.lineTo(36, -14); g.stroke(); g.restore(); }
+function s2(u) {
+  tag(u, 2, 'Investing'); title(u, 'Boring investing wins');
+  const G1 = 930, G2 = 1280, FL = 900; lane(G1, 80, 1000); lane(G2, 80, 1000);
+  for (let y = G1 - 200; y < G2; y += 30) line([[FL, y], [FL, y + 14]], '#e6e6ea', 4);
+  text('FINISH', FL, G1 - 230, 26, '#fff', 700, cl((u - .2) / .4), 6);
+  text('Hot tips', 200, G1 + 60, 28, GREY, 500, cl((u - .2) / .4), 0); text('Index fund', 200, G2 + 60, 28, GREY, 500, cl((u - .2) / .4), 0);
+  const TR = 1.6, hx = u < .4 ? 160 : u < TR ? 160 + 480 * out((u - .4) / 1.2) : 640 + 40 * out((u - TR) / .4), hop = u > .4 && u < TR ? -Math.abs(Math.sin(u * 13)) * 50 : 0;
+  hare(hx, G1 + hop, u < TR ? 0 : -1.4 * back((u - TR) / .4) * .9, u * 26);
+  if (u > TR + .2) text('Crashed: -40%', 660, G1 - 210, 30, RED, 700, cl((u - TR - .2) / .3), 8);
+  if (u > 2.6) text('z z z', 700, G1 - 150, 26, GREY, 500, cl((u - 2.6) / .3), 0);
+  const tx = 160 + 740 * cl((u - .4) / 3.4), gl = pulse(u, 3.8); if (gl > 0) glow(tx, G2 - 60, 240, gl);
+  tortoise(tx - 40, G2, u * 6, gl > 0 ? YEL : '#fff');
+  if (u > 3.8) text('+8% a year, every year', 540, G2 - 170, 30, YEL, 700, cl((u - 3.8) / .3), 12);
+  punch(u, 'Slow and steady', 'still wins.');
+}
+cue(SC + .4, 'whoosh'); cue(SC + .4, 'steps', { d: 3.4 }); cue(SC + 1.6, 'skid'); cue(SC + 1.8, 'thud'); cue(SC + 3.8, 'chime', { n: 1 });
+
+// 3. LENDING TO FRIENDS — the rope
+function cliffEdge(y, ex = 720) { line([[80, y], [ex, y], [ex, y + 190]], '#b9b9c0', 5); }
+function s3(u) {
+  tag(u, 3, 'Debt'); title(u, 'Lending to friends');
+  const G1 = 820, G2 = 1220, EX = 720; cliffEdge(G1); cliffEdge(G2);
+  text('No anchor', 200, G1 + 60, 28, GREY, 500, cl((u - .2) / .4), 0); text('Tied to your budget', 260, G2 + 60, 28, GREY, 500, cl((u - .2) / .4), 0);
+  // top: helper slides off
+  const FA = 2.6, sl = ease((u - .6) / 2.0), fk = Math.pow(cl((u - FA) / .7), 2);
+  const hx1 = 480 + 220 * sl + 60 * fk, hy1 = G1 + 560 * fk, fy1 = G1 + 210 + 40 * sl + 560 * fk, fa = 1 - cl((u - FA) / .7);
+  if (fa > 0) { const J = fig(hx1, hy1, mixP(PULL, POSE.shock, cl((u - 2.2) / .3)), .75, '#fff', fa); const F = fig(EX + 46, fy1, POSE.cheer, .7, '#fff', fa);
+    line([J.aR[1], [EX, Math.min(G1, hy1 - 100)], F.aR[1]], '#c9a877', 4, fa); }
+  if (u > .9) text('Lent $2,000 you needed', 420, G1 - 260, 28, '#fff', 500, cl((u - .9) / .3) * cl((FA - u) / .3), 6);
+  if (u > FA + .2) text('You both fall', 420, G1 - 260, 32, RED, 700, cl((u - FA - .2) / .3), 10);
+  // bottom: anchored to a post
+  const PX = 260; line([[PX, G2], [PX, G2 - 90]], '#e6e6ea', 10); line([[PX - 30, G2 - 90], [PX + 30, G2 - 90]], '#e6e6ea', 6);
+  const up = ease((u - .8) / 2.2), hx2 = 520 - 60 * up, fy2 = G2 + 200 - 200 * up, gl = pulse(u, 3.4);
+  if (gl > 0) glow(640, G2 - 120, 260, gl);
+  const J2 = fig(hx2, G2, u > 3.4 ? mixP(PULL, POSE.cheer, back((u - 3.4) / .35)) : PULL, .75);
+  const F2 = fig(u < 3.1 ? EX + 46 : lerp(EX + 46, 640, ease((u - 3.1) / .3)), fy2, u > 3.4 ? POSE.cheer : POSE.cheer, .7);
+  if (u < 3.3) line([[PX, G2 - 60], J2.aL[1], J2.aR[1], [EX, G2], F2.aR[1]], '#c9a877', 4);
+  if (u > 3.4) text('Both safe', 820, G2 - 260, 32, YEL, 700, cl((u - 3.4) / .3), 12);
+  punch(u, 'Help', 'without sinking.');
+}
+cue(2 * SC + .6, 'yank'); cue(2 * SC + 1.0, 'skid'); cue(2 * SC + 2.6, 'fall'); cue(2 * SC + 1.4, 'climb'); cue(2 * SC + 3.4, 'chime', { n: 2 });
+
+// 4. YOUR NETWORK — the wall
+function wall(x0, x1, top, gy) { g.save(); g.fillStyle = '#16161b'; g.fillRect(x0, top, x1 - x0, gy - top); g.restore(); line([[x0, gy], [x0, top], [x1, top], [x1, gy]], '#e6e6ea', 5); for (let y = top + 50; y < gy; y += 50) line([[x0, y], [x1, y]], '#4a4a52', 2); }
+function s4(u) {
+  tag(u, 4, 'Income'); title(u, 'Your network');
+  const GY = 1150, TOP = 790; ground(GY); wall(360, 440, TOP, GY); wall(820, 960, TOP, GY);
+  text('Alone', 200, GY + 60, 30, GREY, 500, cl((u - .2) / .4), 0); text('With a network', 680, GY + 60, 30, GREY, 500, cl((u - .2) / .4), 0);
+  // alone: jumps and fails
+  let jy = 0; [1.0, 1.8, 2.6].forEach((t) => { const k = (u - t) / .5; if (k > 0 && k < 1) jy = -110 * Math.sin(k * Math.PI); });
+  fig(250, GY + jy, u > 3.3 ? mixP(POSE.stand, POSE.slump, cl((u - 3.3) / .4)) : (jy < 0 ? BOOST : POSE.stand), .8);
+  // network: two boosters, climber goes over
+  fig(650, GY, BOOST, .8); fig(730, GY, BOOST, .8);
+  const HAND = GY - 238, gl = pulse(u, 3.4);
+  let cx, cy, P;
+  if (u < 1.2) { cx = 520 + 170 * ease((u - .3) / .9); cy = GY; P = u < .3 ? POSE.stand : walkP(u * 7); }
+  else if (u < 2.0) { const k = ease((u - 1.2) / .8); cx = 690; cy = lerp(GY, HAND, k); P = BOOST; }
+  else if (u < 2.9) { const k = ease((u - 2.0) / .9); cx = lerp(690, 880, k); cy = lerp(HAND, TOP, k) - Math.sin(k * Math.PI) * 60; P = BOOST; }
+  else { cx = 880; cy = TOP; P = u > 3.4 ? mixP(POSE.stand, POSE.cheer, back((u - 3.4) / .35)) : POSE.stand; }
+  if (gl > 0) glow(cx, cy - 100, 240, gl); fig(cx, cy, P, .8);
+  if (u > 3.4) text('Over the wall', 880, TOP - 260, 32, YEL, 700, cl((u - 3.4) / .3), 12);
+  punch(u, 'Your network', 'is your net worth.');
+}
+[1.0, 1.8, 2.6].forEach((t) => cue(3 * SC + t, 'jump')); cue(3 * SC + 1.2, 'climb'); cue(3 * SC + 2.0, 'jump'); cue(3 * SC + 3.4, 'chime', { n: 3 });
+
+// 5. EXCUSES — wall or stairs
+const EXC = ['No time', 'Too young', 'No money'];
+function brick(x, yb, label, col = '#e6e6ea', a = 1) { g.save(); g.globalAlpha *= a; g.fillStyle = '#1c1c22'; g.strokeStyle = col; g.lineWidth = 4; g.shadowColor = col; g.shadowBlur = 8; g.beginPath(); g.roundRect(x - 70, yb - 60, 140, 60, 6); g.fill(); g.stroke(); g.restore(); text(label, x, yb - 30, 22, col, 700, a, 0); }
+function s5(u) {
+  tag(u, 5, 'Mindset'); title(u, 'Excuses');
+  const GY = 1150; ground(GY); line([[540, 600], [540, GY - 20]], '#3a3a42', 3, 1, [10, 12]);
+  text('Builds a wall', 300, GY + 60, 30, GREY, 500, cl((u - .2) / .4), 0); text('Builds stairs', 780, GY + 60, 30, GREY, 500, cl((u - .2) / .4), 0);
+  const WP = [[360, GY], [360, GY - 60], [360, GY - 120]], SP = [[700, GY], [840, GY], [840, GY - 60]];
+  EXC.forEach((e, i) => { const t0 = .6 + i * .5, k = out((u - t0) / .4); if (k <= 0) return;
+    brick(WP[i][0], lerp(560, WP[i][1], k), e, '#e6e6ea', cl(k * 3)); brick(SP[i][0], lerp(560, SP[i][1], k), e, u > 3.4 ? YEL : '#e6e6ea', cl(k * 3)); });
+  fig(180, GY, u > 3.3 ? mixP(POSE.stand, POSE.slump, cl((u - 3.3) / .4)) : POSE.stand, .8);
+  if (u > 3.4) text('Stuck', 180, 860, 30, RED, 700, cl((u - 3.4) / .3), 8);
+  // stairs climber
+  let x = 600, y = GY, P = POSE.stand;
+  if (u > 2.3 && u < 2.7) { const k = ease((u - 2.3) / .4); x = lerp(600, 700, k); y = lerp(GY, GY - 60, k) - Math.sin(k * Math.PI) * 40; P = walkP(u * 9); }
+  else if (u >= 2.7 && u < 3.1) { const k = ease((u - 2.7) / .4); x = lerp(700, 840, k); y = lerp(GY - 60, GY - 120, k) - Math.sin(k * Math.PI) * 40; P = walkP(u * 9); }
+  else if (u >= 3.1) { x = 840; y = GY - 120; P = u > 3.4 ? mixP(POSE.stand, POSE.cheer, back((u - 3.4) / .35)) : POSE.stand; }
+  const gl = pulse(u, 3.4); if (gl > 0) glow(840, y - 120, 260, gl); fig(x, y, P, .8);
+  if (u > 3.4) text('Climbed higher', 800, 700, 32, YEL, 700, cl((u - 3.4) / .3), 12);
+  punch(u, 'Turn excuses', 'into steps.');
+}
+EXC.forEach((e, i) => cue(4 * SC + .95 + i * .5, 'block')); cue(4 * SC + 2.3, 'steps', { d: .8 }); cue(4 * SC + 3.4, 'chime', { n: 4 });
+
+// END CARD
+function endCard(u) {
+  text('5 money lessons.', W / 2, 800, 72, '#fff', 700, cl(u / .4), 20); text('Save this so you remember 📌', W / 2, 880, 36, '#fff', 500, cl((u - .2) / .4), 6);
+  text('Day 8 of 50', W / 2, 950, 36, GREY, 500, cl((u - .3) / .4), 0);
+  if (u > .8) { const s = back((u - .8) / .3); g.save(); g.translate(W / 2, 1110); g.scale(s, s); g.fillStyle = YEL; g.shadowColor = YEL; g.shadowBlur = 30; g.beginPath(); g.roundRect(-270, -50, 540, 100, 50); g.fill(); g.restore();
+    g.save(); g.translate(W / 2, 1110); g.scale(s, s); g.fillStyle = '#111'; g.font = '700 40px P'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Follow for Day 9 👉', 0, 2); g.restore(); }
+}
+cue(ENDS + .8, 'pop');
+window.EV = { total: TOTAL, scene: SC, cues: EV.sort((a, b) => a.t - b.t) };
+
+const SCENES = [s1, s2, s3, s4, s5];
+window.render = function (t) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#0a0a0c'; g.fillRect(0, 0, W, H);
+  const i = Math.floor(t / SC);
+  if (i < NS) { const u = t - i * SC; g.save(); g.globalAlpha = cl(u / .35) * cl((SC - u) / .35); SCENES[i](u); g.restore(); }
+  else { g.save(); g.globalAlpha = cl((TOTAL - t) / .4); endCard(t - ENDS); g.restore(); }
+};
+Promise.all([document.fonts.load('500 40px P'), document.fonts.load('700 40px P'), document.fonts.load('400 40px P')]).then(() => { window.render(0); window.READY = true; });
+</script></body></html>
