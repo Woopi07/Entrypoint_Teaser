@@ -96,62 +96,135 @@ function stalk(x, gy, k, goldA) {   // k: growth 0..1
 const EV = [];
 function cue(t, k, x = {}) { EV.push({ t, k, ...x }); }
 
-// ONE TOPIC EXPLAINER — COMPOUND INTEREST (captions timed to the voiceover script)
-const CAPS = [[0.3, 'Why do rich people get richer?'], [2.2, "It's not luck. It's compound interest."], [4.6, 'Say you invest $1,000'], [6.4, 'at 10% a year.'], [8.0, 'Year one, you earn $100.'],
-  [11.0, "Year two, you don't earn $100."], [13.0, 'You earn $110,'], [14.4, 'because your interest earns interest.'], [17.5, 'It starts slow.'], [19.5, 'Ten years in, your $1,000'], [22.0, 'is about $2,600.'],
-  [25.0, 'But keep going.'], [26.6, 'At 30 years: over $17,000.'], [29.0, 'Without adding a single cent.'], [31.2, 'Time is the secret ingredient.'], [33.2, 'Start early.']];
-function caption(t) { let i = -1; CAPS.forEach((c, k) => { if (t >= c[0]) i = k; }); if (i < 0) return; const [t0, s] = CAPS[i], t1 = i + 1 < CAPS.length ? CAPS[i + 1][0] : ENDS;
-  const a = cl((t - t0) / .15) * cl((t1 - t) / .15); g.save(); g.globalAlpha *= a; g.font = '700 44px P'; const w = g.measureText(s).width; g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.roundRect(W / 2 - w / 2 - 28, 1690 - 40, w + 56, 80, 18); g.fill(); g.restore();
-  text(s, W / 2, 1692, 44, '#fff', 700, a, 8); }
-function stack(x, gy, n, col, a = 1, label) { for (let i = 0; i < n; i++) { g.save(); g.globalAlpha *= a; g.fillStyle = '#16161b'; g.strokeStyle = col; g.lineWidth = 4; g.shadowColor = col; g.shadowBlur = 10; g.beginPath(); g.ellipse(x, gy - 14 - i * 18, 60, 14, 0, 0, 7); g.fill(); g.stroke(); g.restore(); }
-  if (label) text(label, x, gy - 40 - n * 18, 34, col, 700, a, 10); }
-const val = (y) => 1000 * Math.pow(1.1, y);
-function yearsAt(t) { return t < 17.5 ? 0 : t < 25 ? 10 * ease((t - 17.5) / 7.5) : 10 + 20 * ease((t - 25) / 6); }
-function main(t) {
-  text('INVESTING', W / 2, 330, 28, YEL, 700, cl(t / .4) * .9, 8); text('Compound interest', W / 2, 410, 58, '#fff', 500, cl(t / .4));
-  // HOOK
-  const hk = cl((t - .3) / .4) * cl((4.4 - t) / .3); text('Why do the rich', W / 2, 820, 64, '#fff', 700, hk, 14); text('get richer?', W / 2, 910, 72, YEL, 700, cl((t - .7) / .4) * cl((4.4 - t) / .3), 22);
-  // PHASE A: coin stacks (4.5 – 17)
-  const A = cl((t - 4.5) / .4) * cl((17.2 - t) / .4);
-  if (A > 0) { const GY = 1150; ground(GY, A);
-    stack(330, GY, Math.round(10 * cl((t - 4.6) / .8)), '#e6e6ea', A, '$1,000'); text('10% a year', 330, 1220, 30, GREY, 500, A * cl((t - 6.4) / .3), 0);
-    const y1 = cl((t - 8.0) / .5); if (y1 > 0) { stack(640, GY - 300 * (1 - out(y1)), 1, YEL, A, ''); text('+$100', 640, GY - 70, 34, YEL, 700, A * y1, 12); text('Year 1', 640, 640, 40, '#fff', 700, A * y1 * cl((11 - t) / .3), 8); }
-    if (t > 11) { const k = cl((t - 11.2) / .5); text('Year 2', 640, 640, 40, '#fff', 700, A * cl((t - 11) / .3), 8);
-      stack(640, GY - 18 - 300 * (1 - out(k)), 1, YEL, A * (k > 0 ? 1 : 0), ''); text('+$100', 640, GY - 70, 34, YEL, 700, 0, 0);
-      const k2 = cl((t - 13.0) / .5); if (k2 > 0) { g.save(); g.globalAlpha *= A; coin(860, GY - 16 - 220 * (1 - out(k2)), 22, 1); g.restore(); text('+$10', 860, GY - 70, 32, YEL, 700, A * k2, 12); }
-      const k3 = cl((t - 14.4) / .4); if (k3 > 0) { line([[700, GY - 110], [790, GY - 60]], YEL, 4, A * k3); glow(860, GY - 40, 160, A * k3 * .8);
-        text('interest on interest', 760, GY - 200, 32, YEL, 700, A * k3, 12); }
-      text('$1,210', 640, 760, 52, '#fff', 700, A * cl((t - 13.2) / .3), 14); } }
-  // PHASE B: snowball (17.3 – 35)
-  const B = cl((t - 17.3) / .4); if (B > 0) { const yr = yearsAt(t), v = val(yr), p = yr / 30;
-    const X0 = 140, Y0 = 760, X1 = 940, Y1 = 1260, hx = (q) => lerp(X0, X1, q), hy = (q) => lerp(Y0, Y1, q) + Math.sin(q * Math.PI) * 60;
-    g.save(); g.globalAlpha *= B; const pts = []; for (let q = 0; q <= 1.001; q += .02) pts.push([hx(q), hy(q)]); line(pts, '#b9b9c0', 5); g.restore();
-    for (let q = .1; q < p; q += .06) coin(hx(q), hy(q) + 18, 4, B * .6);
-    const r = 22 + 120 * Math.sqrt((v - 1000) / 16449), bx = hx(.04 + .92 * p), by = hy(.04 + .92 * p) - r, gl = cl((t - 31) / .4) * (.85 + .15 * Math.sin(t * 5));
-    if (gl > 0) glow(bx, by, r * 2.8, gl); g.save(); g.globalAlpha *= B; g.translate(bx, by); g.rotate(yr * 2); g.fillStyle = yr > 25 ? YEL : '#f2f2f5'; g.shadowColor = g.fillStyle; g.shadowBlur = 20; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
-    g.strokeStyle = '#9a9aa2'; g.lineWidth = 3; g.shadowBlur = 0; g.beginPath(); g.arc(0, 0, r * .55, 0, 2); g.stroke(); g.restore();
-    text('Year ' + Math.round(yr), W / 2, 560, 44, '#fff', 700, B, 8); const big = yr >= 29.5;
-    text('$' + Math.round(v).toLocaleString('en-US'), W / 2, 650, big ? 84 : 70, big ? YEL : '#fff', 700, B, big ? 26 : 12);
-    if (t > 26.6) text('No extra money added', W / 2, 1380, 32, GREY, 500, cl((t - 29) / .3), 0); }
-  // takeaway
-  text('Time is the', W / 2, 1470, 46, '#fff', 500, cl((t - 31.2) / .35)); text('secret ingredient.', W / 2, 1548, 52, YEL, 700, cl((t - 31.6) / .35), 22);
-  caption(t);
-}
-cue(4.6, 'pour', { d: .8 }); cue(8.3, 'thump'); cue(11.5, 'thump'); cue(13.3, 'pop'); cue(14.4, 'chime', { n: 1 }); cue(17.5, 'roll', { d: 7.3 }); cue(25.0, 'roll', { d: 6.0 }); cue(24.9, 'chime', { n: 2 }); cue(31.0, 'chime', { n: 4 });
+const invE = (y) => { let a = 0, b = 1; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (ease(m) < y) a = m; else b = m; } return a; };
+const WALK_A = { lean: 4, nod: 0, aL: [25, 10], aR: [-25, -30], lL: [-22, -5], lR: [22, 30], dip: 2 };
+const WALK_B = { lean: 4, nod: 0, aL: [-25, -30], aR: [25, 10], lL: [22, 30], lR: [-22, -5], dip: 2 };
+const walkP = (ph) => mixP(WALK_A, WALK_B, Math.sin(ph) * .5 + .5);
+const PULL = { lean: -22, nod: -4, aL: [95, 88], aR: [100, 92], lL: [-30, -12], lR: [18, 6], dip: 8 };
+const BOOST = { lean: 0, nod: -8, aL: [-170, -178], aR: [170, 178], lL: [-14, -4], lR: [14, 4], dip: 6 };
+const lane = (y, x0 = 80, x1 = 1000) => line([[x0, y], [x1, y]], '#b9b9c0', 5);
+const pulse = (u, t) => cl((u - t) / .4) * (.85 + .15 * Math.sin(u * 5));
+function shoe(x, y, s = 1, gl = 0) { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = '#f2f2f5'; g.shadowColor = gl > 0 ? YEL : '#fff'; g.shadowBlur = 16 + 20 * gl;
+  g.beginPath(); g.moveTo(-110, 0); g.lineTo(-110, -60); g.quadraticCurveTo(-100, -90, -60, -88); g.lineTo(-20, -50); g.quadraticCurveTo(40, -40, 90, -28); g.quadraticCurveTo(120, -20, 118, 0); g.closePath(); g.fill();
+  g.strokeStyle = '#555'; g.lineWidth = 4; g.shadowBlur = 0; g.beginPath(); g.moveTo(-110, -10); g.lineTo(118, -10); g.stroke(); for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-55 + i * 16, -70 + i * 6); g.lineTo(-35 + i * 16, -66 + i * 6); g.stroke(); } g.restore(); }
 
+// 1. FRUGAL VS CHEAP — the shoes
+const BRK = [1.3, 2.3, 3.3];
+function s1(u) {
+  tag(u, 1, 'Saving'); title(u, 'Frugal vs cheap');
+  const G1 = 860, G2 = 1250; lane(G1); lane(G2);
+  text('Buys the $20 pair', 230, 560, 30, GREY, 500, cl((u - .2) / .4), 0); text('Buys the $50 pair', 230, G1 + 70, 30, GREY, 500, cl((u - .2) / .4), 0);
+  const mo = Math.min(12, 1 + Math.floor(11 * cl((u - .3) / 3.4))); text('Month ' + mo, 860, 500, 34, '#fff', 700, cl(u / .4), 8);
+  // top: cheap pair keeps breaking
+  let n = 1; BRK.forEach((b, i) => { const k = (u - b) / .45; if (u >= b) n = i + 2;
+    if (k > 0 && k < 1) { g.save(); g.globalAlpha *= 1 - k; g.translate(560, G1); g.rotate(-k * .6); g.translate(-50 - 80 * k, 120 * k * k); shoe(0, 0, .7); g.restore(); g.save(); g.globalAlpha *= 1 - k; g.translate(560, G1); g.rotate(k * .6); g.translate(60 + 80 * k, 120 * k * k); shoe(0, 0, .7); g.restore(); } });
+  const lastB = BRK.filter((b) => u >= b).pop(), nk = lastB ? out((u - lastB - .25) / .35) : 1;
+  g.save(); g.globalAlpha *= nk; shoe(560, G1 - 220 * (1 - nk), .7); g.restore();
+  const spent = 20 * Math.min(n, 4), bad = n > 1;
+  text('Spent: $' + spent, 860, G1 - 150, 34, bad ? RED : '#fff', 700, cl((u - .2) / .4), 8);
+  BRK.forEach((b) => { if (u > b) text('Broke', 560, G1 - 150, 30, RED, 700, cl((u - b) / .2) * cl((b + .8 - u) / .2), 8); });
+  // bottom: good pair lasts
+  const gl = pulse(u, 3.8); if (gl > 0) glow(560, G2 - 60, 240, gl);
+  shoe(560, G2, .7, gl); text('Spent: $50', 860, G2 - 150, 34, gl > 0 ? YEL : '#fff', 700, cl((u - .2) / .4), gl > 0 ? 14 : 8);
+  if (u > 3.8) text('Still going strong', 560, G2 + 60, 30, YEL, 700, cl((u - 3.8) / .3), 10);
+  punch(u, 'Buy once.', 'Cry once.');
+}
+BRK.forEach((b) => { cue(b, 'crack'); cue(b + .3, 'pop'); }); cue(3.8, 'chime', { n: 0 });
+
+// 2. RISK VS REWARD — tightrope vs bridge
+function cstack(x, gy, n) { for (let i = 0; i < n; i++) { g.save(); g.fillStyle = '#3a2f00'; g.strokeStyle = YEL; g.lineWidth = 4; g.shadowColor = YEL; g.shadowBlur = 12; g.beginPath(); g.ellipse(x, gy - 12 - i * 16, 46, 11, 0, 0, 7); g.fill(); g.stroke(); g.restore(); } }
+function s2(u) {
+  tag(u, 2, 'Investing'); title(u, 'Risk vs reward');
+  const G1 = 860, G2 = 1250, A = 300, B = 780;
+  [G1, G2].forEach((G) => { line([[80, G], [A, G], [A, G + 150]], '#b9b9c0', 5); line([[B, G + 150], [B, G], [1000, G]], '#b9b9c0', 5); });
+  // top: tightrope, big pile, no net
+  cstack(900, G1, 8); text('+100%?', 900, G1 - 150, 32, YEL, 700, cl((u - .2) / .4), 10);
+  const FA = 2.4, wx = u < .4 ? 200 : lerp(200, 520, ease((u - .4) / 2.0)), sag = (x) => x > A && x < B ? Math.sin((x - A) / (B - A) * Math.PI) * 22 : 0;
+  const fk = Math.pow(cl((u - FA) / .8), 2), wob = Math.sin(u * 9) * (u > 1.4 ? 14 : 5);
+  line([[A, G1], [(A + B) / 2, G1 + 22], [B, G1]], '#e6e6ea', 3);
+  if (fk < 1) fig(wx + (u > FA ? 30 * fk : 0), G1 + sag(wx) + 700 * fk, u < FA ? { ...POSE.cheer, lean: wob, aL: [-95, -95], aR: [95, 95] } : POSE.shock, .75, '#fff', 1 - fk);
+  text('No safety net', 540, G1 + 110, 28, GREY, 500, cl((u - .2) / .4) * cl((FA + .3 - u) / .3), 0);
+  if (u > FA + .3) text('Lost everything', 540, G1 + 110, 30, RED, 700, cl((u - FA - .3) / .3), 8);
+  // bottom: sturdy bridge, smaller pile
+  g.save(); g.fillStyle = '#2a2a31'; g.fillRect(A, G2 - 4, B - A, 14); g.restore(); line([[A, G2 - 60], [B, G2 - 60]], '#9a9aa2', 4); for (let x = A + 30; x < B; x += 60) line([[x, G2], [x, G2 - 60]], '#9a9aa2', 3);
+  cstack(900, G2, 4); text('+8% a year', 900, G2 - 130, 30, '#fff', 700, cl((u - .2) / .4), 8);
+  const bx = 160 + 580 * ease((u - .4) / 3.2), gl = pulse(u, 3.6); if (gl > 0) glow(bx, G2 - 100, 230, gl);
+  fig(bx, G2, u < .4 ? POSE.stand : u < 3.6 ? walkP(u * 7) : mixP(POSE.stand, POSE.cheer, back((u - 3.6) / .35)), .75);
+  if (u > 3.6) text('Made it across', 540, G2 + 100, 30, YEL, 700, cl((u - 3.6) / .3), 10);
+  punch(u, 'Know your risk', 'before the reward.');
+}
+cue(SC + .4, 'steps', { d: 3.2 }); cue(SC + 2.4, 'fall'); cue(SC + 3.6, 'chime', { n: 1 });
+
+// 3. PAYDAY LOANS — the cracking ladder
+function s3(u) {
+  tag(u, 3, 'Debt'); title(u, 'Payday loans');
+  const GY = 1250, TOP = 650, LX = 470, RX = 610, NR = 9, step = (GY - TOP) / NR; ground(GY);
+  g.save(); g.fillStyle = '#16161b'; g.fillRect(650, TOP, 300, GY - TOP); g.restore(); line([[650, GY], [650, TOP], [950, TOP]], '#e6e6ea', 5);
+  text('FAST CASH', 540, TOP - 70, 34, YEL, 700, cl((u - .2) / .4), 12); text('$500 today', 800, TOP + 60, 30, '#fff', 500, cl((u - .4) / .4), 6);
+  const cp = ease((u - .5) / 2.6), fy = GY - (GY - TOP) * cp, rungBelow = (i) => GY - (i + 1) * step > fy + 30;
+  const brk = (i) => .5 + 2.6 * invE(((i + 1) * step + 30) / (GY - TOP)) + .15;
+  for (let i = 0; i < NR - 1; i++) { const y = GY - (i + 1) * step, k = cl((u - brk(i)) / .6); if (k >= 1) continue;
+    g.save(); g.globalAlpha *= 1 - k; g.translate(540 + (i % 2 ? 1 : -1) * 30 * k, y + 400 * k * k); g.rotate((i % 2 ? 1 : -1) * k * 1.5); line([[-70, 0], [70, 0]], k > 0 ? RED : '#e6e6ea', 6); g.restore(); }
+  const railA = 1 - cl((u - 3.2) / .6); line([[LX, GY], [LX, TOP]], '#e6e6ea', 5, railA); line([[RX, GY], [RX, TOP]], '#e6e6ea', 5, railA);
+  const x = u < 3.1 ? 540 : lerp(540, 720, ease((u - 3.1) / .4)), y = u < 3.1 ? fy : TOP;
+  fig(x, y, u < .5 ? POSE.stand : u < 3.1 ? mixP(POSE.cheer, POSE.reach, Math.sin(u * 10) * .5 + .5) : mixP(POSE.stand, POSE.shock, cl((u - 3.5) / .3)), .8);
+  if (u > 1.4) text('Every rung breaks behind you', 540, 1330, 30, RED, 700, cl((u - 1.4) / .3) * cl((3.5 - u) / .3), 8);
+  if (u > 3.5) { text('Pay back $575', 800, TOP + 120, 34, RED, 700, cl((u - 3.5) / .3), 10); text('in 2 weeks  (~390% APR)', 540, 1330, 30, RED, 700, cl((u - 3.7) / .3), 8); }
+  punch(u, 'Fast cash', 'costs the most.');
+}
+cue(2 * SC + .5, 'climb', { d: 2.6 }); for (let i = 0; i < 8; i++) cue(2 * SC + .5 + 2.6 * invE(((i + 1) * 66.7 + 30) / 600) + .15, 'crack'); cue(2 * SC + 3.5, 'buzz');
+
+// 4. LEARN BEFORE YOU EARN — two paths
+function s4(u) {
+  tag(u, 4, 'Income'); title(u, 'Learn before you earn');
+  const X0 = 160, X1 = 940, Y0 = 1200, YT = 620; line([[X0, YT], [X0, Y0], [X1, Y0]], '#9a9aa2', 4);
+  text('Income', X0 + 70, YT - 30, 26, GREY, 500, cl(u / .4), 0); text('Years →', X1 - 60, Y0 + 40, 26, GREY, 500, cl(u / .4), 0);
+  const p = cl((u - .5) / 3.0), N = 60, fA = (q) => 360 * (1 - Math.exp(-q * 6)) + 30 * q, fB = (q) => q < .3 ? 90 * q / .3 - 40 * Math.sin(q / .3 * Math.PI) : 90 + 470 * Math.pow((q - .3) / .7, 1.4);
+  const pts = (f) => { const a = []; for (let i = 0; i <= N * p; i++) { const q = i / N; a.push([lerp(X0, X1, q), Y0 - 20 - f(q)]); } return a; };
+  const A = pts(fA), B = pts(fB), gl = pulse(u, 3.6);
+  if (A.length > 1) line(A, '#e6e6ea', 6); if (B.length > 1) line(B, YEL, 7);
+  if (gl > 0) glow(X1, Y0 - 20 - fB(1), 220, gl);
+  const la = cl((u - .6) / .3); if (A.length > 1) { const e = A[A.length - 1]; text('Earn first', e[0] - 20, e[1] + (p > .6 ? 50 : -50), 28, '#fff', 700, la, 6); }
+  if (B.length > 1) { const e = B[B.length - 1]; text('Learn first', e[0] - 20, e[1] + (p > .6 ? -50 : 50), 28, YEL, 700, la, 10); }
+  let cx = 1; for (let q = .35; q < 1; q += .005) if (fB(q) > fA(q)) { cx = q; break; } if (p > cx) { const x = lerp(X0, X1, cx), y = Y0 - 20 - fB(cx); g.save(); g.globalAlpha *= cl((u - .5 - 3.0 * cx) / .3); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 22, 0, 7); g.stroke(); g.restore(); text('Overtakes', x - 40, y + 60, 26, '#fff', 500, cl((u - .5 - 3.0 * cx - .1) / .3), 6); }
+  if (u > 3.6) text('Skills keep paying', 540, 1300, 32, YEL, 700, cl((u - 3.6) / .3), 12);
+  punch(u, 'Learn first,', 'earn later.');
+}
+cue(3 * SC + .5, 'grow'); cue(3 * SC + .5 + 3.0 * .8, 'click'); cue(3 * SC + 3.6, 'chime', { n: 3 });
+
+// 5. SMALL HABITS — the 1% line
+function s5(u) {
+  tag(u, 5, 'Mindset'); title(u, 'Small habits');
+  const X0 = 160, X1 = 940, Y0 = 1220, YT = 620, B1 = 1000; line([[X0, YT], [X0, Y0], [X1, Y0]], '#9a9aa2', 4);
+  const p = cl((u - .5) / 3.0), day = Math.max(1, Math.round(365 * p)); text('Day ' + day, 540, 540, 40, day === 365 ? YEL : '#fff', 700, cl(u / .4), 8);
+  line([[X0, B1], [X1, B1]], '#4a4a52', 2, 1, [8, 10]); text('Today', X0 + 70, B1 - 24, 24, GREY, 500, cl(u / .4), 0);
+  const up = [], dn = [], N = 80; const sc = (v) => (v - 1) / 36.8 * (B1 - YT);
+  for (let i = 0; i <= N * p; i++) { const q = i / N, d = 365 * q; up.push([lerp(X0, X1, q), B1 - sc(Math.pow(1.01, d))]); dn.push([lerp(X0, X1, q), B1 + (1 - Math.pow(.99, d)) * 200]); }
+  if (dn.length > 1) line(dn, RED, 5); if (up.length > 1) line(up, YEL, 7);
+  const gl = pulse(u, 3.6); if (gl > 0) glow(X1, YT, 240, gl);
+  if (up.length > 1) { const e = up[up.length - 1], v = Math.pow(1.01, 365 * p); text((v < 10 ? v.toFixed(1) : Math.round(v)) + 'x', e[0] - 70, Math.max(e[1], YT + 40), 34, YEL, 700, cl((u - .6) / .3), 12); }
+  if (dn.length > 1) { const e = dn[dn.length - 1]; text(Math.pow(.99, 365 * p).toFixed(2) + 'x', e[0] - 60, e[1] + 45, 30, RED, 700, cl((u - .6) / .3), 8); }
+  text('1% better every day', 400, 680, 30, YEL, 500, cl((u - .8) / .4), 6); text('1% worse every day', 400, Y0 + 50, 28, RED, 500, cl((u - .8) / .4), 0);
+  punch(u, '1% daily', 'changes everything.');
+}
+cue(4 * SC + .5, 'rise'); cue(4 * SC + 3.6, 'chime', { n: 4 });
+
+// END CARD
 function endCard(u) {
-  text('Compound interest.', W / 2, 800, 68, '#fff', 700, cl(u / .4), 20); text('Save this so you remember 📌', W / 2, 880, 36, '#fff', 500, cl((u - .2) / .4), 6);
+  text('5 money lessons.', W / 2, 800, 72, '#fff', 700, cl(u / .4), 20); text('Save this so you remember 📌', W / 2, 880, 36, '#fff', 500, cl((u - .2) / .4), 6);
   text('Day 9 of 50', W / 2, 950, 36, GREY, 500, cl((u - .3) / .4), 0);
   if (u > .8) { const s = back((u - .8) / .3); g.save(); g.translate(W / 2, 1110); g.scale(s, s); g.fillStyle = YEL; g.shadowColor = YEL; g.shadowBlur = 30; g.beginPath(); g.roundRect(-270, -50, 540, 100, 50); g.fill(); g.restore();
     g.save(); g.translate(W / 2, 1110); g.scale(s, s); g.fillStyle = '#111'; g.font = '700 40px P'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Follow for Day 10 👉', 0, 2); g.restore(); }
 }
 cue(ENDS + .8, 'pop');
 window.EV = { total: TOTAL, scene: SC, cues: EV.sort((a, b) => a.t - b.t) };
+
+const SCENES = [s1, s2, s3, s4, s5];
 window.render = function (t) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#0a0a0c'; g.fillRect(0, 0, W, H);
-  if (t < ENDS) { g.save(); g.globalAlpha = cl((ENDS - t) / .35); main(t); g.restore(); }
+  const i = Math.floor(t / SC);
+  if (i < NS) { const u = t - i * SC; g.save(); g.globalAlpha = cl(u / .35) * cl((SC - u) / .35); SCENES[i](u); g.restore(); }
   else { g.save(); g.globalAlpha = cl((TOTAL - t) / .4); endCard(t - ENDS); g.restore(); }
 };
-
 Promise.all([document.fonts.load('500 40px P'), document.fonts.load('700 40px P'), document.fonts.load('400 40px P')]).then(() => { window.render(0); window.READY = true; });
 </script></body></html>
