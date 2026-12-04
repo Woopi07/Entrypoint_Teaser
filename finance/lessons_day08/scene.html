@@ -176,7 +176,7 @@ function s3(u) {
   if (u > 3.4) text('Both safe', 820, G2 - 260, 32, YEL, 700, cl((u - 3.4) / .3), 12);
   punch(u, 'Help', 'without sinking.');
 }
-cue(2 * SC + .6, 'yank'); cue(2 * SC + 1.0, 'skid'); cue(2 * SC + 2.6, 'fall'); cue(2 * SC + 1.4, 'climb'); cue(2 * SC + 3.4, 'chime', { n: 2 });
+cue(2 * SC + .6, 'yank'); cue(2 * SC + 1.0, 'skid'); cue(2 * SC + 2.6, 'fall'); cue(2 * SC + 1.0, 'climb', { d: 2.0 }); cue(2 * SC + 3.4, 'chime', { n: 2 });
 
 // 4. YOUR NETWORK — the wall
 function wall(x0, x1, top, gy) { g.save(); g.fillStyle = '#16161b'; g.fillRect(x0, top, x1 - x0, gy - top); g.restore(); line([[x0, gy], [x0, top], [x1, top], [x1, gy]], '#e6e6ea', 5); for (let y = top + 50; y < gy; y += 50) line([[x0, y], [x1, y]], '#4a4a52', 2); }
@@ -199,7 +199,7 @@ function s4(u) {
   if (u > 3.4) text('Over the wall', 880, TOP - 260, 32, YEL, 700, cl((u - 3.4) / .3), 12);
   punch(u, 'Your network', 'is your net worth.');
 }
-[1.0, 1.8, 2.6].forEach((t) => cue(3 * SC + t, 'jump')); cue(3 * SC + 1.2, 'climb'); cue(3 * SC + 2.0, 'jump'); cue(3 * SC + 3.4, 'chime', { n: 3 });
+[1.0, 1.8, 2.6].forEach((t) => cue(3 * SC + t, 'jump')); cue(3 * SC + 1.2, 'climb', { d: 1.6 }); cue(3 * SC + 2.0, 'jump'); cue(3 * SC + 3.4, 'chime', { n: 3 });
 
 // 5. EXCUSES — wall or stairs
 const EXC = ['No time', 'Too young', 'No money'];
