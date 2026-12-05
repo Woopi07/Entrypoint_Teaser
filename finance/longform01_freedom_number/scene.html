@@ -1,0 +1,249 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Your Freedom Number</title>
+<style>
+@font-face{font-family:P;src:url(poppins-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:P;src:url(poppins-500.woff2) format('woff2');font-weight:500}
+@font-face{font-family:P;src:url(poppins-700.woff2) format('woff2');font-weight:700}
+html,body{margin:0;background:#0a0a0c;overflow:hidden}canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Long-form explainer (16:9, ~2 min): Your Freedom Number (25x / 4% rule). Deterministic render(t).
+const W = 1920, H = 1080, cv = document.getElementById('c'), g = cv.getContext('2d');
+const TOTAL = 121.5, SC = 1, ENDS = TOTAL;
+window.TL = { total: TOTAL };
+const YEL = '#ffe14d', BLUE = '#8fc8ff', RED = '#ff6b6b', GREY = '#8c8c94', GRN = '#9fdc7a';
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
+const ease = (k) => (k = cl(k), k * k * (3 - 2 * k)), out = (k) => 1 - Math.pow(1 - cl(k), 3);
+const back = (k) => { k = cl(k); const s = 1.8; return 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2); };
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+// ---------- drawing helpers ----------
+function text(s, x, y, size, col = '#fff', weight = 500, a = 1, glow = 16) {
+  if (a <= 0) return; g.save(); g.globalAlpha *= a; g.font = `${weight} ${size}px P`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = col === '#fff' ? 'rgba(255,255,255,.55)' : col; g.shadowBlur = glow; g.fillStyle = col; g.fillText(s, x, y); g.restore();
+}
+function glow(x, y, r, a, col = '255,225,77') { if (a <= 0) return; const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `rgba(${col},${.55 * a})`); rg.addColorStop(.45, `rgba(${col},${.22 * a})`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+function line(pts, col = '#fff', lw = 5, a = 1, dash) { g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = col; g.shadowBlur = 10; if (dash) g.setLineDash(dash);
+  g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.stroke(); g.restore(); }
+function coin(x, y, r = 11, a = 1, col = YEL) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); }
+// ---------- stick figure ----------
+const L = { body: 92, ua: 46, fa: 44, th: 54, sh: 52, head: 22 };
+const dir = (a) => [Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)];
+const POSE = {
+  stand: { lean: 0, nod: 0, aL: [-10, -5], aR: [10, 5], lL: [-8, -3], lR: [8, 3], dip: 0 },
+  cheer: { lean: -4, nod: -10, aL: [-158, -172], aR: [158, 172], lL: [-10, -3], lR: [10, 3], dip: 0 },
+  shock: { lean: -9, nod: -12, aL: [-128, -150], aR: [128, 150], lL: [-13, -4], lR: [13, 4], dip: 10 },
+  slump: { lean: 16, nod: 40, aL: [12, 18], aR: [22, 26], lL: [-6, 8], lR: [8, 12], dip: 12 },
+  reach: { lean: 10, nod: 8, aL: [-14, -6], aR: [70, 95], lL: [-9, -3], lR: [9, 3], dip: 2 },
+  eat:   { lean: 4, nod: 6, aL: [-10, -5], aR: [35, -150], lL: [-8, -3], lR: [8, 3], dip: 0 },
+  toss:  { lean: 18, nod: 20, aL: [-20, -8], aR: [55, 35], lL: [-10, -3], lR: [12, 3], dip: 6 },
+  give:  { lean: 6, nod: 4, aL: [-12, -6], aR: [75, 80], lL: [-9, -3], lR: [9, 3], dip: 0 },
+  tired: { lean: 22, nod: 30, aL: [10, 20], aR: [25, 30], lL: [-12, 10], lR: [6, 14], dip: 14 },
+};
+const mixP = (a, b, k) => { const o = {}; for (const key in a) o[key] = Array.isArray(a[key]) ? a[key].map((v, i) => lerp(v, b[key][i], k)) : lerp(a[key], b[key], k); return o; };
+function joints(x, gy, P, s = 1) {
+  const hip = [x, gy - (L.th + L.sh - P.dip) * s];
+  const leg = (a) => { const k = [hip[0] + dir(a[0])[0] * L.th * s, hip[1] + dir(a[0])[1] * L.th * s]; return [k, [k[0] + dir(a[1])[0] * L.sh * s, k[1] + dir(a[1])[1] * L.sh * s]]; };
+  const up = dir(180 + P.lean), neck = [hip[0] + up[0] * L.body * s, hip[1] + up[1] * L.body * s];
+  const arm = (a) => { const e = [neck[0] + dir(a[0])[0] * L.ua * s, neck[1] + 6 * s + dir(a[0])[1] * L.ua * s]; return [e, [e[0] + dir(a[1])[0] * L.fa * s, e[1] + dir(a[1])[1] * L.fa * s]]; };
+  const hd = dir(180 + P.lean + P.nod), head = [neck[0] + hd[0] * (L.head + 8) * s, neck[1] + hd[1] * (L.head + 8) * s];
+  return { hip, neck, head, aL: arm(P.aL), aR: arm(P.aR), lL: leg(P.lL), lR: leg(P.lR), s };
+}
+function fig(x, gy, P, s = 1, col = '#fff', a = 1) {
+  const J = joints(x, gy, P, s); g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 12 * s; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = col; g.shadowBlur = 14;
+  const pl = (...p) => { g.beginPath(); g.moveTo(...p[0]); for (const q of p.slice(1)) g.lineTo(...q); g.stroke(); };
+  pl(J.hip, ...J.lL); pl(J.hip, ...J.lR); pl(J.hip, J.neck);
+  const sh = [J.neck[0], J.neck[1] + 6 * s]; pl(sh, ...J.aL); pl(sh, ...J.aR);
+  g.beginPath(); g.arc(J.head[0], J.head[1], L.head * s, 0, 7); g.fill(); g.restore(); return J;
+}
+
+// ---------- props ----------
+function jar(x, gy, w, h, fill, label, glowA = 0) {
+  if (glowA > 0) glow(x, gy - h / 2, 260, glowA);
+  const top = gy - h;
+  if (fill > 0) { const fh = (h - 16) * cl(fill); g.save(); const gr = g.createLinearGradient(0, gy - fh, 0, gy); gr.addColorStop(0, YEL); gr.addColorStop(1, '#d8a520'); g.fillStyle = gr; g.shadowColor = YEL; g.shadowBlur = glowA * 30;
+    g.beginPath(); g.roundRect(x - w / 2 + 8, gy - 8 - fh, w - 16, fh, 6); g.fill(); g.restore(); }
+  line([[x - w / 2 + 6, top + 12], [x - w / 2, top + 30], [x - w / 2, gy], [x + w / 2, gy], [x + w / 2, top + 30], [x + w / 2 - 6, top + 12]], '#e6e6ea', 5);
+  line([[x - w / 2 + 4, top + 4], [x + w / 2 - 4, top + 4]], '#9a9aa2', 10);
+  if (label) text(label, x, gy + 40, 30, GREY, 500, 1, 0);
+}
+function pie(x, y, r, have, out_ = 0) {   // have: array of 8 booleans (slice present)
+  for (let i = 0; i < 8; i++) { if (!have[i]) continue; const a0 = -Math.PI / 2 + i * Math.PI / 4, a1 = a0 + Math.PI / 4;
+    g.save(); g.fillStyle = '#f2c36b'; g.shadowColor = 'rgba(255,200,90,.6)'; g.shadowBlur = 10; g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, a0 + .02, a1 - .02); g.closePath(); g.fill();
+    g.strokeStyle = '#7a4b1c'; g.lineWidth = 3; g.stroke(); g.restore(); }
+  g.save(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r + 16, 0, 7); g.stroke(); g.restore(); // plate
+}
+function slice(x, y, r, rot, a = 1) { g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(rot); g.fillStyle = '#f2c36b'; g.shadowColor = 'rgba(255,200,90,.6)'; g.shadowBlur = 10;
+  g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, -Math.PI / 8, Math.PI / 8); g.closePath(); g.fill(); g.strokeStyle = '#7a4b1c'; g.lineWidth = 3; g.stroke(); g.restore(); }
+function sack(x, gy, full) { const h = 70 + 50 * full; g.save(); g.fillStyle = '#c9b48a'; g.shadowColor = 'rgba(255,230,160,.4)'; g.shadowBlur = 10;
+  g.beginPath(); g.moveTo(x - 46, gy); g.quadraticCurveTo(x - 60, gy - h * .6, x - 26, gy - h); g.lineTo(x + 26, gy - h); g.quadraticCurveTo(x + 60, gy - h * .6, x + 46, gy); g.closePath(); g.fill();
+  g.fillStyle = '#7d6a45'; g.fillRect(x - 28, gy - h - 4, 56, 10); g.restore(); text('Seeds', x, gy - h * .45, 24, '#4a3c22', 700, 1, 0); }
+function stalk(x, gy, k, goldA) {   // k: growth 0..1
+  if (k <= 0) return; const h = 30 + 190 * k;
+  line([[x, gy], [x + Math.sin(k * 3) * 6, gy - h]], '#9fdc7a', 6);
+  if (k > .3) { line([[x, gy - h * .45], [x - 26 * k, gy - h * .62]], '#9fdc7a', 5); line([[x, gy - h * .6], [x + 26 * k, gy - h * .76]], '#9fdc7a', 5); }
+  if (k > .65) { const a = (k - .65) / .35; g.save(); g.fillStyle = goldA > 0 ? YEL : '#d7e9a6'; g.shadowColor = YEL; g.shadowBlur = 20 * goldA;
+    for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(x + (i % 2 ? 7 : -7), gy - h - 6 - i * 15 * a, 8, 12, i % 2 ? .4 : -.4, 0, 7); g.fill(); } g.restore(); }
+}
+
+const EV = [];
+function cue(t, k, x = {}) { EV.push({ t, k, ...x }); }
+
+// ---------- long-form helpers ----------
+const GY = 720;
+const gline = (x0 = 360, x1 = 1560, y = GY, a = 1) => line([[x0, y], [x1, y]], '#b9b9c0', 5, a);
+const WALK_A = { lean: 4, nod: 0, aL: [25, 10], aR: [-25, -30], lL: [-22, -5], lR: [22, 30], dip: 2 };
+const WALK_B = { lean: 4, nod: 0, aL: [-25, -30], aR: [25, 10], lL: [22, 30], lR: [-22, -5], dip: 2 };
+const walkP = (ph) => mixP(WALK_A, WALK_B, Math.sin(ph) * .5 + .5);
+const pulse = (u, t) => cl((u - t) / .4) * (.85 + .15 * Math.sin(u * 5));
+const fade = (u, a, b, f = .3) => cl((u - a) / f) * cl((b - u) / f);
+function box(x, y, w, h, col = '#e6e6ea', fill = '#16161b', a = 1, label, lc) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.fillStyle = fill; g.strokeStyle = col; g.lineWidth = 4; g.shadowColor = col; g.shadowBlur = 10; g.beginPath(); g.roundRect(x, y, w, h, 8); g.fill(); g.stroke(); g.restore();
+  if (label) text(label, x + w / 2, y + h / 2 + 1, Math.min(30, h * .45), lc || col, 700, a, 0); }
+function head(s, a) { text(s, W / 2, 105, 56, '#fff', 500, a, 18); }
+const fmt = (v) => '$' + Math.round(v).toLocaleString('en-US');
+
+// ---------- karaoke captions (timed to the voiceover script) ----------
+const CAPS = [
+ [0.5, 'How much money do you need'], [2.4, 'to never work again?'], [4.4, 'Most people guess a random number.'], [6.8, 'A million? Ten million?'], [9.0, "But there's actually a simple way"], [11.0, 'to calculate your number.'],
+ [14.0, 'It starts with one thing.'], [15.8, 'Not your salary.'], [17.4, 'Your spending.'], [19.0, 'Add up what your life costs in a year.'], [21.8, 'Rent. Food. Bills. Fun.'], [24.2, "Let's say it's $30,000 a year."], [26.8, "That's the amount"], [28.0, 'your money needs to replace.'], [30.6, 'Your salary is what you earn.'], [32.4, 'This is what you need.'],
+ [34.0, 'Now multiply it by 25.'], [36.2, '$30,000 times 25'], [38.4, 'is $750,000.'], [40.6, "That's your freedom number."], [42.8, 'Why 25?'], [44.0, "Because of something called the 4% rule."], [46.6, 'Research found that if you withdraw'], [48.8, 'about 4% of your investments each year,'], [51.4, 'your money has a good chance'], [53.2, 'of lasting 30 years or more.'], [55.4, '4% of $750,000 is exactly $30,000.'],
+ [58.0, 'Think of it like a fruit tree.'], [60.2, 'Your investments are the tree.'], [62.0, 'Every year, it grows new fruit.'], [64.0, 'If you only eat the fruit,'], [65.8, 'the tree keeps feeding you forever.'], [68.2, 'But if you start cutting branches,'], [70.2, 'it shrinks,'], [71.2, "and one day there's nothing left."], [73.4, 'Live off the growth,'], [74.8, 'not the tree.'],
+ [80.0, "Here's the part nobody tells you."], [82.0, 'Every dollar you cut from your yearly spending'], [84.8, 'lowers your number by $25.'], [87.0, 'Spend $30,000 a year?'], [88.6, 'You need $750,000.'], [90.4, 'Spend $24,000?'], [92.0, 'You only need $600,000.'], [94.0, 'Cutting $500 a month'], [95.6, 'just removed $150,000 from your goal.'], [98.4, "Spending less doesn't just save money."], [100.4, 'It moves the finish line closer.'],
+ [102.0, "So here's your homework."], [103.8, 'Find your yearly spending.'], [105.6, 'Multiply it by 25.'], [107.4, "That's your number."], [109.0, 'It might look huge today.'], [110.8, 'But every dollar you invest'], [112.4, 'is a step toward it.'], [114.4, 'Most people never know their number.'], [116.6, 'Now you do.']];
+function captions(t) {
+  let i = -1; CAPS.forEach((c, k) => { if (t >= c[0]) i = k; }); if (i < 0) return;
+  const [t0, s] = CAPS[i], nxt = i + 1 < CAPS.length ? CAPS[i + 1][0] : 119.5, end = Math.min(nxt, t0 + 3.2), a = cl((t - t0) / .12) * cl((end - t) / .15);
+  if (a <= 0) return; const words = s.split(' '), dur = Math.min(end - t0 - .15, s.length * .062), tot = words.reduce((q, w) => q + w.length + 1, 0);
+  g.save(); g.font = '500 48px P'; const full = g.measureText(s).width, sp = g.measureText(' ').width; let x = W / 2 - full / 2, acc = 0;
+  for (const w of words) { const on = t >= t0 + dur * acc / tot; acc += w.length + 1; const ww = g.measureText(w).width;
+    g.globalAlpha = a; g.fillStyle = on ? '#fff' : '#7d7d85'; g.shadowColor = on ? 'rgba(255,255,255,.5)' : 'transparent'; g.shadowBlur = on ? 12 : 0; g.textBaseline = 'middle'; g.fillText(w, x, 985); x += ww + sp; }
+  g.restore();
+}
+
+// ---------- CH1: the question (0–14) ----------
+function ch1(u) {
+  head('How much is enough?', cl(u / .5));
+  gline(560, 1360); const DX = 1000;
+  line([[DX - 90, GY - 110], [DX + 90, GY - 110]], '#e6e6ea', 6); line([[DX - 70, GY - 110], [DX - 70, GY]], '#e6e6ea', 5); line([[DX + 70, GY - 110], [DX + 70, GY]], '#e6e6ea', 5);
+  box(DX - 40, GY - 160, 80, 50, '#e6e6ea', '#1c1c22'); const typing = Math.sin(u * 16) * 6;
+  const J = fig(860, GY, { ...POSE.reach, aL: [70 + typing, 100], aR: [75 - typing, 100] }, .85);
+  // thought bubble
+  const ba = cl((u - .8) / .4); [[J.head[0] + 40, J.head[1] - 50, 10], [J.head[0] + 75, J.head[1] - 95, 16]].forEach(([x, y, r]) => { g.save(); g.globalAlpha *= ba; g.strokeStyle = '#e6e6ea'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.restore(); });
+  g.save(); g.globalAlpha *= ba; g.strokeStyle = '#e6e6ea'; g.lineWidth = 4; g.shadowColor = '#fff'; g.shadowBlur = 10; g.beginPath(); g.ellipse(J.head[0] + 160, J.head[1] - 200, 130, 80, 0, 0, 7); g.stroke(); g.restore();
+  const yc = J.head[1] - 200, xc = J.head[0] + 160;
+  text('?', xc, yc, 80, '#fff', 700, ba * cl((9 - u) / .3), 14);
+  text('Your number', xc, yc, 36, YEL, 700, cl((u - 9.2) / .4), 18); if (u > 9.2) glow(xc, yc, 200, pulse(u, 9.2) * .6);
+  text('$1,000,000?', 520, 330, 40, GREY, 700, fade(u, 6.8, 9.2), 0); text('$10,000,000?', 1440, 300, 40, GREY, 700, fade(u, 7.8, 9.2), 0);
+}
+cue(.9, 'pop'); cue(6.8, 'tick', { n: 0 }); cue(7.8, 'tick', { n: 2 }); cue(9.2, 'chime', { n: 0 });
+
+// ---------- CH2: what your life costs (14–34) ----------
+const BLK = [['Rent', 130, 7.8], ['Food', 80, 8.4], ['Bills', 64, 9.0], ['Fun', 52, 9.6]];
+function ch2(u) {
+  head('Step 1: What your life costs', cl(u / .5));
+  gline(420, 1500);
+  // salary bar (crossed out)
+  const sa = cl((u - .3) / .4) * (1 - .7 * cl((u - 2.4) / .6)); box(560, GY - 380, 160, 380, '#e6e6ea', '#16161b', sa); text('Salary', 640, GY + 40, 30, GREY, 500, sa, 0);
+  if (u > 1.8) { const k = out((u - 1.8) / .3); line([[540, GY + 20], [540 + 200 * k, GY + 20 - 420 * k]], RED, 7, Math.max(sa, .5)); }
+  // spending tower
+  const TX = 1040, TW = 260; text('Spending', TX + TW / 2, GY + 40, 30, '#fff', 500, cl((u - 3.4) / .4), 6);
+  let y = GY; BLK.forEach(([n, h, t0], i) => { const k = out((u - t0) / .4); if (k <= 0) return; const yy = lerp(150, y - h, k); box(TX, yy, TW, h - 4, u > 10.2 ? YEL : '#e6e6ea', '#16161b', cl(k * 3), n); y -= h; });
+  const gl = pulse(u, 10.2); if (gl > 0) glow(TX + TW / 2, y + 120, 300, gl * .7);
+  text('$30,000 / year', TX + TW / 2, y - 50, 44, YEL, 700, cl((u - 10.2) / .4), 18);
+  fig(1420, GY, u > 16.6 ? mixP(POSE.stand, { ...POSE.reach, aR: [-70, -90] }, cl((u - 16.6) / .4)) : POSE.stand, .85, '#fff', cl((u - 3.4) / .4));
+  text('What you need', 1420, GY - 290, 32, YEL, 700, cl((u - 18.4) / .4), 10);
+}
+cue(14 + 1.8, 'snip'); BLK.forEach(([, , t0]) => cue(14 + t0 + .3, 'block')); cue(14 + 10.2, 'chime', { n: 1 });
+
+// ---------- CH3: multiply by 25 (34–58) ----------
+function ch3(u) {
+  head('Step 2: Multiply by 25', cl(u / .5));
+  gline(300, 1620);
+  const one = cl(u / .4); box(380, GY - 70, 110, 66, YEL, '#3a2f00', one, '$30k', YEL); text('× 25', 640, GY - 40, 64, '#fff', 700, cl((u - .5) / .4) * cl((8.6 - u) / .4), 14);
+  const GX = 1000, cw = 100, ch = 64, n = Math.floor(25 * cl((u - 2.2) / 2.0));
+  for (let i = 0; i < 25; i++) { const r = Math.floor(i / 5), c = i % 5, k = out((u - 2.2 - i * .08) / .35); if (k <= 0) continue;
+    const x = lerp(380, GX + c * (cw + 8), k), yy = lerp(GY - 70, GY - 70 - r * (ch + 6), k); box(x, yy, cw, ch, YEL, '#3a2f00', 1); }
+  const glA = pulse(u, 4.4); if (glA > 0) glow(GX + 270, GY - 190, 420, glA * .8);
+  text('$750,000', GX + 270, GY - 440, 72, YEL, 700, cl((u - 4.4) / .4), 24);
+  text('Your freedom number', GX + 270, GY - 520, 34, '#fff', 500, cl((u - 6.6) / .4), 8);
+  // 4% rule: one block per year flows to the figure, then the pile regrows
+  const fx = 560, J = fig(fx, GY, u > 8.6 ? { ...POSE.reach, aR: [80, 90] } : POSE.stand, .85, '#fff', cl((u - 8.6) / .4));
+  if (u > 10) { const yr = Math.floor((u - 10) / 2.2), k = ((u - 10) % 2.2) / 1.2;
+    if (k < 1) { const x = lerp(GX + 4 * (cw + 8), fx + 60, ease(k)), yy = lerp(GY - 70 - 4 * (ch + 6), J.aR[1][1] - 30, ease(k)) - Math.sin(k * Math.PI) * 120; box(x, yy, cw * .8, ch * .8, YEL, '#3a2f00', 1, '4%', YEL); }
+    text('Year ' + (yr + 1), 560, GY - 330, 40, '#fff', 700, cl((u - 10) / .3), 8); text('$30,000 / year', 560, GY + 50, 30, YEL, 700, cl((u - 10) / .3), 8); }
+  text('Lasts 30+ years', GX + 270, GY + 60, 34, YEL, 700, cl((u - 19.2) / .4), 12);
+}
+cue(34 + .5, 'pop'); cue(34 + 2.2, 'pour', { d: 2.0 }); cue(34 + 4.4, 'chime', { n: 2 }); for (let y = 0; y < 6; y++) cue(34 + 10 + y * 2.2 + 1.1, 'grab');
+
+// ---------- CH4: the fruit tree (58–80) ----------
+const FR = [[-110, -40], [-60, -110], [10, -140], [80, -100], [120, -30], [-20, -40], [50, 10], [-90, 30]];
+function ch4(u) {
+  head('Live off the fruit', cl(u / .5));
+  gline(420, 1500); const TX = 1080, TY = 400;
+  const chop = cl((u - 10.6) / 3.0), regrow = cl((u - 15.4) / 1.2), sz = (1 - .85 * ease(chop)) * (1 - regrow) + regrow, gl = pulse(u, 15.6);
+  if (gl > 0) glow(TX, TY, 360, gl * .8);
+  line([[TX, GY], [TX, TY + 40]], '#c9a877', 14);
+  if (sz > .05) { line([[TX, TY + 120], [TX - 90 * sz, TY + 20]], '#c9a877', 8); line([[TX, TY + 90], [TX + 100 * sz, TY]], '#c9a877', 8);
+    g.save(); g.strokeStyle = gl > 0 ? YEL : GRN; g.fillStyle = 'rgba(159,220,122,.08)'; g.lineWidth = 5; g.shadowColor = g.strokeStyle; g.shadowBlur = 16; g.beginPath(); g.arc(TX, TY - 30, 190 * sz, 0, 7); g.fill(); g.stroke(); g.restore(); }
+  text('Investments', TX, GY + 40, 30, GREY, 500, cl((u - 2.2) / .4), 0);
+  // falling branches while chopping
+  [11.2, 12.2, 13.2].forEach((t0, i) => { const k = (u - t0) / .9; if (k > 0 && k < 1) { g.save(); g.globalAlpha *= 1 - k * .7; g.translate(TX + (i - 1) * 90, TY + 300 * k * k); g.rotate(k * 2 * (i % 2 ? 1 : -1)); line([[-60, 0], [60, 0]], '#c9a877', 8); g.restore(); } });
+  // fruit
+  FR.forEach(([dx, dy], i) => { const born = 4 + i * .15, pick = 6.2 + i * .35, re = 9 + i * .1;
+    let a = cl((u - born) / .3), x = TX + dx, y = TY - 30 + dy;
+    if (u > pick && u < re) { const k = cl((u - pick) / .5); x = lerp(x, 760, ease(k)); y = lerp(y, GY - 140, ease(k)) - Math.sin(k * Math.PI) * 60; a *= 1 - cl((k - .8) / .2); }
+    if (u >= re) a = cl((u - re) / .3); if (u > 10.4 && u < 15.6) a *= 1 - cl((u - 10.4) / .5); if (u >= 15.6) a = cl((u - 15.6) / .4);
+    coin(x, y, 16, a); });
+  const axe = u > 10.6 && u < 13.8; const P = axe ? mixP(POSE.stand, POSE.toss, Math.abs(Math.sin(u * 5))) : (u > 6 && u < 9.4 ? mixP(POSE.stand, POSE.reach, Math.sin((u - 6) * 2.4) * .5 + .5) : POSE.stand);
+  const J = fig(800, GY, P, .85, u > 10.6 && u < 15.4 ? RED : '#fff');
+  if (axe) line([J.aR[1], [J.aR[1][0] + 50, J.aR[1][1] - 30]], '#e6e6ea', 6);
+  text('Forever', 760, GY - 330, 36, YEL, 700, fade(u, 8.2, 10.2), 12);
+  text('Nothing left', TX, 200, 40, RED, 700, fade(u, 13.2, 15.4), 10);
+  text('Live off the growth', 800, GY - 330, 40, YEL, 700, cl((u - 15.6) / .4), 14);
+}
+cue(58 + 4, 'grow'); for (let i = 0; i < 8; i++) cue(58 + 6.2 + i * .35 + .5, 'grab'); [11.2, 12.2, 13.2].forEach((t0) => cue(58 + t0 - .1, 'thunk')); cue(58 + 13.4, 'fall'); cue(58 + 15.6, 'chime', { n: 3 });
+
+// ---------- CH5: spend less, finish sooner (80–102) ----------
+function ch5(u) {
+  head('Spend less, finish sooner', cl(u / .5));
+  const X0 = 260, LEN = 1300; gline(200, 1720);
+  for (let i = 0; i <= 10; i++) line([[X0 + i * LEN / 10, GY], [X0 + i * LEN / 10, GY + 14]], '#6d6d75', 3);
+  text('$1 less spent = $25 less needed', W / 2, 320, 44, YEL, 700, fade(u, 2, 7.0, .4), 14);
+  const sp = u < 10.4 ? 30000 : lerp(30000, 24000, ease((u - 10.4) / 1.6)), need = sp * 25, fx = X0 + need / 750000 * LEN;
+  text('Yearly spending: ' + fmt(sp), W / 2, 240, 40, '#fff', 700, cl((u - 7.0) / .4), 8);
+  if (u > 14) { line([[fx, GY - 30], [X0 + LEN, GY - 30]], RED, 4, cl((u - 14) / .3), [10, 10]); text('-$150,000', (fx + X0 + LEN) / 2, GY - 70, 36, RED, 700, cl((u - 15.6) / .3), 10); }
+  if (u > 12.2) { g.save(); g.globalAlpha *= .35; line([[X0 + LEN, GY], [X0 + LEN, GY - 220]], '#e6e6ea', 4); g.restore(); }
+  const gl = pulse(u, 18.4); if (gl > 0) glow(fx, GY - 160, 260, gl);
+  line([[fx, GY], [fx, GY - 220]], '#e6e6ea', 5); g.save(); g.fillStyle = YEL; g.shadowColor = YEL; g.shadowBlur = 16; g.beginPath(); g.moveTo(fx, GY - 220); g.lineTo(fx + 90, GY - 190); g.lineTo(fx, GY - 160); g.fill(); g.restore();
+  text(fmt(need), fx, GY - 260, 40, YEL, 700, cl((u - 7.0) / .4), 14); text('Finish line', fx, GY + 50, 28, GREY, 500, cl((u - 7.0) / .4), 0);
+  const wx = X0 + 320 * ease((u - 18.4) / 3); fig(wx, GY, u > 18.4 && u < 21.4 ? walkP(u * 7) : POSE.stand, .85); text('You', X0, GY + 50, 28, GREY, 500, cl(u / .4), 0);
+}
+cue(80 + 2, 'pop'); cue(80 + 10.4, 'slide', { up: 0 }); cue(80 + 14, 'snip'); cue(80 + 18.4, 'steps', { d: 3 }); cue(80 + 18.6, 'chime', { n: 1 });
+
+// ---------- CH6: your homework (102–121.5) ----------
+function ch6(u) {
+  head('Your homework', cl(u / .5) * cl((14 - u) / .4));
+  const fa = cl((7.2 - u) / .4);
+  box(330, 300, 420, 110, '#e6e6ea', '#16161b', cl((u - 1.8) / .4) * fa, 'Yearly spending', '#fff');
+  text('× 25', 860, 357, 64, '#fff', 700, cl((u - 3.6) / .4) * fa, 12);
+  box(980, 300, 600, 110, YEL, '#3a2f00', cl((u - 5.4) / .4) * fa, 'Your freedom number', YEL); if (u > 5.4) glow(1280, 355, 360, pulse(u, 5.4) * .6 * fa);
+  // stairs to freedom
+  const S = cl((u - 7.4) / .5), X0 = 420, N = 8, sw = 120, sh = 50; if (S > 0) { g.save(); g.globalAlpha *= S; const pts = [[X0 - 140, GY]]; for (let i = 0; i < N; i++) { pts.push([X0 + i * sw, GY - i * sh]); pts.push([X0 + i * sw, GY - (i + 1) * sh]); } pts.push([X0 + N * sw + 160, GY - N * sh]); line(pts, '#b9b9c0', 5);
+    const dx = X0 + N * sw + 80, dy = GY - N * sh, gl = pulse(u, 14.6); if (gl > 0) glow(dx, dy - 90, 300, gl);
+    box(dx - 50, dy - 170, 100, 170, YEL, gl > 0 ? 'rgba(255,225,77,.35)' : '#3a2f00', 1); text('Freedom', dx, dy - 205, 34, YEL, 700, 1, 12); g.restore();
+    const k = ease((u - 8.8) / 5.6), st = k * (N + .6), i = Math.min(N, Math.floor(st)), f = st - Math.floor(st), x = X0 - 80 + st * sw, y = GY - Math.min(N, i) * sh - (i < N ? Math.sin(f * Math.PI) * 30 : 0);
+    fig(x, y, u > 14.6 ? mixP(POSE.stand, POSE.cheer, back((u - 14.6) / .35)) : (u > 8.8 ? walkP(u * 8) : POSE.stand), .75, '#fff', S); }
+  text('Know your number.', W / 2, 160, 64, YEL, 700, cl((u - 16) / .5), 24);
+  text('Not financial advice. The 4% rule is a guideline, not a guarantee.', W / 2, 1050, 20, GREY, 400, cl((u - 16) / .5), 0);
+}
+cue(102 + 1.8, 'pop'); cue(102 + 3.6, 'pop'); cue(102 + 5.4, 'chime', { n: 2 }); cue(102 + 8.8, 'steps', { d: 5.6 }); cue(102 + 14.6, 'chime', { n: 4 });
+
+window.EV = { total: TOTAL, scene: SC, cues: EV.sort((a, b) => a.t - b.t) };
+const CH = [[0, 14, ch1], [14, 34, ch2], [34, 58, ch3], [58, 80, ch4], [80, 102, ch5], [102, TOTAL, ch6]];
+window.render = function (t) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#0a0a0c'; g.fillRect(0, 0, W, H);
+  for (const [a, b, f] of CH) if (t >= a && t < b) { g.save(); g.globalAlpha = cl((t - a) / .45) * cl((b - t) / .45); f(t - a); g.restore(); }
+  g.save(); g.globalAlpha = cl((TOTAL - t) / .6); captions(t); g.restore();
+};
+Promise.all([document.fonts.load('500 40px P'), document.fonts.load('700 40px P'), document.fonts.load('400 40px P')]).then(() => { window.render(0); window.READY = true; });
+</script></body></html>
