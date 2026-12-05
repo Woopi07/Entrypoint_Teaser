@@ -115,6 +115,39 @@ function thumb(variant) {
   g.lineWidth = 22; g.strokeStyle = '#000'; g.strokeText(T1, 70, 190); g.strokeText(T2, 70, 345);
   g.fillStyle = '#fff'; g.shadowColor = 'rgba(255,255,255,.6)'; g.shadowBlur = 24; g.fillText(T1, 70, 190); g.fillStyle = YEL; g.shadowColor = YEL; g.fillText(T2, 70, 345); g.restore();
 }
+
+// CATCHY VERSION (v=3): crossed-out $10M, giant glowing $750K, shocked figure, red arrow
+function bigText(s, x, y, size, fill, stroke = 26, align = 'left', glowCol) { g.save(); g.font = `700 ${size}px P`; g.textAlign = align; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+  g.lineWidth = stroke; g.strokeStyle = '#000'; g.strokeText(s, x, y); g.fillStyle = fill; g.shadowColor = glowCol || fill; g.shadowBlur = glowCol ? 50 : 14; g.fillText(s, x, y); if (glowCol) { g.shadowBlur = 16; g.fillText(s, x, y); } g.restore(); }
+function thumb3() {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#060607'; g.fillRect(0, 0, W, H);
+  // light rays behind the number
+  g.save(); g.translate(1230, 640); for (let i = 0; i < 18; i++) { g.rotate(Math.PI / 9); const gr = g.createLinearGradient(0, 0, 1100, 0); gr.addColorStop(0, 'rgba(255,225,77,.22)'); gr.addColorStop(1, 'rgba(255,225,77,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.lineTo(1100, -70); g.lineTo(1100, 70); g.fill(); } g.restore();
+  glow(1230, 640, 820, 1.1);
+  // coin pile under the number
+  for (let row = 0; row < 5; row++) for (let i = 0; i <= 12 - row * 2; i++) { const x = 1230 + (i - (12 - row * 2) / 2) * 62, y = 1030 - row * 34; g.save(); g.fillStyle = '#d8a520'; g.strokeStyle = YEL; g.lineWidth = 5; g.shadowColor = YEL; g.shadowBlur = 18; g.beginPath(); g.ellipse(x, y, 38, 16, 0, 0, 7); g.fill(); g.stroke(); g.restore(); }
+  // falling coins
+  [[1690, 200], [1760, 560], [960, 780], [1560, 840], [1820, 900]].forEach(([x, y], i) => { g.save(); g.translate(x, y); g.rotate(i); g.fillStyle = YEL; g.shadowColor = YEL; g.shadowBlur = 22; g.beginPath(); g.ellipse(0, 0, 34, 22, 0, 0, 7); g.fill(); g.fillStyle = '#8a6a00'; g.font = '700 30px P'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 0, 2); g.restore(); });
+  // crossed-out $10 MILLION
+  bigText('$10 MILLION', 1230, 330, 120, '#e6e6ea', 22, 'center', 'rgba(0,0,0,0)');
+  g.save(); g.strokeStyle = RED; g.lineWidth = 22; g.lineCap = 'round'; g.shadowColor = RED; g.shadowBlur = 20; g.lineWidth = 16; g.beginPath(); g.moveTo(850, 312); g.lineTo(1610, 268); g.stroke(); g.restore();
+  // giant number
+  bigText('$750K', 1230, 720, 330, YEL, 34, 'center', YEL);
+  // top-left hook
+  bigText('YOU ONLY', 60, 150, 128, '#fff', 26);
+  bigText('NEED...', 60, 285, 128, '#fff', 26);
+  // shocked stick figure
+  const P = { lean: -10, nod: -16, aL: [-140, -170], aR: [140, 170], lL: [-18, -6], lR: [18, 6], dip: 6 };
+  const J = fig(300, 1080, P, 2.4); const [hx, hy] = J.head, r = 22 * 2.4;
+  g.save(); g.fillStyle = '#0a0a0c'; g.strokeStyle = '#0a0a0c'; g.lineWidth = 7; g.lineCap = 'round';
+  for (const s of [-1, 1]) { g.beginPath(); g.arc(hx + s * r * .36, hy - r * .05, r * .2, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(hx + s * r * .36 + r * .05, hy - r * .1, r * .06, 0, 7); g.fill(); g.fillStyle = '#0a0a0c';
+    g.beginPath(); g.moveTo(hx + s * r * .58, hy - r * .48); g.quadraticCurveTo(hx + s * r * .36, hy - r * .66, hx + s * r * .14, hy - r * .5); g.stroke(); }
+  g.beginPath(); g.ellipse(hx, hy + r * .5, r * .17, r * .22, 0, 0, 7); g.fill(); g.restore();
+  // red hand-drawn arrow from figure to number
+  g.save(); g.strokeStyle = RED; g.fillStyle = RED; g.lineWidth = 20; g.lineCap = 'round'; g.shadowColor = RED; g.shadowBlur = 18;
+  g.beginPath(); g.moveTo(470, 640); g.quadraticCurveTo(560, 470, 760, 520); g.stroke();
+  g.translate(760, 520); g.rotate(.25); g.beginPath(); g.moveTo(40, 0); g.lineTo(-30, -38); g.lineTo(-22, 36); g.closePath(); g.fill(); g.restore();
+}
 const v = +(new URLSearchParams(location.search).get('v') || 1);
-Promise.all([document.fonts.load('700 40px P'), document.fonts.load('500 40px P')]).then(() => { thumb(v); window.READY = true; });
+Promise.all([document.fonts.load('700 40px P'), document.fonts.load('500 40px P')]).then(() => { (v === 3 ? thumb3() : thumb(v)); window.READY = true; });
 </script></body></html>
