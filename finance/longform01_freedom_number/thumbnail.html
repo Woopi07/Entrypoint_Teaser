@@ -132,7 +132,7 @@ function thumb3() {
   bigText('$10 MILLION', 1230, 330, 120, '#e6e6ea', 22, 'center', 'rgba(0,0,0,0)');
   g.save(); g.strokeStyle = RED; g.lineWidth = 22; g.lineCap = 'round'; g.shadowColor = RED; g.shadowBlur = 20; g.lineWidth = 16; g.beginPath(); g.moveTo(850, 312); g.lineTo(1610, 268); g.stroke(); g.restore();
   // giant number
-  bigText('$750K?', 1270, 715, 300, YEL, 34, 'center', YEL);
+  bigText('?', 1230, 800, 560, YEL, 40, 'center', YEL);
   // top-left hook
   bigText('YOU ONLY', 60, 150, 128, '#fff', 26);
   bigText('NEED...', 60, 285, 128, '#fff', 26);
@@ -145,8 +145,8 @@ function thumb3() {
   g.beginPath(); g.ellipse(hx, hy + r * .5, r * .17, r * .22, 0, 0, 7); g.fill(); g.restore();
   // red hand-drawn arrow from figure to number
   g.save(); g.strokeStyle = RED; g.fillStyle = RED; g.lineWidth = 20; g.lineCap = 'round'; g.shadowColor = RED; g.shadowBlur = 18;
-  g.beginPath(); g.moveTo(470, 640); g.quadraticCurveTo(560, 470, 760, 520); g.stroke();
-  g.translate(760, 520); g.rotate(.25); g.beginPath(); g.moveTo(40, 0); g.lineTo(-30, -38); g.lineTo(-22, 36); g.closePath(); g.fill(); g.restore();
+  g.beginPath(); g.moveTo(470, 640); g.quadraticCurveTo(640, 420, 990, 540); g.stroke();
+  g.translate(990, 540); g.rotate(.32); g.beginPath(); g.moveTo(40, 0); g.lineTo(-30, -38); g.lineTo(-22, 36); g.closePath(); g.fill(); g.restore();
 }
 const v = +(new URLSearchParams(location.search).get('v') || 1);
 Promise.all([document.fonts.load('700 40px P'), document.fonts.load('500 40px P')]).then(() => { (v === 3 ? thumb3() : thumb(v)); window.READY = true; });
