@@ -1,0 +1,237 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>5 Hard Truths Part 8</title>
+<style>
+@font-face{font-family:P;src:url(poppins-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:P;src:url(poppins-500.woff2) format('woff2');font-weight:500}
+@font-face{font-family:P;src:url(poppins-700.woff2) format('woff2');font-weight:700}
+html,body{margin:0;background:#050507;overflow:hidden}canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Life Lessons — 5 HARD TRUTHS (45s). Cinematic. Deterministic render(t).
+const W = 1080, H = 1920, cv = document.getElementById('c'), g = cv.getContext('2d');
+const SC = 8.4, NS = 5, ENDS = SC * NS, TOTAL = ENDS + 3.0;
+window.TL = { total: TOTAL };
+const YEL = '#ffe14d', BLUE = '#8fc8ff', RED = '#ff6b6b', GREY = '#8c8c94', GOLD = '#ffcf5a';
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
+const ease = (k) => (k = cl(k), k * k * (3 - 2 * k)), out = (k) => 1 - Math.pow(1 - cl(k), 3);
+const back = (k) => { k = cl(k); const s = 1.8; return 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2); };
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+// ---------- drawing helpers ----------
+function text(s, x, y, size, col = '#fff', weight = 500, a = 1, glow = 16) {
+  if (a <= 0) return; g.save(); g.globalAlpha *= a; g.font = `${weight} ${size}px P`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = col === '#fff' ? 'rgba(255,255,255,.55)' : col; g.shadowBlur = glow; g.fillStyle = col; g.fillText(s, x, y); g.restore();
+}
+function glow(x, y, r, a, col = '255,225,77') { if (a <= 0) return; const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `rgba(${col},${.55 * a})`); rg.addColorStop(.45, `rgba(${col},${.22 * a})`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+function line(pts, col = '#fff', lw = 5, a = 1, dash) { g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = col; g.shadowBlur = 10; if (dash) g.setLineDash(dash);
+  g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.stroke(); g.restore(); }
+function coin(x, y, r = 11, a = 1, col = YEL) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); }
+// ---------- stick figure ----------
+const L = { body: 92, ua: 46, fa: 44, th: 54, sh: 52, head: 22 };
+const dir = (a) => [Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)];
+const POSE = {
+  stand: { lean: 0, nod: 0, aL: [-10, -5], aR: [10, 5], lL: [-8, -3], lR: [8, 3], dip: 0 },
+  cheer: { lean: -4, nod: -10, aL: [-158, -172], aR: [158, 172], lL: [-10, -3], lR: [10, 3], dip: 0 },
+  shock: { lean: -9, nod: -12, aL: [-128, -150], aR: [128, 150], lL: [-13, -4], lR: [13, 4], dip: 10 },
+  slump: { lean: 16, nod: 40, aL: [12, 18], aR: [22, 26], lL: [-6, 8], lR: [8, 12], dip: 12 },
+  reach: { lean: 10, nod: 8, aL: [-14, -6], aR: [70, 95], lL: [-9, -3], lR: [9, 3], dip: 2 },
+  eat:   { lean: 4, nod: 6, aL: [-10, -5], aR: [35, -150], lL: [-8, -3], lR: [8, 3], dip: 0 },
+  toss:  { lean: 18, nod: 20, aL: [-20, -8], aR: [55, 35], lL: [-10, -3], lR: [12, 3], dip: 6 },
+  give:  { lean: 6, nod: 4, aL: [-12, -6], aR: [75, 80], lL: [-9, -3], lR: [9, 3], dip: 0 },
+  tired: { lean: 22, nod: 30, aL: [10, 20], aR: [25, 30], lL: [-12, 10], lR: [6, 14], dip: 14 },
+};
+const mixP = (a, b, k) => { const o = {}; for (const key in a) o[key] = Array.isArray(a[key]) ? a[key].map((v, i) => lerp(v, b[key][i], k)) : lerp(a[key], b[key], k); return o; };
+function joints(x, gy, P, s = 1) {
+  const hip = [x, gy - (L.th + L.sh - P.dip) * s];
+  const leg = (a) => { const k = [hip[0] + dir(a[0])[0] * L.th * s, hip[1] + dir(a[0])[1] * L.th * s]; return [k, [k[0] + dir(a[1])[0] * L.sh * s, k[1] + dir(a[1])[1] * L.sh * s]]; };
+  const up = dir(180 + P.lean), neck = [hip[0] + up[0] * L.body * s, hip[1] + up[1] * L.body * s];
+  const arm = (a) => { const e = [neck[0] + dir(a[0])[0] * L.ua * s, neck[1] + 6 * s + dir(a[0])[1] * L.ua * s]; return [e, [e[0] + dir(a[1])[0] * L.fa * s, e[1] + dir(a[1])[1] * L.fa * s]]; };
+  const hd = dir(180 + P.lean + P.nod), head = [neck[0] + hd[0] * (L.head + 8) * s, neck[1] + hd[1] * (L.head + 8) * s];
+  return { hip, neck, head, aL: arm(P.aL), aR: arm(P.aR), lL: leg(P.lL), lR: leg(P.lR), s };
+}
+function fig(x, gy, P, s = 1, col = '#fff', a = 1) {
+  const J = joints(x, gy, P, s); g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 12 * s; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = col; g.shadowBlur = 14;
+  const pl = (...p) => { g.beginPath(); g.moveTo(...p[0]); for (const q of p.slice(1)) g.lineTo(...q); g.stroke(); };
+  pl(J.hip, ...J.lL); pl(J.hip, ...J.lR); pl(J.hip, J.neck);
+  const sh = [J.neck[0], J.neck[1] + 6 * s]; pl(sh, ...J.aL); pl(sh, ...J.aR);
+  g.beginPath(); g.arc(J.head[0], J.head[1], L.head * s, 0, 7); g.fill(); g.restore(); return J;
+}
+
+const EV = [];
+function cue(t, k, x = {}) { EV.push({ t, k, ...x }); }
+
+// ---------- cinematic helpers ----------
+const WALK_A = { lean: 4, nod: 0, aL: [25, 10], aR: [-25, -30], lL: [-22, -5], lR: [22, 30], dip: 2 };
+const WALK_B = { lean: 4, nod: 0, aL: [-25, -30], aR: [25, 10], lL: [22, 30], lR: [-22, -5], dip: 2 };
+const walkP = (ph) => mixP(WALK_A, WALK_B, Math.sin(ph) * .5 + .5);
+const KNEEL = { lean: 30, nod: 30, aL: [20, 10], aR: [40, 20], lL: [-60, 10], lR: [70, -20], dip: 40 };
+const SIT = { lean: 22, nod: 38, aL: [18, 30], aR: [24, 34], lL: [70, 10], lR: [80, 15], dip: 52 };
+const PUSH = { lean: 28, nod: 6, aL: [100, 96], aR: [96, 92], lL: [-34, -10], lR: [24, 8], dip: 6 };
+const pulse = (u, t) => cl((u - t) / .4) * (.85 + .15 * Math.sin(u * 4));
+// shaded 3D-ish stick figure with ground shadow
+function hero(x, gy, P, s = 1, a = 1, tint = 1) {
+  if (a <= 0) return; const J = joints(x, gy, P, s); g.save(); g.globalAlpha *= a;
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.ellipse(x, gy + 2, 46 * s, 9 * s, 0, 0, 7); g.fill();
+  const pl = (...p) => { g.beginPath(); g.moveTo(...p[0]); for (const q of p.slice(1)) g.lineTo(...q); g.stroke(); };
+  const sh = [J.neck[0], J.neck[1] + 6 * s]; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const [col, w, dx, blur] of [['rgba(120,124,140,' + tint + ')', 15, 2.5, 0], [`rgba(${Math.round(255 * tint)},${Math.round(255 * tint)},${Math.round(255 * tint)},1)`, 12, 0, 16]]) {
+    g.save(); g.translate(dx * s, dx * s * .6); g.strokeStyle = col; g.lineWidth = w * s; g.shadowColor = tint > .7 ? 'rgba(255,255,255,.45)' : 'transparent'; g.shadowBlur = blur;
+    pl(J.hip, ...J.lL); pl(J.hip, ...J.lR); pl(J.hip, J.neck); pl(sh, ...J.aL); pl(sh, ...J.aR); g.restore(); }
+  const [hx, hy] = J.head, rg = g.createRadialGradient(hx - 7 * s, hy - 8 * s, 2, hx, hy, L.head * s); const c = Math.round(255 * tint);
+  rg.addColorStop(0, `rgb(${c},${c},${c})`); rg.addColorStop(1, `rgb(${Math.round(c * .62)},${Math.round(c * .63)},${Math.round(c * .7)})`);
+  g.fillStyle = rg; g.shadowColor = tint > .7 ? 'rgba(255,255,255,.5)' : 'transparent'; g.shadowBlur = 18; g.beginPath(); g.arc(hx, hy, L.head * s, 0, 7); g.fill(); g.restore(); return J;
+}
+function stars(oy, h, seed, t) { for (let i = 0; i < 70; i++) { const x = rnd(seed + i) * W, y = oy + rnd(seed + i + 99) * h * .55, tw = .4 + .6 * Math.abs(Math.sin(t * (.6 + rnd(i)) + i));
+  g.fillStyle = `rgba(255,255,255,${.5 * tw})`; g.fillRect(x, y, rnd(i + 7) > .85 ? 3 : 2, rnd(i + 7) > .85 ? 3 : 2); } }
+function hills(oy, gy, seed, col, amp, off) { g.fillStyle = col; g.beginPath(); g.moveTo(0, gy); for (let x = 0; x <= W; x += 20) g.lineTo(x, gy - off - amp * (Math.sin(x * .006 + seed) * .5 + Math.sin(x * .017 + seed * 2) * .3 + .8)); g.lineTo(W, gy); g.fill(); }
+function coinG(x, y, r, a = 1, spin = 0) { if (a <= 0) return; g.save(); g.globalAlpha *= a; glow(x, y, r * 5, .5); g.translate(x, y); g.scale(Math.max(.15, Math.abs(Math.cos(spin))), 1);
+  const gr = g.createRadialGradient(-r * .3, -r * .3, 1, 0, 0, r); gr.addColorStop(0, '#fff6c8'); gr.addColorStop(.5, GOLD); gr.addColorStop(1, '#b07a10'); g.fillStyle = gr; g.shadowColor = GOLD; g.shadowBlur = 24; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore(); }
+function sparks(x, y, t0, u, n, col = GOLD) { const k = (u - t0) / 1.1; if (k <= 0 || k >= 1) return; for (let i = 0; i < n; i++) { const a = rnd(i * 3 + t0) * 7, v = 120 + 200 * rnd(i + 5);
+  g.fillStyle = col; g.globalAlpha = (1 - k) * .9; g.beginPath(); g.arc(x + Math.cos(a) * v * out(k), y + Math.sin(a) * v * out(k) + 160 * k * k, 4 * (1 - k) + 1, 0, 7); g.fill(); } g.globalAlpha = 1; }
+
+// ---------- shared ----------
+const flipP = (p) => ({ lean: -p.lean, nod: -p.nod, aL: p.aR.map((v) => -v), aR: p.aL.map((v) => -v), lL: p.lR.map((v) => -v), lR: p.lL.map((v) => -v), dip: p.dip });
+const SITR = { lean: -4, nod: 2, aL: [70, 100], aR: [80, 105], lL: [88, 0], lR: [92, 4], dip: 54 };
+function title(u, s) { g.save(); g.letterSpacing = '3px'; g.font = '500 40px P'; const w = g.measureText(s).width; text(s, W / 2, 250, w > W - 110 ? Math.floor(40 * (W - 110) / w) : 40, '#fff', 500, cl(u / .5), 12); g.restore(); }
+function night(top = '#0a0d1c', bot = '#030306', seed = 1, u = 0) { const sk = g.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, top); sk.addColorStop(1, bot); g.fillStyle = sk; g.fillRect(0, 0, W, H); stars(300, 1300, seed * 50, u); }
+function silhouette(J, s, col = '#000') { g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 13 * s; g.lineCap = 'round'; g.lineJoin = 'round'; const pl = (...p) => { g.beginPath(); g.moveTo(...p[0]); for (const q of p.slice(1)) g.lineTo(...q); g.stroke(); };
+  const sh = [J.neck[0], J.neck[1] + 6 * s]; pl(J.hip, ...J.lL); pl(J.hip, ...J.lR); pl(J.hip, J.neck); pl(sh, ...J.aL); pl(sh, ...J.aR); g.beginPath(); g.arc(J.head[0], J.head[1], L.head * s, 0, 7); g.fill(); g.restore(); }
+
+function ground(GY, col = '#0e0e13') { g.fillStyle = col; g.fillRect(0, GY, W, H - GY); line([[0, GY], [W, GY]], 'rgba(210,214,226,.8)', 4); }
+// glass cup sitting on the ground, fill level 0..1
+function cup(x, gy, w, h, lvl, a = 1) { g.save(); g.globalAlpha *= a; const tw = w * .5, bw = w * .38;
+  if (lvl > 0) { g.save(); g.beginPath(); g.moveTo(x - tw, gy - h); g.lineTo(x + tw, gy - h); g.lineTo(x + bw, gy); g.lineTo(x - bw, gy); g.closePath(); g.clip();
+    const fy = gy - h * lvl; const fg = g.createLinearGradient(0, fy, 0, gy); fg.addColorStop(0, '#fff2b0'); fg.addColorStop(1, '#e0a020'); g.fillStyle = fg; g.shadowColor = GOLD; g.shadowBlur = 30; g.fillRect(x - tw, fy, w, gy - fy); g.restore(); glow(x, gy - h * lvl * .5, w * 1.6, lvl * .7); }
+  line([[x - tw, gy - h], [x - bw, gy], [x + bw, gy], [x + tw, gy - h]], 'rgba(200,225,255,.85)', 5); g.restore(); }
+function arcStream(x0, y0, x1, y1, k, a = 1) { if (k <= 0 || a <= 0) return; const pts = []; for (let i = 0; i <= 24; i++) { const s = i / 24 * k; pts.push([lerp(x0, x1, s), lerp(y0, y1, s) - Math.sin(s * Math.PI) * 160]); } line(pts, GOLD, 7, a); }
+
+function orb(x, y, r, a = 1) { if (a <= 0 || r <= 0) return; glow(x, y, r * 6, a); g.save(); g.globalAlpha *= a; g.fillStyle = '#fff4c8'; g.shadowColor = GOLD; g.shadowBlur = 30; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); }
+function fire(x, gy, u, s = 1) { glow(x, gy - 40, 260 * s, .9, '255,150,60'); line([[x - 40, gy - 4], [x + 40, gy - 14]], '#5a3a22', 9); line([[x - 40, gy - 14], [x + 40, gy - 4]], '#5a3a22', 9);
+  for (let i = 0; i < 14; i++) { const k = (u * 1.6 + i / 14) % 1; g.fillStyle = `rgba(255,${130 + 100 * (1 - k)},60,${(1 - k) * .9})`; g.beginPath(); g.arc(x + Math.sin(u * 7 + i * 2) * 14 * (1 - k), gy - 20 - 110 * k * s, (13 * (1 - k) + 2) * s, 0, 7); g.fill(); } }
+// 1. PEOPLE CHANGE. MEMORIES DON'T.
+const HOLD = { ...POSE.stand, aR: [70, 85] };
+function s1(u) {
+  night('#090b18', '#020204', 71, u); const GY = 1420; hills(0, GY, 72, 'rgba(18,20,32,1)', 60, 20); ground(GY);
+  // the photo
+  const PX = 540, PY = 720, sw = Math.sin(u * .9) * .04, warm = .6 + .4 * cl((u - 5.4) / .8);
+  glow(PX, PY, 360, .45 * warm); g.save(); g.translate(PX, PY); g.rotate(sw - .05); g.fillStyle = '#efe9dc'; g.shadowColor = 'rgba(255,220,150,.6)'; g.shadowBlur = 40; g.fillRect(-140, -160, 280, 330); g.shadowBlur = 0;
+  const ig = g.createLinearGradient(0, -140, 0, 100); ig.addColorStop(0, '#f4b860'); ig.addColorStop(1, '#6a3d52'); g.fillStyle = ig; g.fillRect(-120, -140, 240, 240);
+  g.fillStyle = '#2a1c26'; g.fillRect(-120, 70, 240, 30);
+  fig(-26, 72, HOLD, .5, '#2a1c26'); fig(26, 72, flipP(HOLD), .5, '#2a1c26'); g.restore();
+  // the people now
+  const k = ease((u - 1.6) / 3.4), apart = u > 1.6;
+  const tA = lerp(1, .55, k), PL = u < 1.6 ? HOLD : (k < 1 ? flipP(walkP(u * 7)) : mixP(POSE.stand, { ...POSE.stand, nod: -30 }, cl((u - 5.4) / .6)));
+  const PR = u < 1.6 ? flipP(HOLD) : (k < 1 ? walkP(u * 7 + 1) : POSE.slump);
+  hero(lerp(505, 170, k), GY, PL, .8, 1, u > 5.4 ? lerp(tA, .9, cl((u - 5.4) / .8)) : tA);
+  hero(lerp(575, 920, k), GY, PR, .8, 1, tA);
+  if (!apart) glow(540, GY - 150, 220, .5);
+  title(u, "PEOPLE CHANGE. MEMORIES DON'T.");
+}
+cue(1.6, 'steps', { d: 3.4 }); cue(4.6, 'down'); cue(5.6, 'chime', { n: 0 });
+
+// 2. CHECK ON YOUR STRONG FRIENDS
+function s2(u) {
+  night('#0a0c1c', '#020204', 73, u); const GY = 1420, X = 540; hills(0, GY, 74, 'rgba(18,20,32,1)', 50, 15); ground(GY);
+  const help = ease((u - 4.8) / .9), strain = cl(u / 4.4) * (1 - help);
+  const HP = { ...POSE.cheer, aL: [-170, -178], aR: [170, 178], dip: 18 * strain }; const shake = Math.sin(u * 35) * 3 * strain;
+  const J = joints(X + shake, GY, HP, .82), SY = Math.min(J.aL[1][1], J.aR[1][1]) - 6, S0 = 300, S1 = 780;
+  // rain except under the slab
+  for (let i = 0; i < 80; i++) { const x = rnd(i + 900) * W, y0 = 300, y1 = x > S0 && x < S1 ? SY - 30 : GY, y = y0 + ((u * 1100 + rnd(i + 950) * 1200) % 1200); if (y < y1) line([[x, y], [x - 8, y + 34]], 'rgba(150,175,220,.5)', 2, 1 - .5 * help); }
+  [[360, 0], [430, 1]].forEach(([x, i]) => hero(x, GY, i ? flipP(SIT) : SIT, .62, 1, .5));
+  let HP2 = flipP(SIT); if (help > 0) HP2 = mixP(flipP({ ...SIT, nod: -30 }), { ...POSE.cheer, aL: [-170, -178], aR: [170, 178] }, help);
+  const hx = lerp(700, 660, help); const H2 = joints(hx, GY, HP2, .7); hero(hx, GY + (help > 0 ? (SY - Math.min(H2.aL[1][1], H2.aR[1][1]) - 6) * help * 0 : 0), HP2, help > 0 ? lerp(.62, .82, help) : .62, 1, lerp(.5, .9, help));
+  hero(X + shake, GY, HP, .82, 1, lerp(1, .55, strain) + .45 * help * (strain < .01 ? 1 : 0));
+  g.save(); const sg = g.createLinearGradient(0, SY - 30, 0, SY); sg.addColorStop(0, '#4a4a58'); sg.addColorStop(1, '#22222c'); g.fillStyle = sg; g.fillRect(S0, SY - 30, S1 - S0, 30); g.strokeStyle = 'rgba(210,214,226,.6)'; g.lineWidth = 3; g.strokeRect(S0, SY - 30, S1 - S0, 30); g.restore();
+  if (u > 5.8) glow(600, GY - 150, 360, pulse(u, 5.8) * .8);
+  title(u, 'CHECK ON YOUR STRONG FRIENDS');
+}
+cue(SC, 'rain', { d: 7.4 }); cue(SC + .3, 'thud'); cue(SC + 3.6, 'down'); cue(SC + 4.8, 'rise'); cue(SC + 5.8, 'chime', { n: 1 });
+
+// 3. YOU CAN'T HEAL WHERE YOU GOT HURT
+function crack3(J, a, col) { if (a <= 0) return; [[J.hip, J.neck], [J.neck, J.aL[1]], [J.hip, J.lR[0]], [J.neck, J.aR[0]]].forEach(([A, B], s) => { const pts = []; for (let q = 0; q <= 6; q++) { const f = q / 6, nx = -(B[1] - A[1]), ny = B[0] - A[0], ln = Math.hypot(nx, ny) || 1, off = (q % 2 ? 1 : -1) * 6 * (q > 0 && q < 6);
+  pts.push([lerp(A[0], B[0], .15 + .7 * f) + nx / ln * off, lerp(A[1], B[1], .15 + .7 * f) + ny / ln * off]); } line(pts, col, 4, a); }); }
+function bloom(x, gy, k, i) { if (k <= 0) return; const h = 30 + 30 * rnd(i + 3); line([[x, gy], [x, gy - h * k]], '#5fae6a', 3); const c = ['#ff9fc2', '#ffe14d', '#9fd0ff', '#ffb37a'][i % 4]; glow(x, gy - h * k, 40, k * .5, '255,200,220'); g.fillStyle = c; for (let p = 0; p < 5; p++) { const a = p / 5 * 7; g.beginPath(); g.arc(x + Math.cos(a) * 7 * k, gy - h * k + Math.sin(a) * 7 * k, 5 * k, 0, 7); g.fill(); } }
+function s3(u) {
+  night('#090b16', '#020204', 75, u); const GY = 1420, TH = 540; hills(0, GY, 76, 'rgba(18,20,32,1)', 60, 20); ground(GY);
+  for (let i = 0; i < 16; i++) { const x0 = 20 + i * 33, h = 90 + 140 * rnd(i + 11), sw = Math.sin(u * 2 + i) * 10; const pts = []; for (let q = 0; q <= 8; q++) pts.push([x0 + Math.sin(q * 1.3 + i) * 18 + sw * q / 8, GY - h * q / 8]);
+    line(pts, '#4a2e38', 5); pts.forEach(([px, py], q) => { if (q % 2) line([[px, py], [px + (q % 4 ? 12 : -12), py - 8]], '#6a3e4a', 3); }); }
+  const out_ = u >= 3.4, wk = ease((u - 3.4) / 2.0), x = lerp(300, 820, wk);
+  let P = u < 3.4 ? mixP(KNEEL, { ...KNEEL, nod: 10 }, Math.abs(Math.sin(u * 1.5))) : (wk < 1 ? walkP(u * 9) : mixP(POSE.stand, POSE.cheer, cl((u - 6.2) / .5)));
+  const scr = [1.2, 2.2, 2.9].some((t) => u > t && u < t + .15);
+  const J = hero(x + (scr ? 6 : 0), GY, P, .8, 1, out_ ? lerp(.6, 1, cl((x - 540) / 280)) : .6);
+  [1.2, 2.2, 2.9].forEach((t, i) => { const k = (u - t) / .25; if (k > 0 && k < 1) { line([[300 - 120, GY - 220 + i * 40], [300 + 40, GY - 120 + i * 20]], '#8a4e5e', 6, 1 - k); glow(300, GY - 150, 160, (1 - k) * .6, '255,90,90'); } });
+  const heal = cl((x - 560) / 240); crack3(J, 1 - heal, heal > 0 ? `rgba(255,${90 + 130 * heal},90,.9)` : 'rgba(255,90,90,.9)');
+  for (let i = 0; i < 12; i++) { const fx = 600 + i * 38; bloom(fx, GY, ease((x - fx + 140) / 120), i); }
+  if (u > 6.2) glow(x, GY - 150, 300, pulse(u, 6.2) * .8);
+  title(u, "YOU CAN'T HEAL WHERE YOU GOT HURT");
+}
+[1.2, 2.2, 2.9].forEach((t) => { cue(2 * SC + t, 'snip'); cue(2 * SC + t + .02, 'crack'); }); cue(2 * SC + 3.4, 'steps', { d: 2.0 }); [4.4, 4.8, 5.2].forEach((t, i) => cue(2 * SC + t, 'reveal2', { n: i })); cue(2 * SC + 6.2, 'chime', { n: 2 });
+
+// 4. THEY SEE THE SUCCESS, NOT THE STRUGGLE — the iceberg
+const WL = 900, VIG = [[400, WL + 470, 'kneel'], [660, WL + 650, 'push'], [390, WL + 850, 'study'], [670, WL + 1050, 'slump'], [520, WL + 1270, 'tired']];
+function s4(u) {
+  night('#0a0d1e', '#020204', 77, u); const off = 940 * ease((u - 2.3) / 2.2);
+  g.save(); g.translate(0, -off);
+  const wg = g.createLinearGradient(0, WL, 0, WL + 1900); wg.addColorStop(0, 'rgba(20,45,80,.95)'); wg.addColorStop(1, 'rgba(3,8,18,1)'); g.fillStyle = wg; g.fillRect(0, WL, W, 1900);
+  const ice = [[540, WL - 170], [470, WL - 40], [440, WL], [300, WL + 200], [170, WL + 700], [240, WL + 1220], [540, WL + 1480], [840, WL + 1220], [910, WL + 700], [780, WL + 200], [640, WL], [610, WL - 40]];
+  g.fillStyle = 'rgba(170,210,240,.18)'; g.beginPath(); ice.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill();
+  line([...ice, ice[0]], 'rgba(200,230,255,.7)', 4);
+  g.save(); g.beginPath(); ice.slice(0, 3).concat([[640, WL], [610, WL - 40]]).forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = '#e8f4ff'; g.shadowColor = '#bfe0ff'; g.shadowBlur = 30; g.fill(); g.restore();
+  line(Array.from({ length: 28 }, (_, j) => [j * 40, WL + Math.sin(u * 2 + j) * 4]), 'rgba(160,200,255,.8)', 3);
+  hero(540, WL - 170, mixP(POSE.stand, POSE.cheer, cl((u - .3) / .4)), .6, 1, 1); glow(540, WL - 260, 240, .5 + .2 * Math.sin(u * 4));
+  for (let i = 0; i < 18; i++) { const bx = 200 + rnd(i + 60) * 680, by = WL + 1400 - ((u * 120 + rnd(i + 61) * 1400) % 1400); g.strokeStyle = 'rgba(180,220,255,.35)'; g.lineWidth = 2; g.beginPath(); g.arc(bx, by, 4 + 4 * rnd(i), 0, 7); g.stroke(); }
+  VIG.forEach(([x, y, kind], i) => { const lit = cl((u - 5.0 - i * .3) / .4); let P = kind === 'kneel' ? KNEEL : kind === 'push' ? PUSH : kind === 'study' ? SIT : kind === 'slump' ? POSE.slump : POSE.tired;
+    if (kind === 'push') { g.fillStyle = '#2a2c3a'; g.beginPath(); g.arc(x + 80, y - 40, 44, 0, 7); g.fill(); }
+    if (kind === 'study') orb(x + 46, y - 60, 7, .9);
+    hero(x, y, P, .55, 1, lerp(.55, 1, lit)); if (lit > 0) glow(x, y - 70, 160, lit * .6); });
+  g.restore();
+  title(u, 'THEY SEE THE SUCCESS, NOT THE STRUGGLE');
+}
+cue(3 * SC + .4, 'pop'); cue(3 * SC + 2.3, 'reveal'); cue(3 * SC + 2.6, 'down'); [3.0, 3.6, 4.2].forEach((t) => cue(3 * SC + t, 'drip')); for (let i = 0; i < 5; i++) cue(3 * SC + 5.0 + i * .3, 'reveal2', { n: i }); cue(3 * SC + 6.7, 'chime', { n: 3 });
+
+// 5. ONE DAY OR DAY ONE. YOU DECIDE.
+function s5(u) {
+  night('#080a14', '#020203', 79, u); const GY = 1420, SX = 560; hills(0, GY, 80, 'rgba(16,18,28,1)', 55, 15); ground(GY);
+  const flip = cl((u - 4.2) / .5), sx = Math.abs(Math.cos(flip * Math.PI)), day1 = flip >= .5, go = ease((u - 4.9) / 1.9);
+  for (let i = 0; i < 14; i++) { const bx = SX + 60 + i * 34, a = cl((u - 4.8 - i * .06) / .3); if (a > 0) { glow(bx, GY - 3, 26, a * .6); g.fillStyle = `rgba(255,220,140,${a})`; g.beginPath(); g.arc(bx, GY - 3, 4, 0, 7); g.fill(); } }
+  line([[SX, GY], [SX, GY - 330]], '#8a8070', 10);
+  g.save(); g.translate(SX, GY - 300); g.scale(Math.max(.04, sx), 1); g.fillStyle = day1 ? '#3a2e18' : '#2a2a32'; g.strokeStyle = day1 ? GOLD : '#77778a'; g.lineWidth = 4; g.shadowColor = GOLD; g.shadowBlur = day1 ? 30 : 0; g.fillRect(-120, -40, 240, 80); g.strokeRect(-120, -40, 240, 80); g.shadowBlur = 0;
+  text(day1 ? 'DAY ONE' : 'ONE DAY', 0, 12, 40, day1 ? GOLD : '#9a9aa8', 700, 1, day1 ? 16 : 0); g.restore();
+  if (day1) glow(SX, GY - 300, 260, .6);
+  // days flying away
+  if (u < 3.8) for (let i = 0; i < 6; i++) { const k = (u - i * .6) / 1.4; if (k < 0 || k > 1) continue; g.save(); g.translate(lerp(380, 1100, k), lerp(1000, 500, k) + Math.sin(k * 9) * 30); g.rotate(k * 6); g.globalAlpha = 1 - k; g.fillStyle = '#e8e4da'; g.fillRect(-22, -26, 44, 52); g.fillStyle = RED; g.fillRect(-22, -26, 44, 12); g.restore(); }
+  let x = 420, P;
+  if (u < 3.8) P = mixP(SIT, { ...SIT, nod: 44 }, Math.abs(Math.sin(u)));
+  else if (u < 4.9) { P = mixP(SIT, { ...POSE.reach, aR: [140, 150] }, cl((u - 3.8) / .4)); x = 420 + 40 * cl((u - 3.8) / .4); }
+  else { x = lerp(460, 940, go); P = go < 1 ? walkP(u * 10) : POSE.cheer; }
+  hero(x, GY, P, .8, 1, u < 3.8 ? .7 : lerp(.7, 1, cl((u - 4.4) / .6)));
+  if (u > 6.9) glow(x, GY - 150, 300, pulse(u, 6.9) * .8);
+  title(u, 'ONE DAY OR DAY ONE. YOU DECIDE.');
+}
+for (let i = 0; i < 6; i++) cue(4 * SC + i * .6 + .1, 'whoosh'); cue(4 * SC + 4.3, 'snap'); cue(4 * SC + 4.45, 'reveal2', { n: 4 }); cue(4 * SC + 4.9, 'steps', { d: 1.9 }); cue(4 * SC + 6.9, 'chime', { n: 4 });
+
+// END CARD
+function endCard(u) {
+  g.fillStyle = '#050507'; g.fillRect(0, 0, W, H);
+  g.save(); g.letterSpacing = '4px'; text('5 HARD TRUTHS.', W / 2, 850, 70, '#fff', 700, cl(u / .4), 22); text('PART 8', W / 2, 935, 40, GOLD, 500, cl((u - .2) / .4), 14); g.restore();
+  text('Which one do you feel the most?', W / 2, 1030, 38, GREY, 400, cl((u - .5) / .4), 0);
+  text('Follow for Part 9', W / 2, 1130, 32, GOLD, 500, cl((u - 1.0) / .4), 12);
+}
+cue(ENDS + .1, 'pop');
+// ---------- film look ----------
+const grain = document.createElement('canvas'); grain.width = grain.height = 256; { const gc = grain.getContext('2d'), id = gc.createImageData(256, 256); for (let i = 0; i < id.data.length; i += 4) { const v = rnd(i * .37) * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 14; } gc.putImageData(id, 0, 0); }
+function filmLook(t) { const k = Math.floor(t * 24); g.save(); g.globalCompositeOperation = 'overlay'; for (let y = -256; y < H; y += 256) for (let x = -256; x < W; x += 256) g.drawImage(grain, x + (rnd(k) * 256 | 0), y + (rnd(k + 1) * 256 | 0)); g.restore();
+  const v = g.createRadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1250); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.65)'); g.fillStyle = v; g.fillRect(0, 0, W, H); }
+
+
+window.EV = { total: TOTAL, scene: SC, cues: EV.sort((a, b) => a.t - b.t) };
+const SCENES = [s1, s2, s3, s4, s5];
+window.render = function (t) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#050507'; g.fillRect(0, 0, W, H);
+  const i = Math.floor(t / SC);
+  if (i < NS) { const u = t - i * SC; g.save(); g.globalAlpha = cl(u / .35) * cl((SC - u) / .35); SCENES[i](u); g.restore(); }
+  else { g.save(); g.globalAlpha = cl((t - ENDS) / .3) * cl((TOTAL - t) / .4); endCard(t - ENDS); g.restore(); }
+  filmLook(t);
+};
+Promise.all([document.fonts.load('500 40px P'), document.fonts.load('700 40px P'), document.fonts.load('400 40px P')]).then(() => { window.render(0); window.READY = true; });
+</script></body></html>
