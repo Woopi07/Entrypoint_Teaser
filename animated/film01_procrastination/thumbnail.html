@@ -1,0 +1,204 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Procrastination</title>
+<style>
+@font-face{font-family:P;src:url(poppins-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:P;src:url(poppins-500.woff2) format('woff2');font-weight:500}
+@font-face{font-family:P;src:url(poppins-700.woff2) format('woff2');font-weight:700}
+html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// PROCRASTINATION — an animated short film (~72s, 16:9). Deterministic render(t).
+const W = 1920, H = 1080, cv = document.getElementById('c'), g = cv.getContext('2d');
+const TOTAL = 72; window.TL = { total: TOTAL };
+const RED = '#ff3b3b', GOLD = '#ffcf5a', GREEN = '#5ee08a', GY = 900;
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
+const ease = (k) => (k = cl(k), k * k * (3 - 2 * k)), out = (k) => 1 - Math.pow(1 - cl(k), 3);
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const win = (t, a, b, f = .35) => cl((t - a) / f) * cl((b - t) / f);
+const EV = []; const cue = (t, k, x = {}) => EV.push({ t, k, ...x });
+
+function text(s, x, y, size, col = '#fff', weight = 500, a = 1, glow = 0, align = 'center') { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.font = `${weight} ${size}px P`; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = col; if (glow) { g.shadowColor = col; g.shadowBlur = glow; } g.fillText(s, x, y); g.restore(); }
+function glow(x, y, r, a, col = '255,40,40') { if (a <= 0) return; const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `rgba(${col},${.5 * a})`); rg.addColorStop(.5, `rgba(${col},${.18 * a})`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+function rrect(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function caption(s, a, red) { text(s, W / 2, 1010, 50, red ? RED : '#fff', red ? 500 : 600, a, red ? 22 : 10); }
+
+// ---------- the character (white bean) ----------
+const BL = { bodyY: 120, bodyRx: 92, bodyRy: 110, headY: 330, headR: 118 };
+function bodyShapes(x, gy, s) { g.beginPath(); g.ellipse(x, gy - BL.bodyY * s, BL.bodyRx * s, BL.bodyRy * s, 0, 0, 7); g.moveTo(x + BL.headR * s, gy - BL.headY * s); g.arc(x, gy - BL.headY * s, BL.headR * s, 0, 7); }
+function arm(sx, sy, hx, hy, s, col, w = 24) { g.save(); g.strokeStyle = col; g.lineWidth = w * s; g.lineCap = 'round'; const mx = (sx + hx) / 2 + (hx - sx) * .05, my = Math.max(sy, hy) + 10 * s; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(mx, my, hx, hy); g.stroke(); g.fillStyle = col; g.beginPath(); g.arc(hx, hy, 15 * s, 0, 7); g.fill(); g.restore(); }
+// o: { look:[dx,dy], exp, hL, hR, sweat, blink, phone, mouthOpen }
+function bean(x, gy, s, o = {}) {
+  const hx = x, hy = gy - BL.headY * s, look = o.look || [0, 0], exp = o.exp || 'neutral';
+  const sL = [x - 78 * s, gy - 190 * s], sR = [x + 78 * s, gy - 190 * s];
+  const hL = o.hL || [x - 120 * s, gy - 60 * s], hR = o.hR || [x + 120 * s, gy - 60 * s];
+  g.save(); g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, gy + 4, 110 * s, 16 * s, 0, 0, 7); g.fill(); g.restore();
+  // legs
+  g.save(); g.strokeStyle = '#d9dbe3'; g.lineWidth = 26 * s; g.lineCap = 'round'; [-40, 40].forEach((d) => { g.beginPath(); g.moveTo(x + d * s, gy - 40 * s); g.lineTo(x + d * 1.1 * s, gy - 8 * s); g.stroke(); }); g.restore();
+  const grad = g.createRadialGradient(hx - 50 * s, hy - 60 * s, 10, x, gy - 220 * s, 330 * s); grad.addColorStop(0, '#ffffff'); grad.addColorStop(.6, '#eceef4'); grad.addColorStop(1, '#a9adbb');
+  g.save(); g.fillStyle = grad; g.shadowColor = 'rgba(255,255,255,.25)'; g.shadowBlur = 30; bodyShapes(x, gy, s); g.fill(); g.restore();
+  arm(...sL, ...hL, s, '#e4e6ee'); arm(...sR, ...hR, s, '#e4e6ee');
+  if (o.phone) phone(o.phone === 'L' ? hL : hR, s, o.phoneOn !== false);
+  // face
+  const ex = 40 * s, ey = hy - 8 * s, blink = o.blink;
+  [-1, 1].forEach((d) => { const cx = hx + d * ex + look[0] * 6 * s, cy = ey;
+    if (blink || exp === 'sleep') { g.save(); g.strokeStyle = '#111'; g.lineWidth = 5 * s; g.beginPath(); g.arc(cx, cy, 16 * s, .15 * Math.PI, .85 * Math.PI); g.stroke(); g.restore(); }
+    else { g.save(); g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 4.5 * s; g.beginPath(); g.ellipse(cx, cy, 24 * s, (exp === 'shock' ? 28 : 25) * s, 0, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = '#111'; g.beginPath(); g.arc(cx + look[0] * 9 * s, cy + look[1] * 9 * s, (exp === 'shock' ? 8 : 11) * s, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(cx + look[0] * 9 * s - 3 * s, cy + look[1] * 9 * s - 4 * s, 3 * s, 0, 7); g.fill(); g.restore(); }
+    // brows
+    g.save(); g.strokeStyle = '#222'; g.lineWidth = 6 * s; g.lineCap = 'round'; g.beginPath(); const by = ey - 42 * s;
+    const tilt = { worried: -10, determined: 10, shock: -4, happy: -2, neutral: 0, sleep: 0, tired: 4 }[exp] || 0;
+    g.moveTo(cx - 18 * s, by + d * tilt * -s * -1 * (d > 0 ? -1 : 1) * 0 + (d < 0 ? tilt : -tilt) * s * .0 + (exp === 'shock' ? -8 * s : 0)); g.lineTo(cx + 18 * s, by + (exp === 'shock' ? -8 * s : 0));
+    g.restore();
+    g.save(); g.strokeStyle = '#222'; g.lineWidth = 6 * s; g.lineCap = 'round'; g.beginPath(); const inner = cx - d * 18 * s, outer = cx + d * 18 * s, lift = exp === 'shock' ? -10 * s : 0;
+    g.moveTo(outer, by + lift); g.lineTo(inner, by + lift + tilt * s); g.stroke(); g.restore(); });
+  // mouth
+  g.save(); g.strokeStyle = '#111'; g.fillStyle = '#3a1a1a'; g.lineWidth = 5 * s; g.lineCap = 'round'; const my = hy + 52 * s;
+  if (exp === 'happy') { g.beginPath(); g.arc(hx, my - 10 * s, 22 * s, .15 * Math.PI, .85 * Math.PI); if (o.mouthOpen) { g.closePath(); g.fill(); } g.stroke(); }
+  else if (exp === 'shock') { g.beginPath(); g.ellipse(hx, my, 11 * s, 15 * s, 0, 0, 7); g.fill(); g.stroke(); }
+  else if (exp === 'worried') { g.beginPath(); g.moveTo(hx - 16 * s, my + 4 * s); g.quadraticCurveTo(hx - 8 * s, my - 6 * s, hx, my + 2 * s); g.quadraticCurveTo(hx + 8 * s, my + 8 * s, hx + 16 * s, my - 2 * s); g.stroke(); }
+  else if (exp === 'sleep') { g.beginPath(); g.ellipse(hx, my, 7 * s, 9 * s, 0, 0, 7); g.stroke(); }
+  else if (exp === 'determined') { g.beginPath(); g.moveTo(hx - 18 * s, my); g.lineTo(hx + 18 * s, my - 2 * s); g.stroke(); }
+  else if (exp === 'tired') { g.beginPath(); g.moveTo(hx - 14 * s, my + 2 * s); g.lineTo(hx + 14 * s, my + 2 * s); g.stroke(); }
+  else { g.beginPath(); g.arc(hx, my - 14 * s, 14 * s, .25 * Math.PI, .75 * Math.PI); g.stroke(); }
+  g.restore();
+  if (exp === 'tired') [-1, 1].forEach((d) => { g.save(); g.strokeStyle = 'rgba(120,120,150,.6)'; g.lineWidth = 3 * s; g.beginPath(); g.arc(hx + d * ex, ey + 22 * s, 14 * s, .1 * Math.PI, .9 * Math.PI); g.stroke(); g.restore(); });
+  if (o.sweat) { const sx = hx + 105 * s, sy = hy - 60 * s + (o.sweatY || 0); g.save(); g.globalAlpha = o.sweat; g.fillStyle = '#8fd0ff'; g.beginPath(); g.moveTo(sx, sy - 24 * s); g.quadraticCurveTo(sx + 16 * s, sy, sx, sy + 12 * s); g.quadraticCurveTo(sx - 16 * s, sy, sx, sy - 24 * s); g.fill(); g.restore(); }
+  if (o.phone && o.phoneOn !== false) glow(hx, hy + 10 * s, 160 * s, .5, '120,170,255');
+  return { hL, hR, head: [hx, hy] };
+}
+function phone([x, y], s, on) { g.save(); g.translate(x, y - 30 * s); rrect(-20 * s, -36 * s, 40 * s, 72 * s, 8 * s); g.fillStyle = '#16161c'; g.fill(); g.strokeStyle = '#444'; g.lineWidth = 3; g.stroke();
+  if (on) { rrect(-16 * s, -30 * s, 32 * s, 60 * s, 5 * s); g.fillStyle = '#9fc6ff'; g.shadowColor = '#7fb2ff'; g.shadowBlur = 24; g.fill(); } g.restore(); }
+
+// ---------- the shadow ----------
+function shade(x, gy, s, a = 1, flick = 0) { if (a <= 0 || s <= .02) return; g.save(); g.globalAlpha = a * (1 - flick * (rnd(Math.floor(flick * 40)) > .5 ? .7 : 0));
+  glow(x, gy - 260 * s, 420 * s, .9);
+  g.fillStyle = RED; g.shadowColor = RED; g.shadowBlur = 40; bodyShapes(x, gy, s); g.fill(); g.shadowBlur = 0;
+  g.fillStyle = '#050505'; g.save(); g.translate(x, gy); g.scale(.965, .975); g.translate(-x, -gy + 3 * s); bodyShapes(x, gy, s); g.fill(); g.restore();
+  const hy = gy - BL.headY * s; g.strokeStyle = RED; g.lineWidth = 6 * s; g.lineCap = 'round'; g.shadowColor = RED; g.shadowBlur = 18;
+  [-1, 1].forEach((d) => { g.beginPath(); g.arc(x + d * 38 * s, hy - 2 * s, 15 * s, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke(); });
+  g.beginPath(); g.arc(x, hy + 18 * s, 34 * s, .18 * Math.PI, .82 * Math.PI); g.stroke(); g.restore(); }
+
+// ---------- the room ----------
+const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI'];
+function room(t, day, clockA, warm = 0, redA = 0) {
+  const bg = g.createLinearGradient(0, 0, 0, GY); bg.addColorStop(0, '#15161d'); bg.addColorStop(1, '#0c0c11'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  if (warm > 0) glow(700, 420, 900, warm * .7, '255,190,110');
+  if (redA > 0) { g.fillStyle = `rgba(90,0,0,${.35 * redA})`; g.fillRect(0, 0, W, H); }
+  g.fillStyle = '#08080b'; g.fillRect(0, GY, W, H - GY); g.strokeStyle = 'rgba(200,205,225,.35)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, GY); g.lineTo(W, GY); g.stroke();
+  // calendar
+  const fl = day.flip || 0; g.save(); g.translate(300, 330); rrect(-85, -100, 170, 200, 10); g.fillStyle = '#e9e6df'; g.fill(); g.fillStyle = '#d64040'; rrect(-85, -100, 170, 48, 10); g.fill(); g.fillRect(-85, -70, 170, 18);
+  text(day.name, 0, 30, 58, '#222', 700); if (fl > 0 && fl < 1) { g.save(); g.scale(1, 1 - fl); g.fillStyle = '#f4f1ea'; g.fillRect(-85, -52, 170, 152); text(day.prev, 0, 30, 58, '#222', 700); g.restore(); } g.restore();
+  // clock
+  g.save(); g.translate(560, 290); g.fillStyle = '#e9e6df'; g.beginPath(); g.arc(0, 0, 62, 0, 7); g.fill(); g.strokeStyle = '#333'; g.lineWidth = 6; g.stroke();
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.fillStyle = '#555'; g.fillRect(Math.sin(a) * 50 - 2, -Math.cos(a) * 50 - 2, 4, 4); }
+  const hand = (a, l, w) => { g.strokeStyle = '#222'; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.sin(a) * l, -Math.cos(a) * l); g.stroke(); };
+  hand(clockA / 12, 30, 6); hand(clockA, 46, 4); g.restore();
+}
+function desk(lapScreen) {
+  g.fillStyle = '#2a2018'; g.fillRect(560, 760, 860, 26); g.fillStyle = '#1a140f'; g.fillRect(590, 786, 24, 114); g.fillRect(1366, 786, 24, 114);
+  g.save(); g.fillStyle = '#2c2d36'; rrect(1060, 742, 300, 18, 6); g.fill(); g.fillStyle = '#1d1e25'; rrect(1080, 560, 260, 184, 10); g.fill(); g.strokeStyle = '#4a4b58'; g.lineWidth = 4; g.stroke(); g.restore();
+  g.save(); g.beginPath(); g.rect(1092, 572, 236, 160); g.clip(); lapScreen(1092, 572, 236, 160); g.restore();
+}
+function screenDoc(pct, a = 1, submitted = 0) { return (x, y, w, h) => { g.fillStyle = `rgba(230,235,245,${.9 * a})`; g.fillRect(x, y, w, h); text('ESSAY.docx', x + 14, y + 22, 18, '#333', 600, a, 0, 'left');
+  for (let i = 0; i < 5; i++) { const lw = (w - 28) * cl(pct * 5 - i) ; if (lw > 0) { g.fillStyle = 'rgba(80,90,110,.6)'; g.fillRect(x + 14, y + 46 + i * 14, lw, 6); } }
+  g.fillStyle = '#cfd3dc'; g.fillRect(x + 14, y + 128, w - 28, 14); g.fillStyle = pct >= 1 ? GREEN : '#4a7bd8'; g.fillRect(x + 14, y + 128, (w - 28) * pct, 14); text(Math.round(pct * 100) + '%', x + w - 14, y + 112, 18, '#333', 700, a, 0, 'right');
+  if (submitted > 0) { g.fillStyle = `rgba(30,140,80,${.92 * submitted})`; g.fillRect(x, y, w, h); text('SUBMITTED', x + w / 2, y + h / 2, 30, '#fff', 700, submitted, 10); } }; }
+
+// ---------- timeline ----------
+function film(t) {
+  // TITLE 0–5
+  if (t < 5) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); const a = win(t, .4, 4.6, .6); glow(W / 2, H / 2, 700, .35 * a); g.save(); g.letterSpacing = `${lerp(30, 14, ease(t / 4))}px`; text('PROCRASTINATION', W / 2, H / 2 - 20, 92, '#fff', 700, a, 18); g.restore(); text('an animated short film', W / 2, H / 2 + 70, 30, '#bbb', 400, win(t, 1.2, 4.6, .6)); return; }
+  // END 61.5–72
+  if (t >= 61.5) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); const fadeAll = cl((72 - t) / .8);
+    text('The essay took 2 hours.', W / 2, 400, 60, '#fff', 600, cl((t - 62) / .5) * fadeAll, 8);
+    text('Putting it off took 4 days.', W / 2, 500, 60, RED, 600, cl((t - 64) / .5) * fadeAll, 22);
+    text("Start before you're ready.", W / 2, 680, 70, GOLD, 700, cl((t - 66.6) / .6) * fadeAll, 24);
+    return; }
+  // day / clock state
+  let day = { name: 'MON' }, clockA = 2 * Math.PI * (9 / 12) * 12 / 12;
+  const flips = [24, 29, 34, 39]; flips.forEach((ft, i) => { if (t >= ft) day = { name: DAYS[i + 1], prev: DAYS[i], flip: cl((t - ft) / .5) }; });
+  if (t < 24) clockA = Math.PI * 2 * (t / 60); else if (t < 39) clockA = Math.PI * 2 * (t - 24) * 1.4; else if (t < 57) clockA = Math.PI * 2 * (11 + (t - 39) / 60) ; else clockA = Math.PI * 2 * (11 + lerp(.1, .97, (t - 57) / 3.8));
+  const redA = t >= 13 && t < 57 ? (t < 39 ? .3 + .1 * Math.floor((t - 24) / 5 + 1) * (t >= 24) : lerp(.6, 1, cl((t - 42) / 2))) * cl((t - 13) / 2) * (1 - cl((t - 55) / 1.5)) : 0;
+  const warm = cl((t - 56) / 2);
+  const shake = t > 42.5 && t < 48 ? Math.sin(t * 60) * 6 * (1 - cl((t - 47) / 1)) : 0;
+  g.save(); g.translate(shake, 0);
+  room(t, day, clockA, warm, redA);
+  // shadow behind
+  let ss = 0, sa = 0, flick = 0;
+  if (t >= 13 && t < 57) { sa = cl((t - 13) / 2); ss = t < 24 ? lerp(.6, 1.3, out((t - 13) / 2)) : (t < 39 ? [1.5, 1.8, 2.1][Math.min(2, Math.floor((t - 24) / 5))] : lerp(2.1, 2.5, ease((t - 41.5) / 2)));
+    if (t >= 54.6) { const k = cl((t - 54.6) / 1.6); ss *= 1 - ease(k); flick = k; sa *= 1 - k * .5; } }
+  shade(1530, GY + 40, ss, sa, flick);
+  // the character
+  let bx = 840, by = GY, s = 1, o = { exp: 'neutral', look: [0, 0] };
+  const blink = (Math.floor(t * 10) % 37) === 0;
+  const lapL = [1120, 700], lapR = [1170, 690];
+  const typing = (k) => ({ hL: [1110 + Math.sin(k * 30) * 6, 700 + Math.abs(Math.sin(k * 30)) * -10], hR: [1190 + Math.cos(k * 33) * 6, 696 + Math.abs(Math.cos(k * 33)) * -10] });
+  let pct = 0, sub = 0;
+  if (t < 7.2) { const k = ease((t - 5) / 2.2); bx = lerp(-200, 840, k); by = GY - Math.abs(Math.sin(t * 9)) * 14 * (k < 1); o = { exp: 'happy', look: [1, 0] }; }
+  else if (t < 10.5) { o = { exp: 'determined', look: [.4, .3], hL: [760, 700 - 20 * Math.abs(Math.sin(t * 6))], hR: [920, 700 - 20 * Math.abs(Math.sin(t * 6 + 1))] }; }
+  else if (t < 15) { o = { exp: 'determined', look: [1, .5], ...typing(t) }; pct = .04 * cl((t - 10.5) / 4); }
+  else if (t < 21.6) { pct = .04; const lk = t < 18.5 ? [1, -.2] : [-.2, .6]; o = { exp: t < 18.5 ? 'neutral' : 'worried', look: lk, hL: [760, 720], hR: [1100, 720], phone: t > 16 ? 'L' : 0, phoneOn: true }; if (t > 16) o.hL = [790, 700]; }
+  else if (t < 24) { pct = .04; o = { exp: 'happy', look: [-.6, .7], phone: 'L', hL: lerp(790, 860, cl((t - 21.6) / .5)) && [lerp(790, 760, cl((t - 21.6) / .5)), lerp(700, 650, cl((t - 21.6) / .5))], hR: [960, 720] }; }
+  else if (t < 39) { pct = .04; const d = Math.floor((t - 24) / 5);
+    if (d === 0) o = { exp: 'happy', mouthOpen: Math.sin(t * 8) > 0, look: [-.6, .7], phone: 'L', hL: [760, 650 + Math.sin(t * 8) * 4], hR: [960, 720] };
+    else if (d === 1) { o = { exp: 'sleep', hL: [760, 730], hR: [920, 730] }; by = GY + 30; }
+    else o = { exp: 'tired', look: [-.6, .7], phone: 'L', hL: [760, 650], hR: [960, 720] }; }
+  else if (t < 50) { pct = .04; const sh = t > 40.4; o = { exp: sh ? (t < 42 ? 'shock' : 'worried') : 'tired', look: sh ? [.7, -.4] : [-.6, .7], phone: 'L', hL: [760, sh ? 670 : 650], hR: [960, 720], sweat: cl((t - 41) / .5), sweatY: ((t * 30) % 30) }; bx += t > 42.5 ? Math.sin(t * 50) * 3 : 0; }
+  else if (t < 57) { pct = .04; const st = ease((t - 51.5) / .6);
+    o = { exp: t < 51.5 ? 'sleep' : 'determined', look: [1, -.3], phone: t < 52.6 ? 'L' : 0, hL: t < 52.6 ? [lerp(760, 720, st), lerp(650, 740, ease((t - 52) / .6))] : [760, 700], hR: [1000, 640 - 40 * st] }; by = GY - 70 * st * (1 - cl((t - 56.2) / .6)); }
+  else { const k = cl((t - 57) / 3.6); pct = lerp(.04, 1, k); sub = cl((t - 60.6) / .3); o = sub > 0 ? { exp: 'happy', mouthOpen: true, look: [0, -.2], hL: [700, 520], hR: [980, 520] } : { exp: 'determined', look: [1, .5], ...typing(t * 1.6) }; }
+  o.blink = blink && o.exp !== 'sleep' && o.exp !== 'shock';
+  bean(bx, by, s, o);
+  if (o.exp === 'sleep' && t < 50) [0, 1, 2].forEach((i) => { const k = (t * .7 + i / 3) % 1; text('z', bx + 120 + 60 * k, by - 460 - 120 * k, 30 + 20 * k, '#cfd3e0', 700, 1 - k); });
+  // phone on desk after putting it down
+  if (t >= 52.6 && t < 61.5) phone([700, 768], .8, false);
+  desk(screenDoc(pct, 1, sub));
+  if (t < 24 && t > 15.6 && t < 16.4) glow(790, 720, 160, 1 - Math.abs(t - 16) / .4, '120,170,255');
+  // notification
+  if (t > 40 && t < 50) { const a = win(t, 40, 49.5, .3), y = lerp(-80, 120, out((t - 40) / .4)); g.save(); g.globalAlpha = a; rrect(W / 2 - 330, y - 50, 660, 100, 22); g.fillStyle = '#f2f2f5'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 30; g.fill(); g.shadowBlur = 0;
+    g.fillStyle = RED; rrect(W / 2 - 310, y - 30, 60, 60, 14); g.fill(); text('!', W / 2 - 280, y + 2, 40, '#fff', 700); text('REMINDER', W / 2 - 230, y - 18, 20, '#888', 600, 1, 0, 'left'); text('Essay due TONIGHT, 11:59 PM', W / 2 - 230, y + 14, 30, '#111', 600, 1, 0, 'left'); g.restore(); }
+  // laughter
+  if (t > 43 && t < 48.5) for (let i = 0; i < 6; i++) { const k = ((t - 43) * .9 + i / 6) % 1; text('HA', 1300 + rnd(i) * 480, 520 - 280 * k + rnd(i + 3) * 120, 40 + 30 * rnd(i + 5), RED, 700, (1 - k) * win(t, 43, 48.5, .3), 20); }
+  // shadow vanishing sparks
+  if (t > 55.4 && t < 57.2) for (let i = 0; i < 40; i++) { const k = (t - 55.4) / 1.8, a = rnd(i) * 7, v = 200 + 400 * rnd(i + 9); g.fillStyle = `rgba(255,60,60,${1 - k})`; g.beginPath(); g.arc(1530 + Math.cos(a) * v * out(k), 600 + Math.sin(a) * v * out(k), 5 * (1 - k) + 1, 0, 7); g.fill(); }
+  g.restore();
+  // captions
+  caption('Okay. Today I start.', win(t, 7.6, 10.4), false);
+  caption('you have all week...', win(t, 15.2, 18.2), true);
+  caption('just five minutes.', win(t, 18.7, 21.7), true);
+  caption('relax.', win(t, 25.2, 28.4), true);
+  caption('you deserve a break.', win(t, 30.2, 33.4), true);
+  caption('tomorrow.', win(t, 35.2, 38.4), true);
+  caption('...', win(t, 50.2, 51.4), false);
+  caption('Not today.', win(t, 52.8, 55.4), false);
+}
+// sounds
+cue(.5, 'reveal'); cue(5.0, 'steps', { d: 2.2 }); cue(7.3, 'pop'); cue(10.5, 'typing', { d: 4.4 });
+cue(13.0, 'reveal'); cue(15.8, 'buzz'); cue(16.3, 'buzz'); cue(21.7, 'pop');
+[24, 29, 34, 39].forEach((t) => cue(t, 'whoosh')); for (let t = 24.25; t < 39; t += .5) cue(t, 'tick', { n: 0 });
+cue(40.0, 'buzz'); cue(40.1, 'pop'); cue(40.4, 'down'); cue(41.6, 'boom'); cue(43.0, 'thunder'); [43.2, 44.2, 45.2, 46.2].forEach((t) => cue(t, 'down'));
+cue(51.5, 'rise'); cue(52.6, 'thud'); cue(55.0, 'burst'); cue(57.0, 'typing', { d: 3.6 }); cue(60.6, 'chime', { n: 4 });
+cue(62.0, 'pop'); cue(64.0, 'thud'); cue(66.6, 'chime', { n: 0 });
+
+const grain = document.createElement('canvas'); grain.width = grain.height = 256; { const gc = grain.getContext('2d'), id = gc.createImageData(256, 256); for (let i = 0; i < id.data.length; i += 4) { const v = rnd(i * .37) * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 12; } gc.putImageData(id, 0, 0); }
+function filmLook(t) { const k = Math.floor(t * 24); g.save(); g.globalCompositeOperation = 'overlay'; for (let y = -256; y < H; y += 256) for (let x = -256; x < W; x += 256) g.drawImage(grain, x + (rnd(k) * 256 | 0), y + (rnd(k + 1) * 256 | 0)); g.restore();
+  const v = g.createRadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1150); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.6)'); g.fillStyle = v; g.fillRect(0, 0, W, H); }
+
+window.EV = { total: TOTAL, scene: TOTAL, cues: EV.sort((a, b) => a.t - b.t) };
+window.render = function () {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  const bg = g.createRadialGradient(1450, 500, 50, 1200, 540, 1300); bg.addColorStop(0, '#3a0606'); bg.addColorStop(.55, '#140306'); bg.addColorStop(1, '#050505'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  shade(1490, 1290, 2.15, 1, 0);
+  text('tomorrow.', 1490, 1010, 64, RED, 600, 1, 30);
+  bean(520, 1250, 1.75, { exp: 'shock', look: [.9, .2], sweat: 1, sweatY: 10, hL: [700, 900], hR: [900, 880] });
+  // laptop showing 4%
+  g.save(); g.translate(930, 800); g.rotate(-.05); rrect(-210, -150, 420, 280, 18); g.fillStyle = '#1d1e25'; g.fill(); g.strokeStyle = '#555'; g.lineWidth = 6; g.stroke();
+  g.fillStyle = '#e9edf5'; g.fillRect(-190, -130, 380, 240); text('ESSAY.docx', -170, -100, 26, '#333', 700, 1, 0, 'left');
+  text('4%', 0, -10, 120, RED, 700, 1, 0); g.fillStyle = '#cfd3dc'; g.fillRect(-170, 70, 340, 22); g.fillStyle = RED; g.fillRect(-170, 70, 340 * .04 + 4, 22); g.restore();
+  // big time stamp
+  g.save(); g.letterSpacing = '2px'; text('11:59 PM', 60, 140, 150, RED, 700, 1, 36, 'left'); g.restore();
+  const v = g.createRadialGradient(W / 2, H / 2, 600, W / 2, H / 2, 1200); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+};
+Promise.all([document.fonts.load('500 40px P'), document.fonts.load('700 40px P'), document.fonts.load('400 40px P')]).then(() => { window.render(); window.READY = true; });
+</script></body></html>
