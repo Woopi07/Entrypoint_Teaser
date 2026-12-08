@@ -197,7 +197,7 @@ function s5(u) {
   if (u > 6.9) glow(x, GY - 150, 320, pulse(u, 6.9) * .8);
   title(u, 'THE ONLY CAGE IS IN YOUR MIND');
 }
-[0, 1.1, 2.2].forEach((t) => cue(4 * SC + t + .1, 'clank', { n: t * 100 })); cue(4 * SC + 3.5, 'down'); cue(4 * SC + 4.4, 'burst'); cue(4 * SC + 4.5, 'rise'); cue(4 * SC + 5.4, 'steps', { d: 1.4 }); cue(4 * SC + 6.9, 'chime', { n: 4 });
+[0, 1.1, 2.2].forEach((t) => cue(4 * SC + t + .1, 'clank', { n: Math.round(t * 100) })); cue(4 * SC + 3.5, 'down'); cue(4 * SC + 4.4, 'burst'); cue(4 * SC + 4.5, 'rise'); cue(4 * SC + 5.4, 'steps', { d: 1.4 }); cue(4 * SC + 6.9, 'chime', { n: 4 });
 
 // END CARD
 function endCard(u) {
