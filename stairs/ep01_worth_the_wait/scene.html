@@ -171,6 +171,7 @@ function film(t) {
   TEMPT.forEach((o) => { const d = t - o.tr; if (d > -.4 && d < .3) { if (o.r === 'swat') P = { ...POSE.toss, aR: [70, 50] }; if (o.r === 'push') P = PUSH; if (o.r === 'kick') P = { ...POSE.stand, lean: -6, lR: [70, 60], aL: [-40, -20], aR: [30, 20] }; }
     if (o.r === 'jump' && d > -.45 && d < .45) { jy = Math.sin((d + .45) / .9 * Math.PI) * 150; P = { ...POSE.cheer, lL: [-40, 30], lR: [40, 60], dip: 10 }; } });
   if (t > COIN_R - 1.0 && t < COIN_R - .1) P = { ...POSE.stand, aR: [95, 85], nod: 6 };
+  P = { ...P, lean: -P.lean, nod: -P.nod }; // face right, toward IMPULSE
   const HJ = hero(hx0, hy0 - jy, P, .72, 1, 1); label(HJ, 'PATIENCE', 1 - cl((t - COIN_T - .3) / .3) * cl((COIN_R + .2 - t) / .3));
   if (t > 27) glow(hx0, hy0 - 140, 320, pulse(t, 27) * .8);
   g.restore();
