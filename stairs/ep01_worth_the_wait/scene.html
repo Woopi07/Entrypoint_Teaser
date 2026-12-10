@@ -161,7 +161,7 @@ function film(t) {
   if (t >= COIN_T) ip = lerp(pAt(COIN_T) + 5.2, COIN_P, ease((t - COIN_T) / .8));
   const cast = TEMPT.some((o) => t > o.ts - .3 && t < o.ts + .6);
   IP = cast ? flipP({ ...POSE.give, aR: [100, 115] }) : flipP(mixP(POSE.stand, { ...POSE.stand, lean: -8, aL: [-30, -20], aR: [40, 30] }, Math.sin(t * 3) * .5 + .5));
-  if (t >= COIN_T) IP = flipP({ ...POSE.give, aR: [80, 95] });
+  if (t >= COIN_T) IP = flipP({ ...POSE.give, aR: [55, 70] });
   const dis = cl((t - (COIN_R - .5)) / 1.2); IA = 1 - dis;
   if (IA > 0) { const [ix, iy] = stepPos(ip); glow(ix, iy - 140, 260, .7 * IA, '255,90,60'); const IJ = fig(ix, iy, IP, .72, MAG, IA); label(IJ, 'IMPULSE', IA, '#ff8a6a');
     if (t >= COIN_T) { coinG(IJ.aL[1][0] - 16, IJ.aL[1][1] - 16, 26, IA, 0); text('NOW', IJ.aL[1][0] - 16, IJ.aL[1][1] - 15, 15, '#5a3a00', 700, IA * cl((t - COIN_T - .6) / .4), 0); }
@@ -171,7 +171,7 @@ function film(t) {
   TEMPT.forEach((o) => { const d = t - o.tr; if (d > -.4 && d < .3) { if (o.r === 'swat') P = { ...POSE.toss, aR: [70, 50] }; if (o.r === 'push') P = PUSH; if (o.r === 'kick') P = { ...POSE.stand, lean: -6, lR: [70, 60], aL: [-40, -20], aR: [30, 20] }; }
     if (o.r === 'jump' && d > -.45 && d < .45) { jy = Math.sin((d + .45) / .9 * Math.PI) * 150; P = { ...POSE.cheer, lL: [-40, 30], lR: [40, 60], dip: 10 }; } });
   if (t > COIN_R - 1.0 && t < COIN_R - .1) P = { ...POSE.stand, aR: [95, 85], nod: 6 };
-  const HJ = hero(hx0, hy0 - jy, P, .72, 1, 1); label(HJ, 'PATIENCE');
+  const HJ = hero(hx0, hy0 - jy, P, .72, 1, 1); label(HJ, 'PATIENCE', 1 - cl((t - COIN_T - .3) / .3) * cl((COIN_R + .2 - t) / .3));
   if (t > 27) glow(hx0, hy0 - 140, 320, pulse(t, 27) * .8);
   g.restore();
   // ending
