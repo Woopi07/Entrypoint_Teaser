@@ -13,8 +13,8 @@ Code name: `LONE LIGHT` (next story) or `LONE LIGHT <n>` (story n).
 | # | Title | Status |
 |---|---|---|
 | 1 | Nobody Clapped (empty stadium -> final race) | DONE `out/lonelight_ep01_nobody_clapped.mp4` |
-| 2 | The Last One on the Court (basketball, rain, missed shots) | next |
-| 3 | The Empty Gym (5 AM, flickering lights) | |
+| 2 | Consistency Over Talent (basketball: TALENT goes home, CONSISTENCY stays 365 days, buzzer-beater) | DONE `out/lonelight_ep02_consistency_over_talent.mp4` |
+| 3 | The Empty Gym (5 AM, flickering lights) | next |
 | 4 | The Empty Room (piano to empty seats) | |
 | 5 | Lights Off (last one in the office) | |
 | 6 | The Road Nobody Took (cycling into the storm) | |
@@ -25,4 +25,5 @@ Code name: `LONE LIGHT` (next story) or `LONE LIGHT <n>` (story n).
 
 ## Build
 `TMPDIR=<scratch> bash lifelessons/build_ll.sh lonelight/<dir> lonelight_<nn>_<slug> <frames>` (frames = seconds x 30).
+Ep02 adds: outdoor court (`outdoor`, lamp, fence, city), `arena` (wood floor, light banks, `arenaWall`), `hoop`, `shotBall` (swish/rimin/rimout/air), `actor` (gold `fig` or white `hero` + label), sound cues bounce/swish/buzzer.
 Scan frames for dark glitch frames after build.

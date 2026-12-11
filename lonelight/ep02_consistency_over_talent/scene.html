@@ -257,7 +257,7 @@ function outdoor(t, o) { o = { rain: 1, lamp: 1, ...o }; cityBG(t, o); fence();
   courtLines(o); lampPost(t, o.lamp); hoop(t, o.net || 0); return o; }
 function arena(t, o) { o = { lit: 1, crowd: true, banks: [1, 1, 1, 1], flash: true, led: true, ...o }; R0Z = 21;
   const sg = g.createLinearGradient(0, 0, 0, H); sg.addColorStop(0, '#020309'); sg.addColorStop(1, '#0a0e20'); g.fillStyle = sg; g.fillRect(0, 0, W, H);
-  roof(t, { ...o, screen: null }); stands(t, o); frontWall(t, o);
+  roof(t, { ...o, screen: null }); stands(t, o); arenaWall(t, o);
   const zn = Math.max(CAM.z + .6, -20); floorFill(R0Z, rgb([120, 74, 36], .35 + .65 * o.lit));
   g.save(); g.strokeStyle = `rgba(40,20,6,${.25 * (.4 + .6 * o.lit)})`; g.lineWidth = 1; g.beginPath(); for (let z = Math.ceil(zn); z < R0Z; z += .5) { const a = P3(-40, 0, z), b = P3(40, 0, z); if (a && b) { g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); } } g.stroke(); g.restore();
   const BX = [-6, 1, 7, 12]; BX.forEach((bx, i) => { const on = o.banks[i]; if (on <= 0) return; const p = P3(bx, 0, 9.5); if (p) { g.save(); g.translate(p[0], p[1]); g.scale(1, .3); glow(0, 0, 5 * FL / p[2], on * .5 * (.4 + .6 * o.lit), '255,226,180'); g.restore(); } });
@@ -265,6 +265,11 @@ function arena(t, o) { o = { lit: 1, crowd: true, banks: [1, 1, 1, 1], flash: tr
   g.save(); g.globalCompositeOperation = 'lighter'; BX.forEach((bx, i) => { const on = o.banks[i]; if (on <= 0) return; const a = P3(bx - 1, 15, 9.5), b = P3(bx + 1, 15, 9.5), c = P3(bx + 3.5, 0, 9.5), d = P3(bx - 3.5, 0, 9.5); if (!a || !b || !c || !d) return;
     const bg = g.createLinearGradient(0, a[1], 0, c[1]); bg.addColorStop(0, `rgba(255,236,200,${.16 * on})`); bg.addColorStop(1, `rgba(255,220,170,${.03 * on})`); g.fillStyle = bg; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fill();
     glow((a[0] + b[0]) / 2, a[1], 90, on, '255,240,210'); }); g.restore(); return o; }
+function arenaWall(t, o) { const z = R0Z - .02;
+  for (let x = -70; x < 70; x += 2) { quad(P3(x, 0, z), P3(x + 2.05, 0, z), P3(x + 2.05, R0Y, z), P3(x, R0Y, z), rgb([14, 18, 40], .7 + .6 * o.lit));
+    if (o.led) { const a = P3(x, 1.25, z - .01), b = P3(x + 2.05, .55, z - .01); if (a && b) { const lg = g.createLinearGradient(0, a[1], 0, b[1]); lg.addColorStop(0, '#2a62ff'); lg.addColorStop(1, '#1a3cb0'); g.fillStyle = lg; g.beginPath(); const c = P3(x + 2.05, 1.25, z - .01), d = P3(x, .55, z - .01); if (c && d) { g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); g.lineTo(b[0], b[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fill(); } } } }
+  if (o.led) for (let x = -70 + ((t * 3) % 8); x < 70; x += 8) { const p = P3(x, .9, z - .02), q = P3(x, .55, z - .02); if (p && q && p[0] > -200 && p[0] < W + 200) text('FINAL', p[0], p[1], (q[1] - p[1]) * 1.4, '#fff', 700, .85, 10); }
+  for (let x = -70; x < 70; x += 2) { const c = P3(x, R0Y, z), d = P3(x + 2, R0Y, z); if (c && d) line([c.slice(0, 2), d.slice(0, 2)], `rgba(255,214,140,${.25 + .3 * o.lit})`, 2); } }
 function hud(t, a, score, clock, red) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.fillStyle = 'rgba(4,6,14,.78)'; rr(W / 2 - 330, 210, 660, 92, 18); g.fill(); g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 2; g.stroke();
   g.letterSpacing = '3px'; text('HOME', W / 2 - 250, 256, 26, '#dfe6ff', 600, 1, 0); text('AWAY', W / 2 + 250, 256, 26, '#dfe6ff', 600, 1, 0); text(score, W / 2 - 60, 258, 48, '#fff', 700, 1, 12);
   text(clock, W / 2 + 120, 258, 44, red ? '#ff5050' : '#ffcf5a', 700, 1, 16); g.restore(); }
@@ -287,7 +292,7 @@ function film(t) {
     const J = actor(HX, HZ, b.P, { y: b.y, label: 'CONSISTENCY', la, glow: .2, ball: b.hold ? 'hold' : null }); if (t < SH.h1.t0 - .65 && J) dribble(J, HX, HZ, t); const hb = shotBall(SH.h1, t); if (hb) ballAt(...hb);
     rainFX(t, .6); shout('SOME ARE BORN WITH IT.', W / 2, 560, t, .2, 2.7, 62); shout('SOME AREN’T.', W / 2, 560, t, 3.1, 4.6, 74); }
   else if (t < 8.0) { FL = 1400; setCam(lerp(2.6, 3.2, (t - 4.6) / 3.4), 1.7, -.6, 8.6, 2.5, 12); outdoor(t, { rain: .7 });
-    const wx = TX - 2.2 * Math.max(0, t - 4.9); if (wx > -6) actor(wx, TZt, walkP((t - 4.9) * 8), { gold: 1, label: 'TALENT', la: 1, glow: .25 });
+    const wx = TX - 2.2 * Math.max(0, t - 4.9); if (wx > -6) actor(wx, TZt, walkP((t - 4.9) * 8), { gold: 1, label: 'TALENT', la: cl(1 - (t - 4.9) / .4), glow: .25 });
     const b = shooter(SH.h2, t, DRIB); const J = actor(HX, HZ, b.P, { y: b.y, label: 'CONSISTENCY', la: 1, glow: .25, ball: b.hold ? 'hold' : null }); if (t < SH.h2.t0 - .65 && J) dribble(J, HX, HZ, t); const hb = shotBall(SH.h2, t); if (hb) ballAt(...hb);
     rainFX(t, .8); shout('ONE WENT HOME.', W / 2, 560, t, 5.0, 6.5, 74); shout('ONE STAYED.', W / 2, 560, t, 6.8, 8.0, 84, '#ffcf5a'); }
   else if (t < 15.0) { const i = Math.min(3, Math.floor((t - 8) / 1.75)), u = t - 8 - 1.75 * i, S = SH.m[i];
@@ -308,14 +313,14 @@ function film(t) {
     else { const k = ease((t - SH.fin.t0) / SH.fin.dur), bp = shotBall(SH.fin, Math.min(t, BUZZ)); FL = 1500; setCam(lerp(2.0, 9.4, k), lerp(2.0, 3.0, k), lerp(4.6, 6.2, k), bp[0] + .6, bp[1] - .1, bp[2] + 3); }
     arena(t, { lit, banks: on, net: netAmt(SH.fin, t) });
     const b = shooter(SH.fin, t, DRIB), dB = t - (SH.fin.t0 - .25); let TP = flipP(DEF), ty = 0; if (dB > 0) { TP = flipP(BLOCK); ty = .55 * Math.sin(Math.PI * cl(dB / .9)); }
-    actor(6.3, 9.9, TP, { gold: 1, y: ty, glow: .3, label: 'TALENT', la: cl((t - 20.4) / .3) * cl((SH.fin.t0 + .3 - t) / .3) });
-    const J = actor(SH.fin.x0, SH.fin.z0, b.P, { y: b.y, glow: .35, ball: b.hold ? 'hold' : null, label: 'CONSISTENCY', la: cl((t - 20.4) / .3) * cl((SH.fin.t0 + .3 - t) / .3) }); if (t < SH.fin.t0 - .65 && J) dribble(J, SH.fin.x0, SH.fin.z0, t, .42);
+    actor(6.3, 9.9, TP, { gold: 1, y: ty, glow: .3, label: 'TALENT', la: cl((t - 20.0) / .3) * cl((21.4 - t) / .3) });
+    const J = actor(SH.fin.x0, SH.fin.z0, b.P, { y: b.y, glow: .35, ball: b.hold ? 'hold' : null, label: 'CONSISTENCY', la: cl((t - 21.5) / .3) * cl((SH.fin.t0 + .3 - t) / .3) }); if (t < SH.fin.t0 - .65 && J) dribble(J, SH.fin.x0, SH.fin.z0, t, .42);
     const sb = shotBall(SH.fin, t); if (sb) ballAt(...sb);
     const rm = remain(t); hud(t, cl((t - 19.8) / .4), t > BUZZ ? '91 – 89' : '88 – 89', '0:0' + Math.ceil(rm - 1e-6), t >= BUZZ);
     if (t > BUZZ && t < BUZZ + .3) { g.fillStyle = `rgba(255,236,190,${.5 * (1 - (t - BUZZ) / .3)})`; g.fillRect(0, 0, W, H); }
     if (t < GAME0) { g.fillStyle = `rgba(0,0,0,${1 - lit * .97})`; g.fillRect(0, 0, W, H); } }
   else if (t < ENDQ) { const k = (t - CEL) / (ENDQ - CEL); FL = 1350; setCam(lerp(1.8, 2.3, k), 1.5, lerp(2.8, 3.4, k), 6.8, 2.4, 14); arena(t, { lit: 1.15 });
-    actor(8.8, 12.8, flipP(KNEELR), { gold: 1, a: .75 }); actor(5.2, 8.6, mixP(STANDR, CHEERR, ease((t - CEL) / .4)), { glow: .6 + .3 * pulse(t, CEL), gold: 0 });
+    actor(10.6, 13.6, flipP(KNEELR), { gold: 1, a: .75 }); actor(5.2, 8.6, mixP(STANDR, CHEERR, ease((t - CEL) / .4)), { glow: .6 + .3 * pulse(t, CEL), gold: 0 });
     glow(W / 2, 1100, 500, .18, '255,205,110'); confetti(t, CEL); hud(t, 1, '91 – 89', 'FINAL', false);
     shout('365 DAYS.', W / 2, 1300, t, 27.0, 30.5, 92); shout('ONE SHOT.', W / 2, 1420, t, 28.3, 30.5, 92, '#ffcf5a'); }
   else { const k = (t - ENDQ) / (44 - ENDQ); FL = 1300; setCam(lerp(3.6, 4.6, k), 1.7, lerp(3.0, 3.8, k), 10.5, 2.8, 11.5); arena(t, { lit: .22, crowd: false, banks: [0, 0, 1, 0], flash: false, led: false, net: Math.max(...SH.e.map((S) => netAmt(S, t))) });
