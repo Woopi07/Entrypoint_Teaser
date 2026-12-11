@@ -5,3 +5,4 @@
   Read `lifelessons/NIGHTFALL.md` first: style rules, next part number, build steps, and the list of truths already used (never repeat one). Sound effects only, no music.
 - **STACK, COUNTER, VERSUS, GAUNTLET, ESCAPE, QUESTION, TWOPATHS, COUNCIL** — labelled-trait stick-figure shorts (vertical, SFX only).
   Read `out/trait_shorts_playbook.md` for each format and its episode list. A code name alone = pick the next unused episode; code name + idea = build that one.
+- **LONE LIGHT** — next cinematic "one lonely figure" short (or `LONE LIGHT <n>`). Read `lonelight/LONELIGHT.md` first: style, story list, build steps.
