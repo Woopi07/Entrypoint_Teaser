@@ -94,3 +94,33 @@ Traits sit around a table in your mind and argue in short labelled lines over on
 
 ## Code names
 `STACK`, `COUNTER`, `VERSUS`, `GAUNTLET`, `ESCAPE`, `QUESTION`, `TWOPATHS`, `COUNCIL`. Use one alone for my pick of next episode, or add an idea, e.g. `STACK who reaches gold`.
+
+## Idea bank: one setting per video, never reused
+Rule: every video gets a new setting, a new mechanic and a new lesson. Strike out a row's setting once it's built.
+Already used: gold mine (dig), rope bridge, 100-fail pillar, night stadium track, basketball court/arena.
+
+| # | Format | Setting | Labels | Twist / mechanic | Lesson |
+|---|---|---|---|---|---|
+| 1 | STACK | Who reaches the surface? (underwater, oxygen bars) | PANIC · HYPE · DOUBT · CALM | Panic burns oxygen thrashing; Calm swims slow and makes it | Calm wins under pressure |
+| 2 | STACK | Who lights the lighthouse? (storm, spiral stairs) | FEAR · EXCUSES · MOTIVATION · DUTY | Motivation stops when the lights flicker; Duty climbs in the dark | Show up when it's hard |
+| 3 | STACK | Who keeps the plant alive? (100 days, one pot each) | HYPE · NEGLECT · OVERTHINKING · ROUTINE | Hype floods it on day 1; Routine waters a little daily | Small daily care > big bursts |
+| 4 | STACK | Who crosses the desert? (water bottle meter) | GREED · PANIC · LAZINESS · PLANNING | Greed drinks it all early | Plan your energy |
+| 5 | COUNTER | DAY 1 → DAY 365 at the edge of a frozen lake: a crack line grows each day until the ice breaks open to sunrise | | Counters: HOURS · PAGES · PUSHUPS | Invisible progress is still progress |
+| 6 | COUNTER | Learning guitar: fingers bleed DAY 1, empty bar DAY 200, packed bar DAY 365 | | Counters: CHORDS · CALLUSES · FANS | Skill is just reps |
+| 7 | VERSUS | Two farmers: PATIENCE plants seeds, IMPULSE buys fruit | | Season timeline; one orchard vs one empty field | Delayed rewards are bigger |
+| 8 | VERSUS | SAVING vs SPENDING: two piggy banks over 10 years, a storm (emergency) hits | | One survives the storm | Discipline protects you |
+| 9 | GAUNTLET | Running while the voices of DOUBT, HATERS, TIREDNESS, FOMO throw obstacles | | Each obstacle has a label; focus = the runner never looks sideways | Ignore noise |
+| 10 | GAUNTLET | Writing a book while the phone keeps buzzing (NOTIFICATIONS swarm) | | Phone gets thrown in a drawer, pages fly | Protect your focus |
+| 11 | ESCAPE | Who gets out of the maze? (top-down) | EGO · FEAR · RUSH · PATIENCE | Rush hits dead ends, Ego won't turn back | Admit wrong turns |
+| 12 | ESCAPE | Who climbs out of the well? | VICTIM · ANGER · HOPE · ACTION | Victim waits for a rope; Action carves steps | Nobody's coming, climb |
+| 13 | ESCAPE | Who leaves the comfort couch? (couch sinks into quicksand) | COMFORT · SCROLLING · EXCUSES · COURAGE | Couch swallows those who stay | Comfort is a trap |
+| 14 | QUESTION | "If every 'no' was a brick, how high would your wall be?" One figure builds a staircase out of rejections | | Rejections become steps to a door that opens | Rejection builds you |
+| 15 | QUESTION | "What if your future self was watching?" Ghost of the future stands behind the figure at each choice | | Ghost fades/brightens with each choice | Act for who you'll be |
+| 16 | QUESTION | "How many times would you plant before it grew?" Bamboo: 4 years nothing, then 27 m in 6 weeks | | Roots grow underground (cutaway) | Roots before results |
+| 17 | TWO PATHS | Same alarm at 5 AM: SNOOZE timeline vs GET UP timeline, split screen, 1 year later | | Mirror cut at the end | One decision, two lives |
+| 18 | TWO PATHS | Same failure (shop closes): QUIT path vs LEARN path | | Learn path opens a bigger shop | Failure is data |
+| 19 | COUNCIL | Inside your head at the gym door: LAZINESS, EGO, FEAR, DISCIPLINE argue at a table | | Discipline takes the steering wheel | You choose who drives |
+| 20 | COUNCIL | Inside your head after a breakup/loss: SADNESS, ANGER, MEMORY, HOPE | | Hope opens a window | Healing is a choice too |
+| 21 | LONE LIGHT | The Empty Gym: 5 AM, flickering lights, 1 plate → 4 plates | | Final: competition stage lights | Lonely reps, loud results |
+| 22 | LONE LIGHT | The Pool at 4 AM: lane lines, underwater shots, swim cap | | Wins by a fingertip | Early hours count |
+| 23 | LONE LIGHT | Mountain climb: everyone turns back in the storm, one reaches the summit at sunrise | | Flag in the wind | Keep going after others stop |
