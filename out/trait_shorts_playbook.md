@@ -101,7 +101,7 @@ Already used: gold mine (dig), rope bridge, 100-fail pillar, night stadium track
 
 | # | Format | Setting | Labels | Twist / mechanic | Lesson |
 |---|---|---|---|---|---|
-| 1 | STACK | Who reaches the surface? (underwater, oxygen bars) | PANIC · HYPE · DOUBT · CALM | Panic burns oxygen thrashing; Calm swims slow and makes it | Calm wins under pressure |
+| 1 | STACK | ~~Who reaches the surface? (underwater, oxygen bars)~~ DONE `out/stack_ep03_who_reaches_the_surface.mp4` | PANIC · HYPE · DOUBT · CALM | Panic burns oxygen thrashing; Calm swims slow and makes it | Calm wins under pressure |
 | 2 | STACK | Who lights the lighthouse? (storm, spiral stairs) | FEAR · EXCUSES · MOTIVATION · DUTY | Motivation stops when the lights flicker; Duty climbs in the dark | Show up when it's hard |
 | 3 | STACK | Who keeps the plant alive? (100 days, one pot each) | HYPE · NEGLECT · OVERTHINKING · ROUTINE | Hype floods it on day 1; Routine waters a little daily | Small daily care > big bursts |
 | 4 | STACK | Who crosses the desert? (water bottle meter) | GREED · PANIC · LAZINESS · PLANNING | Greed drinks it all early | Plan your energy |
