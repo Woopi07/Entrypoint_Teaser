@@ -187,6 +187,8 @@ function world(t, o) { o = { lit: 0, crowd: false, towers: [1, 0, 0, 0], beam: 1
 // ---- basketball world ----
 const RIM = [12.22, 3.05, 9.5], BBX = 12.62;
 const pl3 = (pts, col, lw, a = 1) => { const q = pts.map((p) => P3(...p)).filter(Boolean).map((p) => [p[0], p[1]]); if (q.length > 1) line(q, col, lw, a); };
+function floorFill(zf, col) { const q = []; for (let x = -90; x <= 90; x += 1.5) { const p = P3(x, 0, zf); if (p) q.push(p); } if (q.length < 2) { g.fillStyle = col; g.fillRect(0, H / 2, W, H); return; }
+  g.fillStyle = col; g.beginPath(); g.moveTo(q[0][0], q[0][1]); q.forEach((p) => g.lineTo(p[0], p[1])); g.lineTo(q[q.length - 1][0], H * 3); g.lineTo(q[0][0], H * 3); g.closePath(); g.fill(); }
 function courtLines(o) { const col = o.indoor ? 'rgba(255,255,255,.8)' : 'rgba(220,230,255,.32)', w = 3;
   pl3([[-14, 0, 2], [13.9, 0, 2]], col, w); pl3([[-14, 0, 17], [13.9, 0, 17]], col, w); pl3([[13.9, 0, 2], [13.9, 0, 17]], col, w); pl3([[0, 0, 2], [0, 0, 17]], col, w);
   pl3([[13.9, 0, 7.05], [8.1, 0, 7.05], [8.1, 0, 11.95], [13.9, 0, 11.95]], col, w);
@@ -245,18 +247,18 @@ function cityBG(t, o) { const sg = g.createLinearGradient(0, 0, 0, H); sg.addCol
     for (let k = 0; k < 10; k++) { if (rnd(i * 31 + k) > .45) continue; const p = P3(x0 + .4 + rnd(i * 7 + k) * (w - .8), 1 + rnd(i * 13 + k) * (h - 2), z - .1); if (p) { g.fillStyle = `rgba(255,${190 + 40 * rnd(k)},120,${.35 + .4 * rnd(i + k)})`; g.fillRect(p[0], p[1], 3, 4); } } } }
 function fence() { const z = 19.2; for (let x = -16; x <= 16; x += 3.2) pl3([[x, 0, z], [x, 3.6, z]], '#232838', 4); pl3([[-16, 3.6, z], [16, 3.6, z]], '#2a3042', 3);
   g.save(); g.strokeStyle = 'rgba(160,175,215,.16)'; g.lineWidth = 1; g.beginPath(); for (let x = -20; x <= 16; x += .45) for (const sd of [1, -1]) { const a = P3(x, 0, z), b = P3(x + 3.6 * sd, 3.6, z); if (a && b) { g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); } } g.stroke(); g.restore(); }
-function lampPost(t, on) { const lx = 9.4, lz = 18.6; pl3([[lx, 0, lz], [lx, 6.6, lz]], '#1d2130', 7); pl3([[lx, 6.5, lz], [8.6, 6.6, lz - .6]], '#1d2130', 5); const h = P3(8.5, 6.5, lz - .6); if (!h) return;
+function lampPost(t, on) { const lx = 15.2, lz = 15.5; pl3([[lx, 0, lz], [lx, 6.6, lz]], '#1d2130', 7); pl3([[lx, 6.5, lz], [lx - 1.4, 6.6, lz - .9]], '#1d2130', 5); const h = P3(lx - 1.5, 6.5, lz - .9); if (!h) return;
   glow(h[0], h[1], 120, on, '255,214,150'); g.fillStyle = `rgba(255,240,200,${on})`; g.beginPath(); g.ellipse(h[0], h[1], 14, 6, 0, 0, 7); g.fill();
-  const f = [P3(4.5, 0, 9), P3(12.5, 0, 9), P3(12.5, 0, 17), P3(4.5, 0, 17)]; if (f.every(Boolean)) { g.save(); g.globalCompositeOperation = 'lighter'; const bg = g.createLinearGradient(0, h[1], 0, f[0][1]); bg.addColorStop(0, `rgba(255,214,150,${.18 * on})`); bg.addColorStop(1, `rgba(255,200,140,${.05 * on})`); g.fillStyle = bg;
+  const f = [P3(6.5, 0, 6), P3(15, 0, 6), P3(15, 0, 14), P3(6.5, 0, 14)]; if (f.every(Boolean)) { g.save(); g.globalCompositeOperation = 'lighter'; const bg = g.createLinearGradient(0, h[1], 0, f[0][1]); bg.addColorStop(0, `rgba(255,214,150,${.12 * on})`); bg.addColorStop(1, `rgba(255,200,140,${.03 * on})`); g.fillStyle = bg;
     g.beginPath(); g.moveTo(h[0] - 8, h[1]); g.lineTo(h[0] + 8, h[1]); g.lineTo(f[1][0], f[1][1]); g.lineTo(f[0][0], f[0][1]); g.closePath(); g.fill(); g.restore(); } }
 function outdoor(t, o) { o = { rain: 1, lamp: 1, ...o }; cityBG(t, o); fence();
-  quad(P3(-40, 0, Math.max(CAM.z + .6, -20)), P3(40, 0, Math.max(CAM.z + .6, -20)), P3(40, 0, 19.2), P3(-40, 0, 19.2), '#141a2c');
-  const pc = P3(8.5, 0, 12.5); if (pc) { g.save(); g.translate(pc[0], pc[1]); g.scale(1, .32); glow(0, 0, 7 * FL / pc[2], .55 * o.lamp, '255,200,140'); g.restore(); }
+  floorFill(19.2, '#141a2c');
+  const pc = P3(10.5, 0, 10.5); if (pc) { g.save(); g.translate(pc[0], pc[1]); g.scale(1, .32); glow(0, 0, 7 * FL / pc[2], .55 * o.lamp, '255,200,140'); g.restore(); }
   courtLines(o); lampPost(t, o.lamp); hoop(t, o.net || 0); return o; }
 function arena(t, o) { o = { lit: 1, crowd: true, banks: [1, 1, 1, 1], flash: true, led: true, ...o }; R0Z = 21;
   const sg = g.createLinearGradient(0, 0, 0, H); sg.addColorStop(0, '#020309'); sg.addColorStop(1, '#0a0e20'); g.fillStyle = sg; g.fillRect(0, 0, W, H);
   roof(t, { ...o, screen: null }); stands(t, o); frontWall(t, o);
-  const zn = Math.max(CAM.z + .6, -20); quad(P3(-40, 0, zn), P3(40, 0, zn), P3(40, 0, R0Z), P3(-40, 0, R0Z), rgb([120, 74, 36], .35 + .65 * o.lit));
+  const zn = Math.max(CAM.z + .6, -20); floorFill(R0Z, rgb([120, 74, 36], .35 + .65 * o.lit));
   g.save(); g.strokeStyle = `rgba(40,20,6,${.25 * (.4 + .6 * o.lit)})`; g.lineWidth = 1; g.beginPath(); for (let z = Math.ceil(zn); z < R0Z; z += .5) { const a = P3(-40, 0, z), b = P3(40, 0, z); if (a && b) { g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); } } g.stroke(); g.restore();
   const BX = [-6, 1, 7, 12]; BX.forEach((bx, i) => { const on = o.banks[i]; if (on <= 0) return; const p = P3(bx, 0, 9.5); if (p) { g.save(); g.translate(p[0], p[1]); g.scale(1, .3); glow(0, 0, 5 * FL / p[2], on * .5 * (.4 + .6 * o.lit), '255,226,180'); g.restore(); } });
   courtLines({ indoor: true }); hoop(t, o.net || 0);
@@ -270,26 +272,26 @@ function confetti(t, t0, n = 140) { for (let c = 0; c < n; c++) { const cx = (rn
   g.save(); g.translate(cx, cy); g.rotate(t * 4 + c); g.fillStyle = col; g.globalAlpha = .85 * cl((t - t0) / .3); g.fillRect(-5, -3, 10, 6); g.restore(); } }
 function floorConfetti() { for (let c = 0; c < 160; c++) { const p = P3(-4 + rnd(c) * 18, .01, 3 + rnd(c + .3) * 14); if (!p) continue; const k = FL / p[2]; g.fillStyle = ['#ffcf5a', '#ffffff', '#8fc8ff', '#ff7a5a'][c % 4]; g.globalAlpha = .55; g.fillRect(p[0], p[1], .08 * k, .04 * k); } g.globalAlpha = 1; }
 // ---- timeline ----
-const HX = 5.0, HZ = 8.4, TX = 5.7, TZt = 11.6;
+const HX = 4.4, HZ = 7.6, TX = 6.8, TZt = 12.0;
 const SH = { t1: { t0: .9, x0: TX, z0: TZt, kind: 'swish', dur: 1.05, h: 1.7 }, h1: { t0: 2.9, x0: HX, z0: HZ, kind: 'rimout', dur: 1.0, h: 1.4 }, h2: { t0: 6.6, x0: HX, z0: HZ, kind: 'air', dur: .95, h: 1.0 },
   m: ['rimout', 'air', 'rimin', 'swish'].map((k, i) => ({ t0: 8 + 1.75 * i + .75, x0: [HX, 6.4, HX, 5.6][i], z0: [HZ, 11.5, HZ, 9.5][i], kind: k, dur: .9, h: 1.3 })),
   c: { t0: 16.0, x0: HX, z0: HZ, kind: 'swish', dur: 1.1, h: 1.6 }, fin: { t0: 23.0, x0: 4.6, z0: 9.5, kind: 'swish', dur: 2.6, h: 2.3, post: .6 },
   e: [33.2, 36.6, 40.0].map((s) => ({ t0: s, x0: 7.4, z0: 9.5, kind: 'swish', dur: 1.0, h: 1.1 })) };
 const GAME0 = 20.4, BUZZ = SH.fin.t0 + SH.fin.dur, CEL = 26.2, ENDQ = 30.6;
-const remain = (t) => Math.max(0, 3 - (t - GAME0) * (3 / (BUZZ - GAME0)));
+const remain = (t) => Math.min(3, Math.max(0, 3 - (t - GAME0) * (3 / (BUZZ - GAME0))));
 function film(t) {
-  if (t < 4.6) { FL = 1350; const k = t / 4.6; setCam(lerp(2.2, 3.0, k), 2.3, lerp(-8.5, -7.2, k), 6.6, 3.1, 14); outdoor(t, { rain: .6, net: netAmt(SH.t1, t) });
+  if (t < 4.6) { FL = 1350; const k = t / 4.6; setCam(lerp(3.4, 4.0, k), 1.8, lerp(-1.8, -1.0, k), 9.0, 2.7, 12); outdoor(t, { rain: .6, net: netAmt(SH.t1, t) });
     const a = shooter(SH.t1, t), b = shooter(SH.h1, t, DRIB), la = cl((t - .2) / .4);
     let tb = shotBall(SH.t1, t); const TP = t > 2.2 ? mixP(STANDR, LAUGH, Math.sin(t * 9) * .3 + .3) : a.P; actor(TX, TZt, TP, { gold: 1, y: a.y, label: 'TALENT', la, glow: .35, ball: a.hold && t > .25 ? 'hold' : null });
     if (tb) ballAt(...tb);
     const J = actor(HX, HZ, b.P, { y: b.y, label: 'CONSISTENCY', la, glow: .2, ball: b.hold ? 'hold' : null }); if (t < SH.h1.t0 - .65 && J) dribble(J, HX, HZ, t); const hb = shotBall(SH.h1, t); if (hb) ballAt(...hb);
     rainFX(t, .6); shout('SOME ARE BORN WITH IT.', W / 2, 560, t, .2, 2.7, 62); shout('SOME AREN’T.', W / 2, 560, t, 3.1, 4.6, 74); }
-  else if (t < 8.0) { FL = 1450; setCam(3.6, 1.9, -4.6, 6.8, 2.9, 14); outdoor(t, { rain: .7 });
+  else if (t < 8.0) { FL = 1400; setCam(lerp(2.6, 3.2, (t - 4.6) / 3.4), 1.7, -.6, 8.6, 2.5, 12); outdoor(t, { rain: .7 });
     const wx = TX - 2.2 * Math.max(0, t - 4.9); if (wx > -6) actor(wx, TZt, walkP((t - 4.9) * 8), { gold: 1, label: 'TALENT', la: 1, glow: .25 });
     const b = shooter(SH.h2, t, DRIB); const J = actor(HX, HZ, b.P, { y: b.y, label: 'CONSISTENCY', la: 1, glow: .25, ball: b.hold ? 'hold' : null }); if (t < SH.h2.t0 - .65 && J) dribble(J, HX, HZ, t); const hb = shotBall(SH.h2, t); if (hb) ballAt(...hb);
     rainFX(t, .8); shout('ONE WENT HOME.', W / 2, 560, t, 5.0, 6.5, 74); shout('ONE STAYED.', W / 2, 560, t, 6.8, 8.0, 84, '#ffcf5a'); }
   else if (t < 15.0) { const i = Math.min(3, Math.floor((t - 8) / 1.75)), u = t - 8 - 1.75 * i, S = SH.m[i];
-    const cams = [[1, 5.5, -9, 8, .6, 13, 1300], [S.x0 - 1.5, 1.2, S.z0 - 6, S.x0 + 3, 2.8, 16, 1500], [-1.5, 3.2, -7, 6, 1.4, 15, 1350], [S.x0 + 2.6, 1.5, S.z0 - 4.4, S.x0 + 5, 2.9, 14, 1500]][i];
+    const cams = [[1, 5.5, -9, 8, .6, 13, 1300], [S.x0 - 3, 1.4, S.z0 - 7, S.x0 + 3.5, 2.6, 14, 1400], [-1.5, 3.2, -7, 6, 1.4, 15, 1350], [S.x0 - 1.2, 1.3, S.z0 - 5, S.x0 + 4, 2.6, S.z0 + 6, 1450]][i];
     FL = cams[6]; setCam(cams[0] + u * .4, cams[1], cams[2], cams[3], cams[4], cams[5]); const wthr = [1, .2, 0, 1][i]; outdoor(t, { rain: wthr, net: netAmt(S, t) });
     if (i === 2) { pl3([[1.0, .45, 18.2], [3.2, .45, 18.2]], '#3a2a1e', 8); const PJ = actor(2.1, 18.2, PHONE, { gold: 1, a: .9 }); if (PJ) { const h = PJ.aR[1]; glow(h[0], h[1], 70 * PJ.s, .9, '120,170,255'); g.fillStyle = '#9fc6ff'; g.fillRect(h[0] - 6 * PJ.s, h[1] - 10 * PJ.s, 12 * PJ.s, 18 * PJ.s); } }
     const b = shooter(S, t, DRIB); const J = actor(S.x0, S.z0, b.P, { y: b.y, glow: .3, ball: b.hold ? 'hold' : null }); if (t < S.t0 - .65 && J) dribble(J, S.x0, S.z0, t); const sb = shotBall(S, t); if (sb) ballAt(...sb);
@@ -298,12 +300,12 @@ function film(t) {
     g.save(); g.letterSpacing = '6px'; const ta = cl(u / .15) * cl((1.75 - u) / .15); text(['DAY 1', 'DAY 87', 'DAY 203', 'DAY 365'][i], 200, 300, 46, '#dfe6ff', 700, ta, 14); g.restore();
     g.save(); g.letterSpacing = '3px'; text('MADE ' + made + ' / 100', 200, 360, 30, i === 3 ? '#ffcf5a' : 'rgba(220,228,255,.85)', 600, ta, 8); g.restore();
     g.fillStyle = `rgba(0,0,0,${cl(1 - u / .1)})`; g.fillRect(0, 0, W, H); }
-  else if (t < 18.0) { const k = (t - 15) / 3; FL = 1550; setCam(lerp(7.0, 7.6, k), 1.45, HZ - 4.8, lerp(9.6, 10.6, k), 2.9, 16); outdoor(t, { rain: 1.2, net: netAmt(SH.c, t) });
+  else if (t < 18.0) { const k = (t - 15) / 3; FL = 1550; setCam(lerp(HX - 3.4, HX - 2.9, k), 1.5, HZ - 1.8 + .3 * k, RIM[0], 2.8, RIM[2]); outdoor(t, { rain: 1.2, net: netAmt(SH.c, t) });
     const b = shooter(SH.c, t, DRIB); const J = actor(HX, HZ, b.P, { y: b.y, glow: .35 + .3 * pulse(t, 17.1) * (t > 17.1 ? 1 : 0), ball: b.hold ? 'hold' : null }); if (t < SH.c.t0 - .65 && J) dribble(J, HX, HZ, t, .45); const sb = shotBall(SH.c, t); if (sb) ballAt(...sb);
     rainFX(t, 1.3, 1.3); splashes(t, HX, .8); shout('AGAIN.', W / 2, 560, t, 15.15, 16.4, 118); }
   else if (t < CEL) { const on = [18.4, 18.75, 19.1, 19.45].map((s) => cl((t - s) / .08)), lit = on.reduce((a, b) => a + b, 0) / 4;
-    if (t < SH.fin.t0) { FL = 1300; const k = cl((t - 18) / 5); setCam(lerp(.6, 1.6, k), 3.0, lerp(-9.5, -8, k), 6.6, 4.2, 22); }
-    else { const k = ease((t - SH.fin.t0) / SH.fin.dur), bp = shotBall(SH.fin, Math.min(t, BUZZ)); FL = 1500; setCam(lerp(3.2, 10.0, k), lerp(2.2, 3.1, k), 3.2, bp[0] + .8, bp[1] - .2, 14); }
+    if (t < SH.fin.t0) { FL = 1300; const k = cl((t - 18) / 5); setCam(lerp(.2, 1.0, k), 2.1, lerp(2.8, 3.8, k), 10, 3.1, 12.5); }
+    else { const k = ease((t - SH.fin.t0) / SH.fin.dur), bp = shotBall(SH.fin, Math.min(t, BUZZ)); FL = 1500; setCam(lerp(2.0, 9.4, k), lerp(2.0, 3.0, k), lerp(4.6, 6.2, k), bp[0] + .6, bp[1] - .1, bp[2] + 3); }
     arena(t, { lit, banks: on, net: netAmt(SH.fin, t) });
     const b = shooter(SH.fin, t, DRIB), dB = t - (SH.fin.t0 - .25); let TP = flipP(DEF), ty = 0; if (dB > 0) { TP = flipP(BLOCK); ty = .55 * Math.sin(Math.PI * cl(dB / .9)); }
     actor(6.3, 9.9, TP, { gold: 1, y: ty, glow: .3, label: 'TALENT', la: cl((t - 20.4) / .3) * cl((SH.fin.t0 + .3 - t) / .3) });
@@ -312,11 +314,11 @@ function film(t) {
     const rm = remain(t); hud(t, cl((t - 19.8) / .4), t > BUZZ ? '91 – 89' : '88 – 89', '0:0' + Math.ceil(rm - 1e-6), t >= BUZZ);
     if (t > BUZZ && t < BUZZ + .3) { g.fillStyle = `rgba(255,236,190,${.5 * (1 - (t - BUZZ) / .3)})`; g.fillRect(0, 0, W, H); }
     if (t < GAME0) { g.fillStyle = `rgba(0,0,0,${1 - lit * .97})`; g.fillRect(0, 0, W, H); } }
-  else if (t < ENDQ) { const k = (t - CEL) / (ENDQ - CEL); FL = 1350; setCam(lerp(9.5, 8.8, k), 1.6, lerp(2.0, 2.6, k), 6.2, 2.5, 18); arena(t, { lit: 1.15 });
-    actor(6.6, 11.2, flipP(KNEELR), { gold: 1, a: .75 }); actor(5.2, 8.6, mixP(STANDR, CHEERR, ease((t - CEL) / .4)), { glow: .6 + .3 * pulse(t, CEL), gold: 0 });
+  else if (t < ENDQ) { const k = (t - CEL) / (ENDQ - CEL); FL = 1350; setCam(lerp(1.8, 2.3, k), 1.5, lerp(2.8, 3.4, k), 6.8, 2.4, 14); arena(t, { lit: 1.15 });
+    actor(8.8, 12.8, flipP(KNEELR), { gold: 1, a: .75 }); actor(5.2, 8.6, mixP(STANDR, CHEERR, ease((t - CEL) / .4)), { glow: .6 + .3 * pulse(t, CEL), gold: 0 });
     glow(W / 2, 1100, 500, .18, '255,205,110'); confetti(t, CEL); hud(t, 1, '91 – 89', 'FINAL', false);
     shout('365 DAYS.', W / 2, 1300, t, 27.0, 30.5, 92); shout('ONE SHOT.', W / 2, 1420, t, 28.3, 30.5, 92, '#ffcf5a'); }
-  else { const k = (t - ENDQ) / (44 - ENDQ); FL = 1300; setCam(lerp(2.6, 4.2, k), 2.0, lerp(-3.4, -2.4, k), 8.8, 2.6, 16); arena(t, { lit: .22, crowd: false, banks: [0, 0, 1, 0], flash: false, led: false, net: Math.max(...SH.e.map((S) => netAmt(S, t))) });
+  else { const k = (t - ENDQ) / (44 - ENDQ); FL = 1300; setCam(lerp(3.6, 4.6, k), 1.7, lerp(3.0, 3.8, k), 10.5, 2.8, 11.5); arena(t, { lit: .22, crowd: false, banks: [0, 0, 1, 0], flash: false, led: false, net: Math.max(...SH.e.map((S) => netAmt(S, t))) });
     floorConfetti(); const S = SH.e.find((s) => t < s.t0 + 1.6) || SH.e[2]; const b = shooter(S, t);
     actor(S.x0, S.z0, b.P, { y: b.y, glow: .35, ball: (b.hold || t < S.t0 - .65) ? 'hold' : null }); SH.e.forEach((s) => { if (t < s.t0 + s.dur + 1.6) { const sb = shotBall(s, t); if (sb) ballAt(...sb); } });
     shout('TALENT STARTS FAST.', W / 2, 400, t, 31.6, 43.0, 62); shout('CONSISTENCY FINISHES.', W / 2, 500, t, 33.4, 43.0, 66, '#ffcf5a');
