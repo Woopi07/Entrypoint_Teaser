@@ -107,7 +107,7 @@ Already used: gold mine (dig), rope bridge, 100-fail pillar, night stadium track
 | 4 | STACK | Who crosses the desert? (water bottle meter) | GREED · PANIC · LAZINESS · PLANNING | Greed drinks it all early | Plan your energy |
 | 5 | COUNTER | DONE `out/counter_ep01_the_roots.mp4` — DAY 1 → DAY 365: a seed under a city sidewalk; the sprout pushes until the concrete cracks and a tree stands | | Counters: DROPS · DAYS · CM | Invisible progress is still progress |
 | 6 | COUNTER | (scene built in counter/ep02_twenty_minutes, not rendered) Learning guitar: fingers bleed DAY 1, empty bar DAY 200, packed bar DAY 365 | | Counters: CHORDS · CALLUSES · FANS | Skill is just reps |
-| 7 | VERSUS | Two farmers: PATIENCE plants seeds, IMPULSE buys fruit | | Season timeline; one orchard vs one empty field | Delayed rewards are bigger |
+| 7 | VERSUS | DONE `out/versus_ep02_the_orchard.mp4` — Two farmers: PATIENCE plants seeds, IMPULSE buys fruit | | Season timeline; one orchard vs one empty field | Delayed rewards are bigger |
 | 8 | VERSUS | SAVING vs SPENDING: two piggy banks over 10 years, a storm (emergency) hits | | One survives the storm | Discipline protects you |
 | 9 | GAUNTLET | Running while the voices of DOUBT, HATERS, TIREDNESS, FOMO throw obstacles | | Each obstacle has a label; focus = the runner never looks sideways | Ignore noise |
 | 10 | GAUNTLET | Writing a book while the phone keeps buzzing (NOTIFICATIONS swarm) | | Phone gets thrown in a drawer, pages fly | Protect your focus |
