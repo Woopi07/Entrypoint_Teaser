@@ -205,7 +205,7 @@ function patienceLane(t) { field(560, 1000, t > 2.4); const tz = [cl((t - 6) / 4
   if (t < 2.4) { x = lerp(150, 320, ease(t / 2.4)); P = R(walkP(t * 8)); }
   else if (t < 3.0) { x = 320; P = STANDR; }
   else if (t < 5.8) { const k = Math.min(2, Math.floor((t - 3.0) / .95)), u = (t - 3.0) - k * .95; x = lerp(k ? SPOTS[k - 1] - 70 : 320, SPOTS[k] - 70, ease(cl(u / .35))); P = u < .35 ? R(walkP(t * 8)) : mixP(STANDR, KNEELP, ease((u - .35) / .25)); }
-  else if (t < 10) { const k = Math.floor((t - 6) / 1.4) % 3, u = (t - 6) % 1.4; x = SPOTS[k] - 110; P = u < .3 ? R(walkP(t * 8)) : WATERP; can = true; }
+  else if (t < 10) { const k = Math.max(0, Math.floor((t - 6) / 1.4)) % 3, u = Math.max(0, t - 6) % 1.4; x = SPOTS[k] - 110; P = u < .3 ? R(walkP(t * 8)) : WATERP; can = true; }
   else if (t < 17) { x = SPOTS[0] - 120; P = mixP(STANDR, SITW, ease((t - 10.2) / .6)); }
   else if (t < HARV0) { x = SPOTS[0] - 120; P = mixP(SITW, { ...POSE.cheer, lean: -2 }, ease((t - 19.6) / .5)); if (t < 19.6) P = mixP(SITW, STANDR, ease((t - 17.2) / .6)); }
   else { const k = Math.floor((t - HARV0) / 1.0) % 3, u = (t - HARV0) % 1.0; x = SPOTS[k] - 40; P = PICK(Math.sin(u * 6) * .5 + .5); }
