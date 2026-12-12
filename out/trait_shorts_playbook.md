@@ -106,7 +106,7 @@ Already used: gold mine (dig), rope bridge, 100-fail pillar, night stadium track
 | 3 | STACK | Who keeps the plant alive? (100 days, one pot each) | HYPE · NEGLECT · OVERTHINKING · ROUTINE | Hype floods it on day 1; Routine waters a little daily | Small daily care > big bursts |
 | 4 | STACK | Who crosses the desert? (water bottle meter) | GREED · PANIC · LAZINESS · PLANNING | Greed drinks it all early | Plan your energy |
 | 5 | COUNTER | DONE `out/counter_ep01_the_roots.mp4` — DAY 1 → DAY 365: a seed under a city sidewalk; the sprout pushes until the concrete cracks and a tree stands | | Counters: DROPS · DAYS · CM | Invisible progress is still progress |
-| 6 | COUNTER | DONE `out/counter_ep02_twenty_minutes.mp4` — Learning guitar: fingers bleed DAY 1, empty bar DAY 200, packed bar DAY 365 | | Counters: CHORDS · CALLUSES · FANS | Skill is just reps |
+| 6 | COUNTER | (scene built in counter/ep02_twenty_minutes, not rendered) Learning guitar: fingers bleed DAY 1, empty bar DAY 200, packed bar DAY 365 | | Counters: CHORDS · CALLUSES · FANS | Skill is just reps |
 | 7 | VERSUS | Two farmers: PATIENCE plants seeds, IMPULSE buys fruit | | Season timeline; one orchard vs one empty field | Delayed rewards are bigger |
 | 8 | VERSUS | SAVING vs SPENDING: two piggy banks over 10 years, a storm (emergency) hits | | One survives the storm | Discipline protects you |
 | 9 | GAUNTLET | Running while the voices of DOUBT, HATERS, TIREDNESS, FOMO throw obstacles | | Each obstacle has a label; focus = the runner never looks sideways | Ignore noise |
@@ -142,3 +142,4 @@ Default lanes: **OBSESSION · MOTIVATION · DOUBT · CONSISTENCY** (OBSESSION re
 | J | Who reaches the light? | Dark tunnel crawl, lantern oil | Runs, oil spills, dark | Stops when the lantern dims | Hears noises, turns back | Trims the wick, reaches daylight |
 | K | Who breaks the chains? | Dungeon, file on iron chain | Saws so fast the file snaps | Stops when hands hurt | "It's too thick" at the last link | Steady filing, chain falls |
 | L | Who grows the biggest pumpkin? | Garden, kg meter, seasons | Over-fertilizes, it rots | Forgets after summer | Picks it early | Waters daily, giant prize pumpkin |
+- COUNTER #3 DONE `out/counter_ep03_one_percent.mp4`: 1% better every day (generic growth graph: OBSESSION +10%/day burns out day 14, MOTIVATION +3% when inspired quits day 45, CONSISTENCY +1% daily = 37.8x).
