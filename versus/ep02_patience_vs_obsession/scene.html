@@ -108,7 +108,7 @@ function arcStream(x0, y0, x1, y1, k, a = 1) { if (k <= 0 || a <= 0) return; con
 function orb(x, y, r, a = 1) { if (a <= 0 || r <= 0) return; glow(x, y, r * 6, a); g.save(); g.globalAlpha *= a; g.fillStyle = '#fff4c8'; g.shadowColor = GOLD; g.shadowBlur = 30; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); }
 function fire(x, gy, u, s = 1) { glow(x, gy - 40, 260 * s, .9, '255,150,60'); line([[x - 40, gy - 4], [x + 40, gy - 14]], '#5a3a22', 9); line([[x - 40, gy - 14], [x + 40, gy - 4]], '#5a3a22', 9);
   for (let i = 0; i < 14; i++) { const k = (u * 1.6 + i / 14) % 1; g.fillStyle = `rgba(255,${130 + 100 * (1 - k)},60,${(1 - k) * .9})`; g.beginPath(); g.arc(x + Math.sin(u * 7 + i * 2) * 14 * (1 - k), gy - 20 - 110 * k * s, (13 * (1 - k) + 2) * s, 0, 7); g.fill(); } }
-// ===================== VERSUS #2 — PATIENCE vs IMPULSE: THE ORCHARD =====================
+// ===================== VERSUS #2 — PATIENCE vs OBSESSION: THE ORCHARD =====================
 function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 function ltext(s, x, y, size, col, weight = 700, a = 1, align = 'left', glowB = 12, ls = 3) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.letterSpacing = ls + 'px'; g.font = `${weight} ${size}px P`; g.textAlign = align; g.textBaseline = 'middle';
   g.shadowColor = col; g.shadowBlur = glowB; g.fillStyle = col; g.fillText(s, x, y); g.restore(); }
@@ -116,17 +116,18 @@ function stamp(x, y, s1, col, t0, t, rot = -.1, size = 44) { const k = t - t0; i
   g.save(); g.translate(x, y); g.rotate(rot); g.scale(sc, sc); g.globalAlpha *= a; g.font = `700 ${size}px P`; g.letterSpacing = '5px'; const w = g.measureText(s1).width + 48;
   rr(-w / 2, -size * .9, w, size * 1.8, 14); g.fillStyle = 'rgba(8,6,10,.7)'; g.fill(); g.strokeStyle = col; g.lineWidth = 6; g.shadowColor = col; g.shadowBlur = 20; g.stroke();
   g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s1, 3, 3); g.restore(); }
-const QRED = '#ff5a5a', IMP = '#ff6a4a', APPLE = '#ff3b3b';
-const LANES = [{ name: 'IMPULSE', col: IMP, sub: 'WANTS IT NOW' }, { name: 'PATIENCE', col: GOLD, sub: 'PLANTS IT' }];
+function sweat(x, y, t) { for (let j = 0; j < 2; j++) { const k = (t * 1.3 + j * .5) % 1; g.save(); g.globalAlpha = (1 - k) * .9; g.fillStyle = '#9fd4ff'; g.shadowColor = '#9fd4ff'; g.shadowBlur = 8;
+  const px = x + 22 + j * 10 + k * 10, py = y - 6 + k * 40; g.beginPath(); g.moveTo(px, py - 9); g.quadraticCurveTo(px + 6, py, px, py + 4); g.quadraticCurveTo(px - 6, py, px, py - 9); g.fill(); g.restore(); } }
+const QRED = '#ff5a5a', IMP = '#ff4d6d', APPLE = '#ff3b3b';
+const LANES = [{ name: 'OBSESSION', col: IMP, sub: 'CAN’T WAIT' }, { name: 'PATIENCE', col: GOLD, sub: 'LETS IT GROW' }];
 const LX = 14, LWD = W - 28, LH = 700, LT = (i) => 340 + i * 730, GYL = 560, S = .78, END = 24.6;
 const SEAS = [[0, 2, 'YEAR 1', 'SPRING'], [2, 6, 'YEAR 1', 'SPRING'], [6, 10, 'YEAR 1', 'SUMMER'], [10, 13.5, 'YEAR 1', 'AUTUMN'], [13.5, 17, 'YEAR 1', 'WINTER'], [17, 20.5, 'YEAR 2', 'SPRING'], [20.5, 99, 'YEAR 2', 'SUMMER']];
 const seasonAt = (t) => SEAS.find((s) => t < s[1]) || SEAS[SEAS.length - 1];
 const snowAmt = (t) => cl((t - 13.4) / .5) * cl((17.2 - t) / .5);
 const autumnAmt = (t) => cl((t - 10) / .6) * cl((13.6 - t) / .4);
 // ---- economy ----
-const BUY = []; for (let t = 2.0; t < 11.0; t += .72) BUY.push(t); const BROKE = BUY[BUY.length - 1] + .05;
-const impCoins = (t) => { let c = 100; for (const b of BUY) if (t >= b) c -= 8; return Math.max(0, c); };
-const impAte = (t) => BUY.filter((b) => t >= b + .25).length;
+const FERT = [7.0, 8.4, 9.8], DIGS = [6.4, 7.7, 9.1, 10.4, 11.0], WILT = 9.4, DEAD = 11.4;
+const impCoins = (t) => { let c = t < 2.6 ? 100 : 90; for (const b of FERT) if (t >= b) c -= 20; return c; };
 const SEEDT = 2.6, HARV0 = 21.0, HARV1 = 24.2;
 const patCoins = (t) => t < SEEDT ? 100 : t < HARV0 ? 90 : Math.round(90 + 360 * ease((t - HARV0) / (HARV1 - HARV0)));
 const patFruit = (t) => Math.round(240 * ease((t - HARV0) / (HARV1 - HARV0)));
@@ -170,16 +171,32 @@ function leavesFall(t, a) { if (a <= 0) return; for (let k = 0; k < 26; k++) { c
 function popText(s, x, y, t0, t, col) { const d = t - t0; if (d < 0 || d > .9) return; ltext(s, x, y - 50 * d, 30, col, 700, cl((.9 - d) / .3), 'center', 10, 1); }
 // ---- lanes ----
 const SPOTS = [640, 780, 920];
-function impulseLane(t) { const open = t < BROKE + .3 && t < 13.5; stall(t, open); field(560, 1000, false); weeds(560, 1000, t);
-  let x = 380, P = STANDR, held = false;
-  if (t < 1.4) { x = lerp(200, 380, ease(t / 1.4)); P = R(walkP(t * 8)); }
-  else if (t < BROKE + .6) { const k = BUY.findIndex((b) => t < b + .72); const b = BUY[Math.max(0, k)] ?? BUY[BUY.length - 1], u = t - b; P = u < 0 ? STANDR : u < .2 ? mixP(STANDR, REACHP, ease(u / .2)) : u < .35 ? REACHP : u < .55 ? mixP(REACHP, EAT, ease((u - .35) / .2)) : EAT; held = u > .2 && u < .7; }
-  else if (t < 12.6) { const k = ease((t - BROKE - .6) / 1.2); x = lerp(380, 600, k); P = k < 1 ? R(walkP(t * 8)) : STANDR; }
-  else { x = 600; P = mixP(STANDR, SADSIT, ease((t - 12.6) / .6)); }
-  const J = hero(x, GYL + 16, P, S, 1, t > BROKE + .3 ? .75 : 1); if (held && J) { const h = J.aR[1]; appleAt(h[0], h[1] - 6, 12); }
-  for (const b of BUY) { popText('-8', 470, GYL - 240, b, t, '#ffd27a'); popText('♥', 420, GYL - 280, b + .45, t, '#ff7a9a'); }
-  if (t > 13.6 && t < 17) { const a = cl((t - 13.8) / .3) * cl((17 - t) / .3); g.fillStyle = `rgba(10,10,16,${.7 * a})`; rr(x - 250, GYL - 250, 190, 54, 16); g.fill(); ltext('so hungry…', x - 155, GYL - 223, 24, '#dfe6ff', 600, a, 'center', 6, 1); }
-  if (t > 18.6) { const a = cl((t - 18.8) / .3); g.fillStyle = `rgba(10,10,16,${.7 * a})`; rr(x - 290, GYL - 250, 230, 54, 16); g.fill(); ltext('why is mine empty?', x - 175, GYL - 223, 22, '#dfe6ff', 600, a, 'center', 6, 1); } }
+function obsessionLane(t) { const flood = cl((t - 6.2) / 2) * (1 - cl((t - 13.4) / 2)); field(560, 1000, t > 2.4);
+  if (flood > 0) { g.fillStyle = `rgba(90,140,200,${.45 * flood})`; g.beginPath(); g.ellipse(780, GYL + 46, 220 * (.6 + .4 * flood), 30, 0, 0, 7); g.fill(); g.fillStyle = `rgba(200,230,255,${.25 * flood})`; g.beginPath(); g.ellipse(760, GYL + 40, 120, 6, 0, 0, 7); g.fill(); }
+  // sprouts: appear, get dug up, wilt, die
+  if (t > 3.0) SPOTS.forEach((sx, k) => { if (t < 6) { g.fillStyle = '#6a4a2a'; g.beginPath(); g.arc(sx, GYL + 40, 5, 0, 7); g.fill(); return; }
+    const dug = DIGS.some((d) => DIGS.indexOf(d) % 3 === k && t > d && t < d + .9); if (dug) { g.fillStyle = '#6a4a2a'; g.beginPath(); g.ellipse(sx, GYL + 30, 22, 9, 0, 0, 7); g.fill(); return; }
+    const h = 18 + 22 * cl((t - 6) / 3), wl = cl((t - WILT) / 1.6), dead = t > DEAD; const col = dead ? '#5a4630' : wl > 0 ? `rgb(${Math.round(lerp(70, 150, wl))},${Math.round(lerp(170, 120, wl))},${Math.round(lerp(80, 40, wl))})` : '#4cc46a';
+    if (t > 13.4 && t < 17.2) return; const bend = wl * 1.1; line([[sx, GYL + 40], [sx + Math.sin(bend) * h * .6, GYL + 40 - h * Math.cos(bend)]], col, 4); const tx = sx + Math.sin(bend) * h * .6, ty = GYL + 40 - h * Math.cos(bend);
+    if (!dead) { g.fillStyle = col; g.beginPath(); g.ellipse(tx - 8, ty + 2 + 6 * wl, 9, 5, -.5 + wl, 0, 7); g.fill(); g.beginPath(); g.ellipse(tx + 8, ty + 2 + 6 * wl, 9, 5, .5 + wl, 0, 7); g.fill(); } });
+  let x = 300, P = STANDR, can = false, dig = false;
+  if (t < 2.4) { x = lerp(150, 320, ease(t / 2.4)); P = R(walkP(t * 8)); }
+  else if (t < 3.0) { x = 320; P = STANDR; }
+  else if (t < 5.8) { const k = Math.min(2, Math.floor((t - 3.0) / .95)), u = (t - 3.0) - k * .95; x = lerp(k ? SPOTS[k - 1] - 70 : 320, SPOTS[k] - 70, ease(cl(u / .35))); P = u < .35 ? R(walkP(t * 10)) : mixP(STANDR, KNEELP, ease((u - .35) / .25)); }
+  else if (t < 12.2) { const di = DIGS.findIndex((d) => t > d - .3 && t < d + .7); const fi = FERT.findIndex((f) => t > f - .35 && t < f + .35);
+    if (di >= 0) { x = SPOTS[di % 3] - 70; P = mixP(KNEELP, { ...KNEELP, aR: [120, 60], aL: [110, 50] }, Math.sin(t * 20) * .5 + .5); dig = true; }
+    else if (fi >= 0) { x = 420; P = REACHP; }
+    else { x = 560 + 160 * Math.sin(t * 2.2); P = WATERP; can = true; } }
+  else if (t < 17.2) { x = 600; P = mixP(STANDR, SADSIT, ease((t - 12.2) / .6)); }
+  else { x = 600; P = SADSIT; }
+  const J = hero(x, GYL + 16, P, S, 1, t > DEAD + .3 ? .75 : 1);
+  if (t > 4 && t < 12.2 && J) sweat(J.head[0], J.head[1], t);
+  if (can && J) { const h = J.aR[1]; g.fillStyle = '#7fa9d8'; rr(h[0] - 4, h[1] - 14, 30, 22, 5); g.fill(); g.strokeStyle = 'rgba(140,200,255,.85)'; g.lineWidth = 7; g.beginPath(); g.moveTo(h[0] + 28, h[1] - 6); g.quadraticCurveTo(h[0] + 46, h[1] + 8, h[0] + 54, GYL + 34); g.stroke(); }
+  if (dig && J) for (let k = 0; k < 8; k++) { const u = (t * 3 + k / 8) % 1; g.fillStyle = '#6a4a2a'; g.fillRect(J.aR[1][0] + 10 + 60 * u * (rnd(k) - .3), GYL + 30 - 80 * u + 120 * u * u, 6, 5); }
+  for (const f of FERT) { const d = t - f; if (d > 0 && d < 1.2) { const by = lerp(GYL - 200, GYL + 20, cl(d / .4)); g.fillStyle = '#c8b48a'; rr(470, by - 34, 54, 64, 8); g.fill(); ltext('FERT', 497, by, 13, '#5a3a1a', 700, cl((1.2 - d) / .3), 'center', 0, 0); } popText('-20', 470, GYL - 240, f, t, '#ffd27a'); }
+  if (t > 2.6 && t < 3.5) popText('-10 · SEEDS', 420, GYL - 240, 2.6, t, '#ffd27a');
+  for (const d of DIGS.slice(0, 4)) { const k = t - d; if (k > 0 && k < 1.1) { const a = cl(k / .15) * cl((1.1 - k) / .25); g.fillStyle = `rgba(10,10,16,${.75 * a})`; rr(x - 120, GYL - 300, 250, 54, 16); g.fill(); ltext('is it growing?!', x + 5, GYL - 273, 24, '#ffd0d8', 700, a, 'center', 6, 1); } }
+  if (t > 18.6) { const a = cl((t - 18.8) / .3); g.fillStyle = `rgba(10,10,16,${.7 * a})`; rr(x - 300, GYL - 250, 250, 54, 16); g.fill(); ltext('I did EVERYTHING…', x - 175, GYL - 223, 22, '#dfe6ff', 600, a, 'center', 6, 1); } }
 function patienceLane(t) { field(560, 1000, t > 2.4); const tz = [cl((t - 6) / 4) * .35, 0, 0]; let sz = t < 6 ? 0 : t < 13.5 ? lerp(.12, .42, cl((t - 6) / 7.5)) : t < 17 ? .42 : lerp(.42, 1, ease((t - 17) / 3.5));
   const leaves = t < 13.5 ? cl((t - 7) / 1.5) * (1 - cl((t - 12.6) / 1.2)) : t < 17 ? 0 : cl((t - 17.8) / 1.5), autumn = t > 10 && t < 13.6, blossom = cl((t - 17.4) / 1) * (1 - cl((t - 20.2) / .8)), apples = cl((t - 20.4) / .8);
   const picked = Math.floor(16 * cl((t - HARV0) / (HARV1 - HARV0)) * .8);
@@ -200,25 +217,25 @@ function patienceLane(t) { field(560, 1000, t > 2.4); const tz = [cl((t - 6) / 4
   if (t > HARV0) for (let k = 0; k < 6; k++) popText('+60', 860, GYL - 300, HARV0 + .2 + k * .5, t, GOLD); }
 function lane(i, t) { const o = LANES[i], top = LT(i);
   g.save(); g.translate(LX, top); rr(0, 0, LWD, LH, 26); g.save(); g.clip(); g.translate(-LX, 0);
-  sky(t, i); i === 0 ? impulseLane(t) : patienceLane(t); snowFall(t, snowAmt(t)); leavesFall(t, autumnAmt(t));
+  sky(t, i); i === 0 ? obsessionLane(t) : patienceLane(t); snowFall(t, snowAmt(t)); leavesFall(t, autumnAmt(t));
   if (i === 1 && t > HARV0) { glow(780, GYL - 150, 500, .25 * cl((t - HARV0) / 1), '255,207,90'); }
   // header
   const hg = g.createLinearGradient(0, 0, 0, 130); hg.addColorStop(0, 'rgba(0,0,0,.65)'); hg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = hg; g.fillRect(0, 0, W, 130);
   const ap = cl((t - .4 - .25 * i) / .3); ltext(o.name, 54, 48, 44, o.col, 700, ap, 'left', 18, 5); ltext(o.sub, 56, 92, 20, 'rgba(225,228,240,.75)', 600, ap, 'left', 0, 3);
   const coins = i === 0 ? impCoins(t) : patCoins(t), fruit = i === 0 ? 0 : patFruit(t);
-  g.save(); g.globalAlpha = ap; coinIcon(W - 260, 48, 13); g.restore(); ltext(String(coins), W - 238, 50, 36, i === 0 && coins === 0 ? QRED : '#fff', 700, ap, 'left', 8, 1);
+  g.save(); g.globalAlpha = ap; coinIcon(W - 260, 48, 13); g.restore(); ltext(String(coins), W - 238, 50, 36, i === 0 && t > 7 ? '#ffb0b0' : '#fff', 700, ap, 'left', 8, 1);
   g.save(); g.globalAlpha = ap; appleAt(W - 260, 96, 11); g.restore(); ltext(String(fruit), W - 238, 98, 30, fruit > 0 ? '#ffb0a0' : 'rgba(230,230,240,.7)', 700, ap, 'left', 6, 1);
-  if (i === 0) { stamp(760, 300, 'BROKE', QRED, BROKE + .1, t, -.1); if (t > 21.6) stamp(800, 420, 'NOTHING GREW', QRED, 21.8, t, -.08, 36); }
+  if (i === 0) { stamp(800, 270, 'TOO MUCH', QRED, DEAD + .1, t, -.1); if (t > 21.6) stamp(800, 400, 'NOTHING GREW', QRED, 21.8, t, -.08, 36); }
   if (i === 1) stamp(320, 320, 'HARVEST', GOLD, HARV0 + 1.2, t, -.06);
   if (t > END) { g.fillStyle = `rgba(0,0,0,${(i === 0 ? .45 : .15) * cl((t - END) / .5)})`; g.fillRect(0, 0, W, LH); }
   g.restore(); rr(0, 0, LWD, LH, 26); const gb = i === 1 && t > HARV0 + 1.2 ? .2 + .6 * cl((t - HARV0 - 1.2) / .6) : 0; g.strokeStyle = gb ? `rgba(255,207,90,${.15 + gb})` : 'rgba(255,255,255,.14)'; g.lineWidth = gb ? 4 : 2; g.shadowColor = GOLD; g.shadowBlur = gb ? 26 : 0; g.stroke(); g.shadowBlur = 0; g.restore(); }
 function header(t) { const a = cl(t / .4) * (1 - cl((t - END) / .35)), s = seasonAt(t);
-  if (a > 0) { g.save(); g.globalAlpha = a; g.font = '700 74px P'; g.letterSpacing = '4px'; const w1 = g.measureText('PATIENCE ').width, w2 = g.measureText('VS ').width, w3 = g.measureText('IMPULSE').width, x0 = W / 2 - (w1 + w2 + w3) / 2; g.restore();
-    ltext('PATIENCE', x0, 140, 74, GOLD, 700, a, 'left', 24, 4); ltext('VS', x0 + w1, 140, 74, 'rgba(255,255,255,.6)', 700, a, 'left', 8, 4); ltext('IMPULSE', x0 + w1 + w2, 140, 74, IMP, 700, a, 'left', 24, 4);
+  if (a > 0) { g.save(); g.globalAlpha = a; g.font = '700 66px P'; g.letterSpacing = '4px'; const w1 = g.measureText('PATIENCE ').width, w2 = g.measureText('VS ').width, w3 = g.measureText('OBSESSION').width, x0 = W / 2 - (w1 + w2 + w3) / 2; g.restore();
+    ltext('PATIENCE', x0, 140, 66, GOLD, 700, a, 'left', 24, 4); ltext('VS', x0 + w1, 140, 66, 'rgba(255,255,255,.6)', 700, a, 'left', 8, 4); ltext('OBSESSION', x0 + w1 + w2, 140, 66, IMP, 700, a, 'left', 24, 4);
     const sa = a * cl((t - .6) / .4); g.fillStyle = `rgba(255,255,255,${.08 * sa})`; rr(W / 2 - 230, 222, 460, 64, 32); g.fill(); ltext(s[2] + '  ·  ' + s[3], W / 2, 255, 30, s[3] === 'WINTER' ? '#cfe0ff' : s[3] === 'AUTUMN' ? '#ffb070' : s[3] === 'SUMMER' ? '#ffd27a' : '#a8f0b0', 700, sa, 'center', 10, 5); }
   const e1 = cl((t - END - .2) / .4), e2 = cl((t - 26.0) / .4), e3 = cl((t - 27.3) / .4);
-  if (e1 > 0) { g.save(); g.translate(0, 16 * (1 - out(e1))); ltext('IMPULSE EATS TODAY.', W / 2, 110, 58, '#fff', 700, e1, 'center', 14, 4); g.restore(); }
-  if (e2 > 0) { g.save(); g.translate(W / 2, 196); const z = .8 + .2 * back(e2); g.scale(z, z); ltext('PATIENCE EATS FOREVER.', 0, 0, 62, GOLD, 700, e2, 'center', 28, 4); g.restore(); }
+  if (e1 > 0) { g.save(); g.translate(0, 16 * (1 - out(e1))); ltext('OBSESSION DIGS IT UP TO CHECK.', W / 2, 110, 44, '#fff', 700, e1, 'center', 14, 4); g.restore(); }
+  if (e2 > 0) { g.save(); g.translate(W / 2, 196); const z = .8 + .2 * back(e2); g.scale(z, z); ltext('PATIENCE LETS IT GROW.', 0, 0, 64, GOLD, 700, e2, 'center', 28, 4); g.restore(); }
   ltext('Which one are you?', W / 2, 274, 32, 'rgba(220,224,236,.9)', 500, e3, 'center', 0, 2); }
 function film(t) { const sk = g.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, '#0a0c18'); sk.addColorStop(1, '#030306'); g.fillStyle = sk; g.fillRect(0, 0, W, H);
   header(t); for (let i = 0; i < 2; i++) { const a = cl((t - .2 - .2 * i) / .4); g.save(); g.globalAlpha = a; g.translate(0, 30 * (1 - out(a))); lane(i, t); g.restore(); }
@@ -226,8 +243,9 @@ function film(t) { const sk = g.createLinearGradient(0, 0, 0, H); sk.addColorSto
   for (const s of [6, 10, 13.5, 17, 20.5]) { const d = t - s; if (d > 0 && d < .25) { g.fillStyle = `rgba(255,255,255,${.12 * (1 - d / .25)})`; g.fillRect(0, 0, W, H); } } }
 // ---- sound ----
 cue(.15, 'whoosh'); cue(.4, 'reveal2', { n: 0 }); cue(.65, 'reveal2', { n: 3 }); cue(0, 'steps', { d: 2.2 });
-BUY.forEach((b) => { cue(b, 'coin'); cue(b + .45, 'chomp'); });
-cue(BROKE + .1, 'stamp'); cue(BROKE + .15, 'down'); cue(BROKE + .6, 'steps', { d: 1.2 });
+cue(2.6, 'coin'); [3.4, 4.35, 5.3].forEach((x) => cue(x, 'scoop'));
+FERT.forEach((f) => { cue(f, 'coin'); cue(f + .4, 'thud'); }); DIGS.forEach((d) => { cue(d - .1, 'scoop'); cue(d + .2, 'scoop'); }); DIGS.slice(0, 4).forEach((d) => cue(d + .05, 'pop'));
+for (let x = 6.2; x < 12; x += .9) cue(x, 'pour', { d: .8, n: 0 }); cue(DEAD + .1, 'stamp'); cue(DEAD + .15, 'down');
 cue(SEEDT, 'coin'); [3.4, 4.35, 5.3].forEach((s) => cue(s, 'scoop'));
 for (let s = 6.3; s < 10; s += 1.4) cue(s, 'pour', { d: 1.0, n: 0 });
 [6, 10, 13.5, 17, 20.5].forEach((s) => cue(s, 'whoosh')); cue(13.5, 'wind', { d: 3.6 });
