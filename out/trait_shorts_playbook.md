@@ -124,3 +124,21 @@ Already used: gold mine (dig), rope bridge, 100-fail pillar, night stadium track
 | 21 | LONE LIGHT | The Empty Gym: 5 AM, flickering lights, 1 plate → 4 plates | | Final: competition stage lights | Lonely reps, loud results |
 | 22 | LONE LIGHT | The Pool at 4 AM: lane lines, underwater shots, swim cap | | Wins by a fingertip | Early hours count |
 | 23 | LONE LIGHT | Mountain climb: everyone turns back in the storm, one reaches the summit at sunrise | | Flag in the wind | Keep going after others stop |
+
+## STACK v2: viewer favourite (from user, Dec 2026)
+Default lanes: **OBSESSION · MOTIVATION · DOUBT · CONSISTENCY** (OBSESSION replaces HYPE). Obsession is the strongest loser: fastest and closest, but burns out or breaks something from no rest or no patience. Consistency wins. Every episode uses a new setting.
+
+| # | Title | Setting / mechanic | OBSESSION | MOTIVATION | DOUBT | CONSISTENCY |
+|---|---|---|---|---|---|---|
+| A | Who forges the sword? | Blacksmith, hammer strikes counter, sparks | Over-heats the steel, blade cracks at 88% | Leaves when the forge cools | Stops "it's not working" 1 strike before shape | Steady rhythm, glowing gold blade |
+| B | Who reaches the summit? | Ice wall, ice axes, meters | Climbs without anchors, slips at 90% | Turns back when the storm hits | Looks down, freezes | Sets an anchor every meter |
+| C | Who finds water? | Desert well, shovel depth (m) | Digs so hard the walls cave in | Stops when the sun gets hot | Quits 1 m above water | Shores up the walls, water bursts up |
+| D | Who lights the fire? | Snowstorm, flint sparks | Strikes so hard the flint shatters | Gives up when wind blows it out | "Too cold anyway" | Shields the spark, flame rises |
+| E | Who crosses the lake? | Rowboats, waves, strokes counter | Rows nonstop, oar snaps | Rests and drifts back | Turns the boat around | Steady strokes through the waves |
+| F | Who builds the tallest tower? | Block stacking, height meter | Builds fast and narrow, tower collapses | Stops when bored | Afraid it will fall, stops at 3 | Wide base, slow, tallest |
+| G | Who pushes the boulder to the top? | Hill, rock push, slope % | Sprints, legs give out, rock rolls back | Lets go when tired | Stops to doubt, rock slides | Wedges a stone every step |
+| H | Who opens the vault? | Safe dial, digits found | Spins the dial wildly, alarm locks it | Quits after 3 digits | Stops at the last digit | One click at a time, gold inside |
+| I | Who carves the statue? | Marble block, chisel strikes | Hits too hard, block splits | Leaves it half done | "Not talented enough", stops | A statue appears, chip by chip |
+| J | Who reaches the light? | Dark tunnel crawl, lantern oil | Runs, oil spills, dark | Stops when the lantern dims | Hears noises, turns back | Trims the wick, reaches daylight |
+| K | Who breaks the chains? | Dungeon, file on iron chain | Saws so fast the file snaps | Stops when hands hurt | "It's too thick" at the last link | Steady filing, chain falls |
+| L | Who grows the biggest pumpkin? | Garden, kg meter, seasons | Over-fertilizes, it rots | Forgets after summer | Picks it early | Waters daily, giant prize pumpkin |
