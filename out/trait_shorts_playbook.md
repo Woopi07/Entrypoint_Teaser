@@ -130,7 +130,7 @@ Default lanes: **OBSESSION · MOTIVATION · DOUBT · CONSISTENCY** (OBSESSION re
 
 | # | Title | Setting / mechanic | OBSESSION | MOTIVATION | DOUBT | CONSISTENCY |
 |---|---|---|---|---|---|---|
-| A | Who forges the sword? | Blacksmith, hammer strikes counter, sparks | Over-heats the steel, blade cracks at 88% | Leaves when the forge cools | Stops "it's not working" 1 strike before shape | Steady rhythm, glowing gold blade |
+| A | Who forges the sword? (DONE `out/stack_ep04_who_forges_the_sword.mp4`) | Blacksmith, hammer strikes counter, sparks | Over-heats the steel, blade cracks at 88% | Leaves when the forge cools | Stops "it's not working" 1 strike before shape | Steady rhythm, glowing gold blade |
 | B | Who reaches the summit? | Ice wall, ice axes, meters | Climbs without anchors, slips at 90% | Turns back when the storm hits | Looks down, freezes | Sets an anchor every meter |
 | C | Who finds water? | Desert well, shovel depth (m) | Digs so hard the walls cave in | Stops when the sun gets hot | Quits 1 m above water | Shores up the walls, water bursts up |
 | D | Who lights the fire? | Snowstorm, flint sparks | Strikes so hard the flint shatters | Gives up when wind blows it out | "Too cold anyway" | Shields the spark, flame rises |
