@@ -143,3 +143,27 @@ Default lanes: **OBSESSION · MOTIVATION · DOUBT · CONSISTENCY** (OBSESSION re
 | K | Who breaks the chains? | Dungeon, file on iron chain | Saws so fast the file snaps | Stops when hands hurt | "It's too thick" at the last link | Steady filing, chain falls |
 | L | Who grows the biggest pumpkin? | Garden, kg meter, seasons | Over-fertilizes, it rots | Forgets after summer | Picks it early | Waters daily, giant prize pumpkin |
 - COUNTER #3 DONE `out/counter_ep03_one_percent.mp4`: 1% better every day (generic growth graph: OBSESSION +10%/day burns out day 14, MOTIVATION +3% when inspired quits day 45, CONSISTENCY +1% daily = 37.8x).
+
+## DAILY SCHEDULE (from user, Dec 14 2026): one format per day, in this order, then repeat
+Day 1 STACK → Day 2 COUNTER → Day 3 VERSUS → Day 4 GAUNTLET → Day 5 ESCAPE → Day 6 QUESTION → Day 7 TWO PATHS → Day 8 COUNCIL → Day 9 LONE LIGHT → back to STACK.
+Pick the next unused idea of that format from the idea bank (never reuse a setting). Swap HYPE for OBSESSION in any lane list.
+
+### Quality bar (user reference: cinematic rocket-launch stick-figure short)
+- Moving camera: wide establishing shot → zoom/follow on each character's moment → pull back for the payoff. No static frames.
+- Rich world: layered parallax background, weather/particles (rain, smoke, sparks, spray), lit props, wet reflections, lightning/flashes.
+- Small floating name tags above each figure (dark pill + coloured border), not big lane headers.
+- Real VFX on the key beats (ignition, beams, explosions, glows), camera shake on impacts.
+- 30–40 s, 1080×1920, SFX only.
+- Template: stack/ep05_who_lights_the_lighthouse (camera keyframes CK[] with 'L<i>' follow targets, world→screen SX/SY, tag(), bubble()).
+
+| Day | Format | Episode | Status |
+|---|---|---|---|
+| 1 | STACK | #2 Who lights the lighthouse? (OBSESSION · MOTIVATION · DOUBT · DUTY) | DONE `out/stack_ep05_who_lights_the_lighthouse.mp4` |
+| 2 | COUNTER | next unused (not guitar) | |
+| 3 | VERSUS | #8 SAVING vs SPENDING, piggy banks + storm | |
+| 4 | GAUNTLET | #9 runner vs DOUBT/HATERS/TIREDNESS/FOMO | |
+| 5 | ESCAPE | #11 the maze | |
+| 6 | QUESTION | #14 every "no" is a brick | |
+| 7 | TWO PATHS | #17 same 5 AM alarm | |
+| 8 | COUNCIL | #19 gym door | |
+| 9 | LONE LIGHT | #21 The Empty Gym | |
