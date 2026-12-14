@@ -81,6 +81,21 @@ function hero(x, gy, P, s = 1, a = 1, tint = 1) {
   rg.addColorStop(0, `rgb(${c},${c},${c})`); rg.addColorStop(1, `rgb(${Math.round(c * .62)},${Math.round(c * .63)},${Math.round(c * .7)})`);
   g.fillStyle = rg; g.shadowColor = tint > .7 ? 'rgba(255,255,255,.5)' : 'transparent'; g.shadowBlur = 18; g.beginPath(); g.arc(hx, hy, L.head * s, 0, 7); g.fill(); g.restore(); return J;
 }
+
+function face(h, s, mood, a = 1, dir = 1) {
+  if (!h || a <= 0) return; const r = L.head * s, cx = h[0] + dir * r * .22, cy = h[1] + r * .05, ex = r * .34, ey = cy - r * .18;
+  g.save(); g.globalAlpha *= a; g.strokeStyle = g.fillStyle = '#16171d'; g.lineCap = 'round'; g.lineWidth = r * .13;
+  const L2 = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+  if (mood === 'joy') { for (const e of [-1, 1]) { g.beginPath(); g.arc(cx + e * ex, ey + r * .06, r * .15, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
+    g.beginPath(); g.arc(cx, cy + r * .18, r * .34, .1, Math.PI - .1); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,110,130,.55)'; for (const e of [-1, 1]) { g.beginPath(); g.ellipse(cx + e * r * .56, cy + r * .2, r * .14, r * .09, 0, 0, 7); g.fill(); } }
+  else if (mood === 'sleepy') { for (const e of [-1, 1]) { g.beginPath(); g.arc(cx + e * ex, ey, r * .13, .15, Math.PI - .15); g.stroke(); } g.beginPath(); g.ellipse(cx, cy + r * .42, r * .12, r * .16, 0, 0, 7); g.fill(); }
+  else { for (const e of [-1, 1]) { if (mood === 'strain') L2(cx + e * ex - r * .12, ey, cx + e * ex + r * .12, ey + e * 0); else { g.beginPath(); g.ellipse(cx + e * ex, ey, r * .1, r * .14, 0, 0, 7); g.fill(); }
+      L2(cx + e * ex + e * r * .17, ey - r * .4, cx + e * ex - e * r * .15, ey - r * (mood === 'det' ? .3 : .24)); }
+    if (mood === 'mean') { g.beginPath(); g.moveTo(cx - r * .28, cy + r * .4); g.quadraticCurveTo(cx, cy + r * .26, cx + r * .3, cy + r * .32); g.stroke(); }
+    else if (mood === 'strain') { g.fillStyle = '#fff'; g.strokeStyle = '#16171d'; g.lineWidth = r * .08; g.beginPath(); g.rect(cx - r * .3, cy + r * .26, r * .6, r * .2); g.fill(); g.stroke(); L2(cx - r * .3, cy + r * .36, cx + r * .3, cy + r * .36); }
+    else { g.beginPath(); g.moveTo(cx - r * .24, cy + r * .34); g.quadraticCurveTo(cx, cy + r * .44, cx + r * .26, cy + r * .3); g.stroke(); } }
+  g.restore(); }
 function stars(oy, h, seed, t) { for (let i = 0; i < 70; i++) { const x = rnd(seed + i) * W, y = oy + rnd(seed + i + 99) * h * .55, tw = .4 + .6 * Math.abs(Math.sin(t * (.6 + rnd(i)) + i));
   g.fillStyle = `rgba(255,255,255,${.5 * tw})`; g.fillRect(x, y, rnd(i + 7) > .85 ? 3 : 2, rnd(i + 7) > .85 ? 3 : 2); } }
 function hills(oy, gy, seed, col, amp, off) { g.fillStyle = col; g.beginPath(); g.moveTo(0, gy); for (let x = 0; x <= W; x += 20) g.lineTo(x, gy - off - amp * (Math.sin(x * .006 + seed) * .5 + Math.sin(x * .017 + seed * 2) * .3 + .8)); g.lineTo(W, gy); g.fill(); }
@@ -173,7 +188,7 @@ function foreground(t) { const d = dawn(t); for (let i = 0; i < 40; i++) { const
   g.fillStyle = `rgb(${mixC([12, 16, 14], [46, 60, 40], d)})`; for (let b = 0; b < 6; b++) { g.beginPath(); g.moveTo(sx + b * 10, sy); g.quadraticCurveTo(sx + b * 10 + 8, sy - 50 - 20 * rnd(b + i), sx + b * 10 + 14 + 6 * Math.sin(t * 2 + b), sy - 70 - 30 * rnd(b + i)); g.lineTo(sx + b * 10 + 6, sy); g.fill(); } } }
 function finishArch(t) { const x = XF; if (Math.abs(x - C.x) > 1600) return; const d = dawn(t);
   g.fillStyle = '#20232c'; g.fillRect(x - 10, SH - 360, 22, 540); g.fillRect(x + 300, SH - 330, 22, 520);
-  g.fillStyle = '#e8e8ee'; rr(x - 40, SH - 420, 390, 84, 12); g.fill(); g.strokeStyle = GOLD; g.lineWidth = 6; g.stroke(); ltext('FINISH', x + 155, SH - 378, 50, '#14141a', 700, 1, 'center', 0, 8);
+  g.fillStyle = '#e8e8ee'; rr(x - 40, SH - 420, 390, 84, 12); g.fill(); g.strokeStyle = GOLD; g.lineWidth = 6; g.stroke(); ltext('SUCCESS', x + 155, SH - 378, 50, '#14141a', 700, 1, 'center', 0, 8);
   for (let q = 0; q < 14; q++) { const bx = x - 30 + q * 28; g.fillStyle = q % 2 ? '#ff4d6d' : GOLD; g.beginPath(); g.moveTo(bx, SH - 336); g.lineTo(bx + 24, SH - 336); g.lineTo(bx + 12, SH - 310); g.fill(); }
   const broke = t > FINISH_T; if (!broke) { line([[x, RY - 70], [x + 310, RY - 70]], '#ff3355', 6); } else { const k = cl((t - FINISH_T) / .6); line([[x, RY - 70], [x + 60 - 40 * k, RY - 40 + 60 * k]], '#ff3355', 6); line([[x + 310, RY - 70], [x + 250 + 40 * k, RY - 40 + 60 * k]], '#ff3355', 6); } }
 // ---------- obstacles ----------
@@ -204,9 +219,9 @@ function bubble(s, head, t0, t1, t, dy = 0, col = '#15161c') { if (!head || t < 
 function hud(t, a) { if (a <= 0) return; g.save(); g.globalAlpha *= a; const tg = g.createLinearGradient(0, 0, 0, 380); tg.addColorStop(0, 'rgba(3,4,10,.85)'); tg.addColorStop(1, 'rgba(3,4,10,0)'); g.fillStyle = tg; g.fillRect(0, 0, W, 380);
   ltext('CAN YOU KEEP RUNNING?', W / 2, 110, 52, '#fff', 700, 1, 'center', 18, 3);
   const x0 = 90, x1 = 990, y = 230, p = cl(rx(t) / XF); g.fillStyle = 'rgba(255,255,255,.15)'; rr(x0, y - 5, x1 - x0, 10, 5); g.fill(); g.fillStyle = GOLD; rr(x0, y - 5, (x1 - x0) * p, 10, 5); g.fill();
-  const marks = [['DOUBT', SEG.DOUBT[0] + 2], ['HATERS', SEG.HATERS[0] + 2], ['TIRED', SEG.TIREDNESS[0] + 2], ['FOMO', SEG.FOMO[0] + 2], ['FINISH', FINISH_T]];
-  for (const [n, tt] of marks) { const mx = x0 + (x1 - x0) * cl(rx(tt) / XF), passed = t > tt + 1, col = n === 'FINISH' ? GOLD : (ENEMY[n === 'TIRED' ? 'TIREDNESS' : n] || ENEMY.YOU).col; g.fillStyle = passed ? col : 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(mx, y, 10, 0, 7); g.fill();
-    ltext(n, mx, y + 38, 17, passed ? col : '#9aa0b0', 700, 1, 'center', passed ? 8 : 0, 2); if (passed && n !== 'FINISH') ltext('✓', mx, y - 32, 22, col, 700, 1, 'center', 8, 0); }
+  const marks = [['DOUBT', SEG.DOUBT[0] + 2], ['HATERS', SEG.HATERS[0] + 2], ['TIRED', SEG.TIREDNESS[0] + 2], ['FOMO', SEG.FOMO[0] + 2], ['SUCCESS', FINISH_T]];
+  for (const [n, tt] of marks) { const mx = x0 + (x1 - x0) * cl(rx(tt) / XF), passed = t > tt + 1, col = n === 'SUCCESS' ? GOLD : (ENEMY[n === 'TIRED' ? 'TIREDNESS' : n] || ENEMY.YOU).col; g.fillStyle = passed ? col : 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(mx, y, 10, 0, 7); g.fill();
+    ltext(n, mx, y + 38, 17, passed ? col : '#9aa0b0', 700, 1, 'center', passed ? 8 : 0, 2); if (passed && n !== 'SUCCESS') ltext('✓', mx, y - 32, 22, col, 700, 1, 'center', 8, 0); }
   g.fillStyle = '#fff'; g.shadowColor = '#fff'; g.shadowBlur = 16; g.beginPath(); g.arc(x0 + (x1 - x0) * p, y, 14, 0, 7); g.fill(); g.restore(); }
 
 function film(t) {
@@ -216,10 +231,10 @@ function film(t) {
   const ry = rx(t), v = vAt(t), heads = {};
   // ---- enemies (run alongside on the shoulder) ----
   let off = enemyOff('DOUBT', t, 330); if (off !== null) { const throwK = BOULDERS.reduce((m, b) => Math.max(m, 1 - Math.abs(t - b.t0) / .25), 0); const P = throwK > 0 ? mixP(runP(t * 13), R({ ...POSE.toss, aR: [150, 170] }), cl(throwK)) : runP(t * 13, 10);
-    const J = hero(ry + off, SH - 4, P, ES, 1, .9); if (J) heads.DOUBT = J.head; }
-  off = enemyOff('HATERS', t, 60); if (off !== null) { let hh = null; for (let q = 0; q < 3; q++) { const hx = ry + off + q * 190, thr = TOMS.some((m) => m.from === q && Math.abs(t - m.t0) < .2); const J = hero(hx, SH - 4, thr ? mixP(runP(t * 13 + q), R({ ...POSE.toss, aR: [160, 175] }), .8) : runP(t * 13 + q * 1.7, 8), ES * (.92 + .08 * q), 1, .88); if (q === 1 && J) hh = J.head; } heads.HATERS = hh; }
-  off = enemyOff('FOMO', t, 280); if (off !== null) { const bx = ry + off, by = SH - 20 + Math.sin(t * 10) * 3; partyBus(bx, by, t); const J = hero(bx - 170, by - 120, R({ ...POSE.cheer, aL: [-150 + 20 * Math.sin(t * 12), -170], aR: [150, 170 + 20 * Math.sin(t * 12)] }), ES * .8, 1, .95); if (J) heads.FOMO = J.head;
-    for (let q = 0; q < 2; q++) hero(bx + 40 + q * 120, by - 120 - Math.abs(Math.sin(t * 8 + q)) * 16, mixP(POSE.cheer, POSE.shock, Math.sin(t * 8 + q) * .5 + .5), ES * .7, 1, .8); }
+    const J = hero(ry + off, SH - 4, P, ES, 1, .9); if (J) { heads.DOUBT = J.head; face(J.head, ES, 'mean'); } }
+  off = enemyOff('HATERS', t, 60); if (off !== null) { let hh = null; for (let q = 0; q < 3; q++) { const hx = ry + off + q * 190, thr = TOMS.some((m) => m.from === q && Math.abs(t - m.t0) < .2); const J = hero(hx, SH - 4, thr ? mixP(runP(t * 13 + q), R({ ...POSE.toss, aR: [160, 175] }), .8) : runP(t * 13 + q * 1.7, 8), ES * (.92 + .08 * q), 1, .88); if (J) face(J.head, ES * (.92 + .08 * q), 'mean'); if (q === 1 && J) hh = J.head; } heads.HATERS = hh; }
+  off = enemyOff('FOMO', t, 280); if (off !== null) { const bx = ry + off, by = SH - 20 + Math.sin(t * 10) * 3; partyBus(bx, by, t); const J = hero(bx - 170, by - 120, R({ ...POSE.cheer, aL: [-150 + 20 * Math.sin(t * 12), -170], aR: [150, 170 + 20 * Math.sin(t * 12)] }), ES * .8, 1, .95); if (J) { heads.FOMO = J.head; face(J.head, ES * .8, 'joy'); }
+    for (let q = 0; q < 2; q++) { const Jp = hero(bx + 40 + q * 120, by - 120 - Math.abs(Math.sin(t * 8 + q)) * 16, mixP(POSE.cheer, POSE.shock, Math.sin(t * 8 + q) * .5 + .5), ES * .7, 1, .8); if (Jp) face(Jp.head, ES * .7, 'joy'); } }
   // boulders
   for (const b of BOULDERS) { if (t < b.t0) continue; let x, y, rot; if (t < b.tl) { const k = (t - b.t0) / (b.tl - b.t0), sx = ry + enemyOff('DOUBT', b.t0, 330) + (rx(b.t0) - ry); x = lerp(sx + 30, b.x, k); y = lerp(SH - 160, RY - 40, k) - Math.sin(k * Math.PI) * 260; rot = k * 4; } else { x = b.x; y = RY - 40; rot = 4; }
     boulder(x, y, 46, rot); if (t > b.tl && t < b.tl + .5) { const k = (t - b.tl) / .5; for (let q = 0; q < 10; q++) { g.fillStyle = `rgba(190,170,150,${(1 - k) * .6})`; g.beginPath(); g.arc(b.x + (rnd(q) - .5) * 160 * k, RY - 10 - rnd(q + 3) * 60 * k, 10 + 20 * k, 0, 7); g.fill(); } } }
@@ -228,13 +243,13 @@ function film(t) {
   let P = runP(t * (v > 300 ? 13 : 8), tired ? 30 : 14, tired ? 1.1 : 1.6); if (jy > 0) P = mixP(P, R({ ...POSE.cheer, lean: 10, aL: [60, 20], aR: [-40, -60], lL: [-60, 40], lR: [40, 100], dip: 30 }), cl(jy / 120));
   if (fin) { const k = ease((t - FINISH_T - .8) / .6); P = mixP(runP(t * 8 * (1 - k)), POSE.cheer, k); }
   dust(ry, t, v);
-  const JR = hero(ry, RY - jy, P, FS, 1, 1); if (JR) heads.YOU = JR.head;
+  const JR = hero(ry, RY - jy, P, FS, 1, 1); if (JR) { heads.YOU = JR.head; face(JR.head, FS, t > FINISH_T + .6 ? 'joy' : tired ? 'strain' : 'det'); }
   if (JR && t > 11.0) { g.fillStyle = 'rgba(220,40,40,.8)'; g.beginPath(); g.arc(JR.neck[0] - 4, JR.neck[1] + 26, 10, 0, 7); g.fill(); }
   if (JR && tired) for (let q = 0; q < 3; q++) { const k = (t * 1.4 + q / 3) % 1; g.fillStyle = `rgba(150,210,255,${(1 - k) * .9})`; g.beginPath(); g.arc(JR.head[0] + 18, JR.head[1] + k * 40, 4, 0, 7); g.fill(); }
   // backpack: dropped by TIREDNESS, rides on the back, then shrugged off
   const ghostOn = t > SEG.TIREDNESS[0] - .1 && t < SEG.TIREDNESS[1] + 1.2;
   if (ghostOn) { const a = cl((t - SEG.TIREDNESS[0]) / .6) * (1 - cl((t - PACK_OFF) / .8)); const gx = ry + 40 + Math.sin(t * 1.5) * 30, gy = RY - 310 + Math.sin(t * 2) * 14;
-    const J = hero(gx, gy, { ...POSE.slump, aL: [60, 120], aR: [70, 130] }, FS * .95, .55 * a, .7); if (J) heads.TIREDNESS = J.head; g.fillStyle = `rgba(140,150,180,${.25 * a})`; for (let q = 0; q < 5; q++) { g.beginPath(); g.ellipse(gx - 60 + q * 30, gy + 20 + Math.sin(t * 3 + q) * 8, 50, 22, 0, 0, 7); g.fill(); } }
+    const J = hero(gx, gy, { ...POSE.slump, aL: [60, 120], aR: [70, 130] }, FS * .95, .55 * a, .7); if (J) { heads.TIREDNESS = J.head; face(J.head, FS * .95, 'sleepy', .55 * a); } g.fillStyle = `rgba(140,150,180,${.25 * a})`; for (let q = 0; q < 5; q++) { g.beginPath(); g.ellipse(gx - 60 + q * 30, gy + 20 + Math.sin(t * 3 + q) * 8, 50, 22, 0, 0, 7); g.fill(); } }
   if (JR && t > PACK_ON - .7) { let x, y, rot = 0, a = 1;
     if (t < PACK_ON) { const k = (t - (PACK_ON - .7)) / .7; x = lerp(ry + 40, JR.neck[0] - 18, k); y = lerp(RY - 330, JR.neck[1] + 30, k * k); rot = k * .6; }
     else if (t < PACK_OFF) { x = JR.neck[0] - 20; y = JR.neck[1] + 32; rot = -.35 + Math.sin(t * 8) * .05; }
@@ -259,13 +274,13 @@ function film(t) {
   if (t > 12.9 && t < 13.9) stamp(W / 2, 1640, 'DIDN’T LOOK', ENEMY.HATERS.col, 12.9, t, -.05, 40);
   if (t > 19.1 && t < 20.2) stamp(W / 2, 1640, 'DROPPED IT', ENEMY.TIREDNESS.col, 19.1, t, -.05, 40);
   if (t > 24.9 && t < 25.9) stamp(W / 2, 1640, 'STAYED ON TRACK', ENEMY.FOMO.col, 24.9, t, -.05, 38);
-  if (t > FINISH_T + .2 && t < 30.4) stamp(W / 2, 1640, 'FINISHED', GOLD, FINISH_T + .2, t, -.05, 60);
+  if (t > FINISH_T + .2 && t < 30.4) stamp(W / 2, 1640, 'SUCCESS', GOLD, FINISH_T + .2, t, -.05, 60);
   hud(t, cl((t - .2) / .5) * (1 - cl((t - 30.0) / .5)));
   if (t < 2.6) ltext('EVERYONE WILL TRY TO STOP YOU.', W / 2, 1640, 38, '#fff', 700, cl((t - .4) / .4) * cl((2.6 - t) / .4), 'center', 16, 3);
-  const e = cl((t - 30.2) / .7); if (e > 0) { g.fillStyle = `rgba(3,4,8,${.62 * e})`; g.fillRect(0, 0, W, H);
-    ltext('THEY WILL ALL TRY TO STOP YOU.', W / 2, 820, 42, '#fff', 700, e, 'center', 14, 3);
-    ltext('KEEP YOUR EYES ON THE FINISH.', W / 2, 915, 46, GOLD, 700, cl((t - 31.0) / .6), 'center', 26, 3);
-    ltext("Who's trying to stop you?", W / 2, 1025, 36, '#dfe3f0', 500, cl((t - 32.0) / .6), 'center', 10, 1); }
+  const e = cl((t - 30.2) / .7); if (e > 0) { g.fillStyle = `rgba(3,4,8,${.8 * e})`; g.fillRect(0, 0, W, H);
+    ltext('THEY WILL ALL TRY TO STOP YOU.', W / 2, 1460, 42, '#fff', 700, e, 'center', 14, 3);
+    ltext('KEEP YOUR EYES ON SUCCESS.', W / 2, 1560, 46, GOLD, 700, cl((t - 31.0) / .6), 'center', 26, 3);
+    ltext("Who's trying to stop you?", W / 2, 1670, 36, '#dfe3f0', 500, cl((t - 32.0) / .6), 'center', 10, 1); }
 }
 
 // ---------- sound ----------
