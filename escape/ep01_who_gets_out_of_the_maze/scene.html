@@ -182,8 +182,8 @@ function at(T, t) { const K = T.K; if (t <= K[0].t) return { x: K[0].x, y: K[0].
 // ===================== ESCAPE #1 — WHO GETS OUT OF THE MAZE? (hedge maze at night, oblique top-down, follow-cam) =====================
 const MW = COLS * CELL, MH = ROWS * CELL;
 const PL = planMaze(412), MZ = PL.M, SPOS = ctr(MZ.S), EPOS = ctr(PL.E);
-const COL = { PATIENCE: '#5cf0a0', RUSH: '#ff8a3c', EGO: '#c77dff', FEAR: '#6fb7ff', YOU: '#fff' };
-const OFF = { PATIENCE: [-36, -24], RUSH: [36, -24], EGO: [-36, 30], FEAR: [36, 30] };
+const COL = { PATIENCE: '#5cf0a0', OBSESSION: '#ff8a3c', EGO: '#c77dff', FEAR: '#6fb7ff', YOU: '#fff' };
+const OFF = { PATIENCE: [-44, -24], OBSESSION: [44, -24], EGO: [-40, 30], FEAR: [40, 30] };
 const sp = (n) => [SPOS[0] + OFF[n][0], SPOS[1] + OFF[n][1]];
 // patience: two wrong turns, both admitted, then out
 const PT_T0 = 3.0, PT_EXIT = 24.5, HOLD = 1.4;
@@ -191,9 +191,9 @@ const PIDX = [PL.pr.indexOf(PL.det[0].leaf), PL.pr.indexOf(PL.det[1].leaf)];
 const PV = (PL.pr.length - 1) * CELL / (PT_EXIT - PT_T0 - 2 * HOLD);
 const TP = track(PT_T0, [sp('PATIENCE'), ...PL.pr.slice(1).map(ctr), [EPOS[0], -CELL * .75]], PV, { [PIDX[0]]: HOLD, [PIDX[1]]: HOLD });
 const T_OUT = TP.end;
-// rush: sprints into three dead ends and burns out
+// obsession: sprints into three dead ends and burns out
 const RIDX = PL.rush.map((x) => PL.rr.indexOf(x));
-const TR = track(2.9, [sp('RUSH'), ...PL.rr.slice(1).map(ctr)], 560, { [RIDX[0]]: .5, [RIDX[1]]: .5 });
+const TR = track(2.9, [sp('OBSESSION'), ...PL.rr.slice(1).map(ctr)], 560, { [RIDX[0]]: .5, [RIDX[1]]: .5 });
 const R_DONE = TR.end, BONKS = [...TR.ev.map((e) => e.t), R_DONE];
 // ego: one wrong turn, never turns back
 const TE = track(3.2, [sp('EGO'), ...PL.er.slice(1).map(ctr)], 230);
@@ -211,7 +211,7 @@ function posOf(n, t) {
 
 // ---------- camera ----------
 const ZALL = .7, ALLC = [MW / 2, MH / 2 - 260];
-const SHOTS = [[0, 'ALL', ZALL], [1.1, 'S', 2.2], [3.1, 'RUSH', 2.5], [8.0, 'PATIENCE', 2.7], [11.4, 'EGO', 2.8], [14.2, 'FEAR', 3.0], [16.6, 'RUSH', 2.8], [18.6, 'PATIENCE', 2.6], [24.0, 'EXIT', 2.1], [26.9, 'ALL', ZALL]];
+const SHOTS = [[0, 'ALL', ZALL], [1.1, 'S', 2.2], [3.1, 'OBSESSION', 2.5], [8.0, 'PATIENCE', 2.7], [11.4, 'EGO', 2.8], [14.2, 'FEAR', 3.0], [16.6, 'OBSESSION', 2.8], [18.6, 'PATIENCE', 2.6], [24.0, 'EXIT', 2.1], [26.9, 'ALL', ZALL]];
 function shotPos(s, t) { const [, w, z] = s; if (w === 'ALL') return [...ALLC, z]; if (w === 'S') return [SPOS[0], SPOS[1] - 40, z]; if (w === 'EXIT') return [EPOS[0], -40, z]; const p = posOf(w, t); return [p.x, p.y - 50, z]; }
 function camAt(t) { let i = 0; while (i + 1 < SHOTS.length && t >= SHOTS[i + 1][0]) i++;
   let c = shotPos(SHOTS[i], t); if (i > 0) { const k = ease((t - SHOTS[i][0]) / (SHOTS[i][1] === 'ALL' ? 1.6 : 1.0)); if (k < 1) { const p = shotPos(SHOTS[i - 1], t); c = c.map((v, j) => lerp(p[j], v, k)); } }
@@ -266,20 +266,20 @@ const PRESSUP = { lean: 0, nod: -14, aL: [-160, -175], aR: [160, 175], lL: [-16,
 function poseOf(n, t, p) {
   if (n === 'FEAR') return mixP(POSE.stand, COWER, ease((t - 2.6) / .6));
   if (n === 'EGO') { if (t > E_DONE) { if (Math.abs(EDIR[0]) > .5) return EDIR[0] > 0 ? R(PUSH) : PUSH; return PRESSUP; } return p.mv ? walkDir(t * 9, p.dx, false) : POSE.stand; }
-  if (n === 'RUSH') { if (t > R_DONE + .5) return SIT; if (t > R_DONE) return mixP(POSE.shock, SIT, ease((t - R_DONE - .1) / .4)); for (const bt of BONKS) if (t > bt && t < bt + .5) return POSE.shock; return p.mv ? walkDir(t * 15, p.dx, true) : POSE.stand; }
+  if (n === 'OBSESSION') { if (t > R_DONE + .5) return SIT; if (t > R_DONE) return mixP(POSE.shock, SIT, ease((t - R_DONE - .1) / .4)); for (const bt of BONKS) if (t > bt && t < bt + .5) return POSE.shock; return p.mv ? walkDir(t * 15, p.dx, true) : POSE.stand; }
   // patience
   if (t > T_OUT) return mixP(POSE.stand, POSE.cheer, ease((t - T_OUT) / .5));
   for (const e of TP.ev) if (t > e.t && t < e.t + e.h) return HANDHEAD;
   return p.mv ? walkDir(t * 8, p.dx, false) : POSE.stand; }
-function moodOf(n, t) { if (n === 'FEAR') return t > 2.6 ? 'scared' : 'det'; if (n === 'EGO') return 'mean'; if (n === 'RUSH') return t > R_DONE + .3 ? 'sleepy' : 'strain'; return t > T_OUT ? 'joy' : 'det'; }
-const NAMES = ['PATIENCE', 'RUSH', 'EGO', 'FEAR'];
+function moodOf(n, t) { if (n === 'FEAR') return t > 2.6 ? 'scared' : 'det'; if (n === 'EGO') return 'mean'; if (n === 'OBSESSION') return t > R_DONE + .3 ? 'sleepy' : 'strain'; return t > T_OUT ? 'joy' : 'det'; }
+const NAMES = ['PATIENCE', 'OBSESSION', 'EGO', 'FEAR'];
 function vfxUnder(t) {
   // patience's glowing footsteps (the route she learned)
   for (let tt = PT_T0; tt < Math.min(t, T_OUT); tt += .3) { const p = at(TP, tt), a = .55 * (1 - cl((t - tt) / 40)); g.fillStyle = `rgba(92,240,160,${a})`; g.shadowColor = COL.PATIENCE; g.shadowBlur = 10; g.beginPath(); g.arc(p.x + Math.sin(tt * 20) * 5, p.y + 6, 4, 0, 7); g.fill(); } g.shadowBlur = 0;
   // chalk X at admitted dead ends
   for (const e of TP.ev) { const a = ease((t - e.t - .4) / .4); if (a <= 0) continue; const dd = dirBefore(TP, e.t - .01), x = e.x + dd[0] * CELL * .3, y = e.y + dd[1] * CELL * .3 - 10, s = 16; line([[x - s, y - s], [x + s, y + s]], COL.PATIENCE, 6, a); line([[x + s, y - s], [x - s, y + s]], COL.PATIENCE, 6, a); }
   // rush dust
-  const pr = posOf('RUSH', t); if (pr.mv && t < R_DONE) for (let i = 0; i < 7; i++) { const k = (t * 3 + i / 7) % 1; g.fillStyle = `rgba(200,180,160,${(1 - k) * .25})`; g.beginPath(); g.arc(pr.x - Math.sign(pr.dx) * k * 60 - Math.sign(pr.dy) * 0, pr.y - Math.sign(pr.dy) * k * 60 + 4, 6 + 14 * k, 0, 7); g.fill(); }
+  const pr = posOf('OBSESSION', t); if (pr.mv && t < R_DONE) for (let i = 0; i < 7; i++) { const k = (t * 3 + i / 7) % 1; g.fillStyle = `rgba(200,180,160,${(1 - k) * .25})`; g.beginPath(); g.arc(pr.x - Math.sign(pr.dx) * k * 60 - Math.sign(pr.dy) * 0, pr.y - Math.sign(pr.dy) * k * 60 + 4, 6 + 14 * k, 0, 7); g.fill(); }
   // fear: shadow pool + creeping vines
   const fp = sp('FEAR'), fa = ease((t - 4) / 10); if (fa > 0) { const rg = g.createRadialGradient(fp[0], fp[1], 4, fp[0], fp[1], 90); rg.addColorStop(0, `rgba(10,14,30,${.6 * fa})`); rg.addColorStop(1, 'rgba(10,14,30,0)'); g.fillStyle = rg; g.fillRect(fp[0] - 90, fp[1] - 90, 180, 180); }
 }
@@ -304,7 +304,7 @@ function bubble(s, head, t0, t1, t, dy = 0, col = '#15161c') { if (!head || t < 
   g.save(); g.globalAlpha *= a; g.font = '700 31px P'; g.letterSpacing = '1px'; const w = g.measureText(s).width + 44; rr(sx - w / 2, sy - 31, w, 62, 18); g.fillStyle = 'rgba(245,246,250,.96)'; g.fill();
   g.beginPath(); g.moveTo(sx - 12, sy + 29); g.lineTo(sx + 4, sy + 47); g.lineTo(sx + 12, sy + 29); g.fill(); g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, sx, sy + 1); g.restore(); }
 function statusOf(n, t) { if (n === 'PATIENCE') return t > T_OUT ? ['ESCAPED', GOLD] : TP.ev.some((e) => t > e.t && t < e.t + e.h) ? ['TURNING BACK', COL.PATIENCE] : t > PT_T0 ? ['SEARCHING', '#cfd3df'] : ['READY', '#8a90a0'];
-  if (n === 'RUSH') return t > R_DONE + .3 ? ['LOST', '#ff5a5a'] : t > 2.9 ? ['SPRINTING', '#cfd3df'] : ['READY', '#8a90a0'];
+  if (n === 'OBSESSION') return t > R_DONE + .3 ? ['LOST', '#ff5a5a'] : t > 2.9 ? ['SPRINTING', '#cfd3df'] : ['READY', '#8a90a0'];
   if (n === 'EGO') return t > E_DONE + .3 ? ['STUCK', '#ff5a5a'] : t > 3.2 ? ['WALKING', '#cfd3df'] : ['READY', '#8a90a0'];
   return t > 3.4 ? ['FROZEN', '#ff5a5a'] : ['READY', '#8a90a0']; }
 function hud(t, a) { if (a <= 0) return; g.save(); g.globalAlpha *= a; const tg = g.createLinearGradient(0, 0, 0, 360); tg.addColorStop(0, 'rgba(3,4,10,.9)'); tg.addColorStop(1, 'rgba(3,4,10,0)'); g.fillStyle = tg; g.fillRect(0, 0, W, 360);
@@ -337,22 +337,22 @@ function film(t) {
   for (const n of NAMES) tag(n, heads[n], tagA * (1 - wide));
   // bubbles
   bubble('what if I pick wrong?', heads.FEAR, 1.9, 3.3, t, 290, '#1d3c66');
-  bubble('no time to think!', heads.RUSH, 3.3, 4.6, t);
-  bubble('WHICH WAY?!', heads.RUSH, BONKS[1] + .1, BONKS[1] + 1.3, t);
+  bubble('no time to think!', heads.OBSESSION, 3.3, 4.6, t);
+  bubble('WHICH WAY?!', heads.OBSESSION, BONKS[1] + .1, BONKS[1] + 1.3, t);
   bubble('wrong turn. go back.', heads.PATIENCE, TP.ev[0].t + .1, TP.ev[0].t + HOLD + .4, t, 0, '#0f6a3c');
   bubble("I'm never wrong.", heads.EGO, 11.5, 12.6, t, 0, '#5a2a8a');
   bubble('the WALL is wrong!', heads.EGO, 12.7, 14.1, t, 0, '#5a2a8a');
   bubble("I'll just wait here…", heads.FEAR, 14.5, 16.4, t, 0, '#1d3c66');
-  bubble('where am I…?', heads.RUSH, 16.9, 18.4, t);
+  bubble('where am I…?', heads.OBSESSION, 16.9, 18.4, t);
   bubble('nope. go back again.', heads.PATIENCE, TP.ev[1].t + .1, TP.ev[1].t + HOLD + .4, t, 0, '#0f6a3c');
   bubble('made it.', heads.PATIENCE, T_OUT + .3, 26.9, t, 250, '#0f6a3c');
   // wide results
-  if (wide > 0) { const res = { PATIENCE: ['1ST OUT', GOLD], RUSH: ['LOST', COL.RUSH], EGO: ['STUCK', COL.EGO], FEAR: ['NEVER MOVED', COL.FEAR] };
+  if (wide > 0) { const res = { PATIENCE: ['1ST OUT', GOLD], OBSESSION: ['LOST', COL.OBSESSION], EGO: ['STUCK', COL.EGO], FEAR: ['NEVER MOVED', COL.FEAR] };
     NAMES.forEach((n, i) => { if (!heads[n]) return; const a = wide * cl((t - 27.5 - i * .3) / .3) * (1 - cl((t - 29.6) / .4)); if (a <= 0) return; const sx = SX(heads[n][0]), sy = SY(heads[n][1]) - 30; const [s, c] = res[n];
       g.save(); g.globalAlpha *= a; g.font = '700 30px P'; g.letterSpacing = '3px'; const w = g.measureText(s).width + 40; rr(sx - w / 2, sy - 64, w, 52, 12); g.fillStyle = 'rgba(10,10,16,.92)'; g.fill(); g.strokeStyle = c; g.lineWidth = 4; g.shadowColor = c; g.shadowBlur = 16; g.stroke(); g.shadowBlur = 0;
       g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, sx + 2, sy - 37); g.font = '700 17px P'; g.fillStyle = '#e8eaf2'; g.fillText(n, sx, sy - 82); g.restore(); }); }
   // stamps
-  if (t > 17.0 && t < 18.3) stamp(W / 2, 1650, 'LOST', COL.RUSH, 17.0, t, -.06, 52);
+  if (t > 17.0 && t < 18.3) stamp(W / 2, 1650, 'LOST', COL.OBSESSION, 17.0, t, -.06, 52);
   if (t > 12.8 && t < 14.0) stamp(W / 2, 1650, 'STUCK', COL.EGO, 12.8, t, -.06, 52);
   if (t > 15.2 && t < 16.4) stamp(W / 2, 1650, 'NEVER MOVED', COL.FEAR, 15.2, t, -.06, 46);
   if (t > TP.ev[0].t + .5 && t < TP.ev[0].t + 1.7) stamp(W / 2, 1650, 'ADMITTED IT', COL.PATIENCE, TP.ev[0].t + .5, t, -.06, 44);
