@@ -165,5 +165,5 @@ Pick the next unused idea of that format from the idea bank (never reuse a setti
 | 5 | ESCAPE | Who gets out of the maze? hedge maze at night (PATIENCE · OBSESSION · EGO · FEAR) | DONE `out/escape_ep01_who_gets_out_of_the_maze.mp4` |
 | 6 | QUESTION | If every NO was a brick, how high could you climb? city rooftop at night → above the clouds | DONE `out/question_ep02_every_no_is_a_brick.mp4` |
 | 7 | TWO PATHS | Same alarm: SNOOZE vs GET UP split-screen bedroom, Day 1 → 1 year, mirror cut | DONE `out/twopaths_ep01_same_alarm.mp4` |
-| 8 | COUNCIL | Inside your head at the gym door: rainy street ↔ mind control room (LAZINESS · EGO · FEAR · DISCIPLINE) | DONE `out/council_ep01_gym_door.mp4` |
+| 8 | COUNCIL | Inside your head when you want to quit: desert fork at night ↔ mind control room (DOUBT · EGO · FEAR · PURPOSE) | DONE `out/council_ep02_ready_to_quit.mp4` (replaced the gym-door take `out/council_ep01_gym_door.mp4`, which the user thought would flop) |
 | 9 | LONE LIGHT | #21 The Empty Gym | |
