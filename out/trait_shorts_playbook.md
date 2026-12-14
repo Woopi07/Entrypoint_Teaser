@@ -162,7 +162,7 @@ Pick the next unused idea of that format from the idea bank (never reuse a setti
 | 2 | COUNTER | Who wakes up at 5 AM? DAY 1 → 365, apartment cutaway (OBSESSION · MOTIVATION · CONSISTENCY) | DONE `out/counter_ep04_who_wakes_up_at_5am.mp4` |
 | 3 | VERSUS | PERFECTIONIST vs ACTION TAKER: the pottery wheel (black studio style, bold glossy figures) | DONE `out/versus_ep03_perfectionist_vs_action_taker.mp4` |
 | 4 | GAUNTLET | Can you keep running? mountain road at dawn (DOUBT · HATERS · TIREDNESS · FOMO) | DONE `out/gauntlet_ep01_can_you_keep_running.mp4` |
-| 5 | ESCAPE | #11 the maze | |
+| 5 | ESCAPE | Who gets out of the maze? hedge maze at night (PATIENCE · RUSH · EGO · FEAR) | DONE `out/escape_ep01_who_gets_out_of_the_maze.mp4` |
 | 6 | QUESTION | #14 every "no" is a brick | |
 | 7 | TWO PATHS | #17 same 5 AM alarm | |
 | 8 | COUNCIL | #19 gym door | |
