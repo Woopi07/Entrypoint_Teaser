@@ -125,9 +125,9 @@ for c in ev['cues']:
     elif k == 'horn':
         t = T(2.4); e = np.minimum(1, t / .15) * np.minimum(1, (2.4 - t) / .5); x = np.sign(np.sin(2 * np.pi * 73 * t)) * .5 + np.sign(np.sin(2 * np.pi * 110 * t)) * .4
         put(sfx, t0, filt(x, 'lowpass', 700) * e * .5, .45)
-    elif k == 'alarm':
-        for i in range(int(c.get('d', .6) / .12)):
-            tt = T(.07); put(sfx, t0 + i * .12, filt(np.sign(np.sin(2 * np.pi * 2600 * tt)), 'lowpass', 5000) * env(len(tt), .002, .05) * .5, .16, .2)
+    elif k == 'hum':
+        d = c['d']; t = T(d); x = (np.sin(2 * np.pi * 62 * t) * .6 + np.sin(2 * np.pi * 124 * t) * .25) * (.8 + .2 * np.sin(2 * np.pi * 3 * t)) * np.minimum(1, t / .8) * np.minimum(1, (d - t) / .8)
+        put(sfx, t0, x, .05)
     elif k == 'steps':
         for i in range(int(c['d'] / .19)): put(sfx, t0 + i * .19, thud(150, .03), .12, -.3)
     elif k == 'drip': put(sfx, t0, clink(900 + int(t0 * 10), 2800), .18, .3)

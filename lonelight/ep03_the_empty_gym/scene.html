@@ -8,9 +8,9 @@ html,body{margin:0;background:#050507;overflow:hidden}canvas{display:block}
 </style></head>
 <body><canvas id="c" width="1080" height="1920"></canvas>
 <script>
-// LONE LIGHT #3 — The Empty Gym (34s). Cinematic. Deterministic render(t).
+// LONE LIGHT #3 — The Empty Gym (31s). Black studio style. Deterministic render(t).
 const W = 1080, H = 1920, cv = document.getElementById('c'), g = cv.getContext('2d');
-const SC = 30, NS = 1, ENDS = 34, TOTAL = 34;
+const SC = 30, NS = 1, ENDS = 31, TOTAL = 31;
 window.TL = { total: TOTAL };
 const YEL = '#ffe14d', BLUE = '#8fc8ff', RED = '#ff6b6b', GREY = '#8c8c94', GOLD = '#ffcf5a';
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
@@ -44,7 +44,7 @@ const mixP = (a, b, k) => { const o = {}; for (const key in a) o[key] = Array.is
 function joints(x, gy, P, s = 1) {
   const hip = [x, gy - (L.th + L.sh - P.dip) * s];
   const leg = (a) => { const k = [hip[0] + dir(a[0])[0] * L.th * s, hip[1] + dir(a[0])[1] * L.th * s]; return [k, [k[0] + dir(a[1])[0] * L.sh * s, k[1] + dir(a[1])[1] * L.sh * s]]; };
-  const up = dir(180 + P.lean), neck = [hip[0] + up[0] * L.body * s, hip[1] + up[1] * L.body * s];
+  const up = dir(180 + P.lean), BL = L.body * (P.fs ?? 1), neck = [hip[0] + up[0] * BL * s, hip[1] + up[1] * BL * s];
   const arm = (a) => { const e = [neck[0] + dir(a[0])[0] * L.ua * s, neck[1] + 6 * s + dir(a[0])[1] * L.ua * s]; return [e, [e[0] + dir(a[1])[0] * L.fa * s, e[1] + dir(a[1])[1] * L.fa * s]]; };
   const hd = dir(180 + P.lean + P.nod), head = [neck[0] + hd[0] * (L.head + 8) * s, neck[1] + hd[1] * (L.head + 8) * s];
   return { hip, neck, head, aL: arm(P.aL), aR: arm(P.aR), lL: leg(P.lL), lR: leg(P.lR), s };
@@ -108,222 +108,130 @@ function arcStream(x0, y0, x1, y1, k, a = 1) { if (k <= 0 || a <= 0) return; con
 function orb(x, y, r, a = 1) { if (a <= 0 || r <= 0) return; glow(x, y, r * 6, a); g.save(); g.globalAlpha *= a; g.fillStyle = '#fff4c8'; g.shadowColor = GOLD; g.shadowBlur = 30; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); }
 function fire(x, gy, u, s = 1) { glow(x, gy - 40, 260 * s, .9, '255,150,60'); line([[x - 40, gy - 4], [x + 40, gy - 14]], '#5a3a22', 9); line([[x - 40, gy - 14], [x + 40, gy - 4]], '#5a3a22', 9);
   for (let i = 0; i < 14; i++) { const k = (u * 1.6 + i / 14) % 1; g.fillStyle = `rgba(255,${130 + 100 * (1 - k)},60,${(1 - k) * .9})`; g.beginPath(); g.arc(x + Math.sin(u * 7 + i * 2) * 14 * (1 - k), gy - 20 - 110 * k * s, (13 * (1 - k) + 2) * s, 0, 7); g.fill(); } }
-// ===================== LONE LIGHT #1 — NOBODY CLAPPED (cinematic 3D-lite) =====================
-function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
-let FL = 1100; const CAM = { x: 0, y: 5, z: -15, yaw: 0, pitch: 0 };
-function setCam(x, y, z, tx, ty, tz) { CAM.x = x; CAM.y = y; CAM.z = z; const dx = tx - x, dy = ty - y, dz = tz - z; CAM.yaw = Math.atan2(dx, dz); CAM.pitch = Math.atan2(-dy, Math.hypot(dx, dz)); }
-function P3(X, Y, Z) { const dx = X - CAM.x, dy = Y - CAM.y, dz = Z - CAM.z, cy = Math.cos(CAM.yaw), sy = Math.sin(CAM.yaw);
-  const x1 = dx * cy - dz * sy, z1 = dx * sy + dz * cy, cp = Math.cos(CAM.pitch), sp = Math.sin(CAM.pitch);
-  const y1 = dy * cp + z1 * sp, z2 = -dy * sp + z1 * cp; if (z2 < .08) return null; return [W / 2 + FL * x1 / z2, H / 2 - FL * y1 / z2, z2]; }
-function quad(a, b, c, d, fill) { if (!a || !b || !c || !d) return; g.fillStyle = fill; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fill(); }
-const rgb = (c, k = 1) => `rgb(${Math.round(cl(c[0] * k, 0, 255))},${Math.round(cl(c[1] * k, 0, 255))},${Math.round(cl(c[2] * k, 0, 255))})`;
-const mixC = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
-function rainFX(t, amt, big = 1) { if (amt <= 0) return; g.save(); g.strokeStyle = `rgba(190,210,255,${.22 * amt})`; g.lineWidth = 1.4 * big; g.beginPath(); const n = Math.round(300 * amt);
-  for (let k = 0; k < n; k++) { const sp = .8 + .4 * rnd(k + .2), x = (rnd(k) * (W + 200) - 100 + t * 60) % (W + 100), y = ((rnd(k + .5) * H + t * 1800 * sp) % (H + 120)) - 60, L2 = (30 + 30 * rnd(k + .9)) * big; g.moveTo(x, y); g.lineTo(x - L2 * .18, y + L2); } g.stroke(); g.restore(); }
-function snowFX(t) { for (let k = 0; k < 220; k++) { const x = (rnd(k) * W + Math.sin(t * .8 + k) * 30 + t * 20) % W, y = (rnd(k + .4) * H + t * 140 * (.6 + .8 * rnd(k + 1))) % H, r = 1.5 + 3 * rnd(k + 2); g.fillStyle = `rgba(235,240,255,${.35 + .4 * rnd(k + 3)})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } }
-function shout(s, x, y, t, t0, t1, size = 96, col = '#fff') { const a = cl((t - t0) / .12) * cl((t1 - t) / .3); if (a <= 0) return; const z = 1 + .22 * (1 - out((t - t0) / .25));
-  g.save(); g.translate(x, y); g.scale(z, z); g.globalAlpha = a; g.font = `700 ${size}px P`; g.letterSpacing = '4px'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * .14; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(s, 0, 0);
-  g.fillStyle = col; g.shadowColor = col === '#fff' ? 'rgba(200,215,255,.8)' : col; g.shadowBlur = 26; g.fillText(s, 0, 0); g.restore(); }
-function face(h, s, mood, a = 1, dir = 1) {
-  if (!h || a <= 0) return; const r = L.head * s, cx = h[0] + dir * r * .22, cy = h[1] + r * .05, ex = r * .34, ey = cy - r * .18;
-  g.save(); g.globalAlpha *= a; g.strokeStyle = g.fillStyle = '#16171d'; g.lineCap = 'round'; g.lineWidth = r * .13;
-  const L2 = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
-  if (mood === 'joy') { for (const e of [-1, 1]) { g.beginPath(); g.arc(cx + e * ex, ey + r * .06, r * .15, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
-    g.beginPath(); g.arc(cx, cy + r * .18, r * .34, .1, Math.PI - .1); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(255,110,130,.55)'; for (const e of [-1, 1]) { g.beginPath(); g.ellipse(cx + e * r * .56, cy + r * .2, r * .14, r * .09, 0, 0, 7); g.fill(); } }
-  else if (mood === 'scared') { for (const e of [-1, 1]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(cx + e * ex, ey, r * .17, 0, 7); g.fill(); g.fillStyle = '#16171d'; g.beginPath(); g.arc(cx + e * ex, ey + r * .03, r * .07, 0, 7); g.fill(); L2(cx + e * ex - e * r * .16, ey - r * .3, cx + e * ex + e * r * .14, ey - r * .4); }
-    g.beginPath(); g.moveTo(cx - r * .26, cy + r * .4); for (let i = 1; i <= 6; i++) g.lineTo(cx - r * .26 + i * r * .087, cy + r * (i % 2 ? .33 : .4)); g.stroke(); }
-  else if (mood === 'sad') { for (const e of [-1, 1]) { g.beginPath(); g.ellipse(cx + e * ex, ey + r * .04, r * .09, r * .12, 0, 0, 7); g.fill(); L2(cx + e * ex - e * r * .16, ey - r * .4, cx + e * ex + e * r * .14, ey - r * .28); }
-    g.beginPath(); g.arc(cx, cy + r * .58, r * .26, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
-  else if (mood === 'sleepy') { for (const e of [-1, 1]) { g.beginPath(); g.arc(cx + e * ex, ey, r * .13, .15, Math.PI - .15); g.stroke(); } g.beginPath(); g.ellipse(cx, cy + r * .42, r * .12, r * .16, 0, 0, 7); g.fill(); }
-  else { for (const e of [-1, 1]) { if (mood === 'strain') L2(cx + e * ex - r * .12, ey, cx + e * ex + r * .12, ey + e * 0); else { g.beginPath(); g.ellipse(cx + e * ex, ey, r * .1, r * .14, 0, 0, 7); g.fill(); }
-      L2(cx + e * ex + e * r * .17, ey - r * .4, cx + e * ex - e * r * .15, ey - r * (mood === 'det' ? .3 : .24)); }
-    if (mood === 'mean') { g.beginPath(); g.moveTo(cx - r * .28, cy + r * .4); g.quadraticCurveTo(cx, cy + r * .26, cx + r * .3, cy + r * .32); g.stroke(); }
-    else if (mood === 'strain') { g.fillStyle = '#fff'; g.strokeStyle = '#16171d'; g.lineWidth = r * .08; g.beginPath(); g.rect(cx - r * .3, cy + r * .26, r * .6, r * .2); g.fill(); g.stroke(); L2(cx - r * .3, cy + r * .36, cx + r * .3, cy + r * .36); }
-    else { g.beginPath(); g.moveTo(cx - r * .24, cy + r * .34); g.quadraticCurveTo(cx, cy + r * .44, cx + r * .26, cy + r * .3); g.stroke(); } }
-  g.restore(); }
-// ===================== LONE LIGHT #3 — THE EMPTY GYM =====================
-const pl3 = (pts, col, lw, a = 1) => { const q = pts.map((p) => P3(...p)).filter(Boolean).map((p) => [p[0], p[1]]); if (q.length > 1) line(q, col, lw, a); };
-function confetti(t, t0, n = 140) { for (let c = 0; c < n; c++) { const cx = (rnd(c) * W + Math.sin(t * 2 + c) * 40) % W, cy = ((rnd(c + .5) * H * .5 + (t - t0) * (190 + 170 * rnd(c + 1))) % H), col = ['#ffcf5a', '#ffffff', '#8fc8ff', '#ff7a5a'][c % 4];
-  g.save(); g.translate(cx, cy); g.rotate(t * 4 + c); g.fillStyle = col; g.globalAlpha = .85 * cl((t - t0) / .3); g.fillRect(-5, -3, 10, 6); g.restore(); } }
-const PX = 0, PZ = 8, BACKZ = 15, CEIL = 5.6, PR = .23;
-const PLC = [[214, 58, 58], [58, 111, 216], [232, 194, 58], [58, 168, 90]];
-const DL_DOWN = { lean: -63, nod: 28, aL: [4, 2], aR: [-2, -2], lL: [48, -12], lR: [42, -16], dip: 22 };
-const DL_UP = { lean: -3, nod: -2, aL: [4, 2], aR: [-2, -2], lL: [4, -2], lR: [-2, 2], dip: 0 };
-const STANDR = { lean: -2, nod: -4, aL: [-8, -4], aR: [8, 4], lL: [-8, -3], lR: [8, 3], dip: 0 };
-const SLUMPR = { lean: -34, nod: -26, aL: [22, 34], aR: [30, 40], lL: [34, -12], lR: [28, -16], dip: 14 };
-const CHEERR = { lean: -2, nod: -10, aL: [-158, -172], aR: [158, 172], lL: [-10, -3], lR: [10, 3], dip: 0 };
-const walkR = (ph) => { const p = walkP(ph); return { ...p, lean: -p.lean, aL: p.aL.map((v) => -v), aR: p.aR.map((v) => -v), lL: p.lL.map((v) => -v), lR: p.lR.map((v) => -v) }; };
-// ---- room ----
-const TUBES = [[-2.6, 4.4], [2.6, 4.4], [-2.6, 8.4], [2.6, 8.4], [-2.6, 12.4], [2.6, 12.4]];
-function flick(t, t0, sd) { if (t < t0) return 0; const d = t - t0; if (d > .6) return 1; return rnd(Math.floor(d * 26) * 7.31 + sd) > .5 ? 1 : .08; }
-const badTube = (t) => rnd(Math.floor(t * 9) * 3.17) > .84 ? .12 : 1;
-function gym(t, o) {
-  o = { lights: [1, 1, 1, 1, 1, 1], weather: null, dawn: 0, clock: '5:00', ...o };
-  const lum = .1 + .9 * o.lights.reduce((a, b) => a + b, 0) / 6; o.lum = lum; const zn = Math.max(CAM.z + .7, -6);
-  g.fillStyle = '#020309'; g.fillRect(0, 0, W, H);
-  quad(P3(-18, CEIL, zn), P3(18, CEIL, zn), P3(18, CEIL, BACKZ), P3(-18, CEIL, BACKZ), rgb([12, 14, 24], .4 + .8 * lum));
-  for (let z = Math.ceil(zn); z < BACKZ; z += 2) pl3([[-18, CEIL - .02, z], [18, CEIL - .02, z]], `rgba(0,0,0,.35)`, 3);
-  quad(P3(-18, 0, BACKZ), P3(18, 0, BACKZ), P3(18, CEIL, BACKZ), P3(-18, CEIL, BACKZ), rgb([30, 32, 46], .35 + .85 * lum));
-  for (let y = .45; y < CEIL; y += .45) pl3([[-18, y, BACKZ - .01], [18, y, BACKZ - .01]], 'rgba(0,0,0,.22)', 2);
-  quad(P3(-18, .9, BACKZ - .02), P3(18, .9, BACKZ - .02), P3(18, 1.15, BACKZ - .02), P3(-18, 1.15, BACKZ - .02), rgb([120, 30, 34], .3 + .8 * lum));
-  // window
-  const wq = [P3(1.2, 4.4, BACKZ - .02), P3(5.4, 4.4, BACKZ - .02), P3(5.4, 2.0, BACKZ - .02), P3(1.2, 2.0, BACKZ - .02)];
-  if (wq.every(Boolean)) { g.save(); g.beginPath(); g.moveTo(wq[0][0], wq[0][1]); for (const q of wq.slice(1)) g.lineTo(q[0], q[1]); g.closePath(); g.clip();
-    const sg = g.createLinearGradient(0, wq[0][1], 0, wq[3][1]); sg.addColorStop(0, rgb(mixC([6, 10, 30], [40, 60, 120], o.dawn))); sg.addColorStop(1, rgb(mixC([16, 26, 60], [255, 150, 90], o.dawn))); g.fillStyle = sg; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 26; i++) { const p = P3(1.3 + rnd(i) * 4, 2.0 + rnd(i + .3) * .7, BACKZ + 6); if (p) { const sz = FL * .12 / p[2] * (.6 + rnd(i + 2)); g.fillStyle = `rgba(255,${200 + 40 * rnd(i)},140,${.35 + .4 * rnd(i + 5)})`; g.fillRect(p[0], p[1] - sz * 3, sz, sz * 3); } }
-    if (o.weather === 'rain') rainFX(t, 1.4, 1.2); if (o.weather === 'snow') snowFX(t); g.restore();
-    pl3([[3.3, 2.0, BACKZ - .03], [3.3, 4.4, BACKZ - .03]], rgb([60, 64, 80], .5 + lum), 5); pl3([[1.2, 3.2, BACKZ - .03], [5.4, 3.2, BACKZ - .03]], rgb([60, 64, 80], .5 + lum), 5);
-    pl3([[1.2, 2.0, BACKZ - .03], [5.4, 2.0, BACKZ - .03], [5.4, 4.4, BACKZ - .03], [1.2, 4.4, BACKZ - .03], [1.2, 2.0, BACKZ - .03]], rgb([70, 74, 92], .5 + lum), 7); }
-  // LED clock
-  const c0 = P3(-4.3, 4.3, BACKZ - .02), c1 = P3(-2.3, 3.5, BACKZ - .02);
-  if (c0 && c1) { g.fillStyle = '#08080b'; g.fillRect(c0[0], c0[1], c1[0] - c0[0], c1[1] - c0[1]); g.save(); g.letterSpacing = '2px'; text(o.clock, (c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2 + 2, (c1[1] - c0[1]) * .72, '#ff3b30', 700, 1, 18); g.restore(); }
-  // floor
-  quad(P3(-18, 0, zn), P3(18, 0, zn), P3(18, 0, BACKZ), P3(-18, 0, BACKZ), rgb([17, 18, 26], .4 + .8 * lum));
-  for (let x = -18; x <= 18; x += 1.2) pl3([[x, .001, zn], [x, .001, BACKZ]], 'rgba(0,0,0,.35)', 2);
-  for (let z = Math.ceil(zn); z <= BACKZ; z += 1.2) pl3([[-18, .001, z], [18, .001, z]], 'rgba(0,0,0,.35)', 2);
-  TUBES.forEach(([tx, tz], i) => { const on = o.lights[i]; if (on <= 0) return; const p = P3(tx, 0, tz); if (p) { g.save(); g.translate(p[0], p[1]); g.scale(1, .3); glow(0, 0, FL * 3.2 / p[2], .55 * on, '200,215,255'); g.restore(); } });
-  // equipment
-  const ec = rgb([46, 50, 66], .45 + .9 * lum), ed = rgb([26, 28, 38], .45 + .9 * lum);
-  for (const z of [12.0, 13.1]) { pl3([[-5.3, 0, z], [-5.3, 2.4, z]], ec, 9); pl3([[-3.9, 0, z], [-3.9, 2.4, z]], ec, 9); }
-  pl3([[-5.3, 2.4, 12.0], [-5.3, 2.4, 13.1]], ec, 7); pl3([[-3.9, 2.4, 12.0], [-3.9, 2.4, 13.1]], ec, 7);
-  pl3([[-4.6, 1.45, 11.3], [-4.6, 1.45, 13.8]], rgb([150, 155, 170], .4 + .8 * lum), 4); for (const z of [11.6, 13.5]) { const p = P3(-4.6, 1.45, z); if (p) { g.fillStyle = ed; g.beginPath(); g.ellipse(p[0], p[1], FL * .2 / p[2] * .5, FL * .2 / p[2], 0, 0, 7); g.fill(); } }
-  pl3([[4.0, .5, 10.6], [5.6, .5, 10.6]], ec, 16); pl3([[4.2, 0, 10.6], [4.2, .5, 10.6]], ed, 6); pl3([[5.4, 0, 10.6], [5.4, .5, 10.6]], ed, 6);
-  pl3([[6.4, .8, 14.3], [11, .8, 14.3]], ec, 6); pl3([[6.4, .4, 14.3], [11, .4, 14.3]], ec, 6);
-  for (let i = 0; i < 9; i++) for (const y of [.88, .48]) { const x = 6.7 + i * .5, p = P3(x, y, 14.2); if (!p) continue; const r = FL * (.06 + .008 * i) / p[2]; g.fillStyle = ed; g.beginPath(); g.arc(p[0] - r * .9, p[1], r, 0, 7); g.arc(p[0] + r * .9, p[1], r, 0, 7); g.fill(); }
-  for (let i = 0; i < 4; i++) { const p = P3(-7.5 + i * .6, .18, 13.6); if (!p) continue; const r = FL * .17 / p[2]; g.fillStyle = ed; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); line([[p[0] - r * .6, p[1] - r * .7], [p[0], p[1] - r * 1.6], [p[0] + r * .6, p[1] - r * .7]], ed, r * .3); }
-  // platform
-  quad(P3(PX - 1.5, .005, PZ - 1.6), P3(PX + 1.5, .005, PZ - 1.6), P3(PX + 1.5, .005, PZ + 1.6), P3(PX - 1.5, .005, PZ + 1.6), rgb([70, 52, 36], .35 + .85 * lum));
-  pl3([[PX - .6, .006, PZ - 1.6], [PX - .6, .006, PZ + 1.6]], 'rgba(0,0,0,.4)', 3); pl3([[PX + .6, .006, PZ - 1.6], [PX + .6, .006, PZ + 1.6]], 'rgba(0,0,0,.4)', 3);
-  return o;
-}
-function gymLights(t, o) {
-  g.save(); g.globalCompositeOperation = 'lighter';
-  TUBES.forEach(([tx, tz], i) => { const on = o.lights[i]; if (on <= 0) return;
-    const a = P3(tx - .75, CEIL - .08, tz), b = P3(tx + .75, CEIL - .08, tz), c = P3(tx + 2.4, 0, tz), d = P3(tx - 2.4, 0, tz);
-    if (a && b && c && d) { const gr = g.createLinearGradient(0, a[1], 0, c[1]); gr.addColorStop(0, `rgba(200,215,255,${.16 * on})`); gr.addColorStop(1, 'rgba(200,215,255,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fill(); }
-    if (a && b) { glow((a[0] + b[0]) / 2, a[1], FL * 1.4 / a[2], .7 * on, '210,225,255'); line([a, b], `rgba(240,246,255,${on})`, Math.max(3, FL * .07 / a[2])); } });
-  for (let i = 0; i < 70; i++) { const x = -4 + rnd(i) * 8 + Math.sin(t * .3 + i) * .3, y = .3 + ((rnd(i + .4) * 5 + t * .08 * (rnd(i + 1) - .5)) % 5 + 5) % 5, z = 4 + rnd(i + .8) * 9; const p = P3(x, y, z); if (!p) continue;
-    g.fillStyle = `rgba(230,236,255,${.35 * o.lum * (.4 + .6 * Math.abs(Math.sin(t + i)))})`; g.beginPath(); g.arc(p[0], p[1], Math.max(1, FL * .012 / p[2]), 0, 7); g.fill(); }
-  g.restore(); }
-// ---- lifter: bar along z, plates face camera ----
-function plate(x, y, z, col, lum) { const p = P3(x, y, z); if (!p) return; const r = FL * PR / p[2], sq = Math.max(.25, Math.abs(Math.cos(Math.atan2(x - CAM.x, z - CAM.z))));
-  g.save(); g.translate(p[0], p[1]); g.scale(sq, 1); const gr = g.createRadialGradient(-r * .3, -r * .3, r * .1, 0, 0, r); gr.addColorStop(0, rgb(col, .55 + .6 * lum)); gr.addColorStop(1, rgb(col, .25 + .35 * lum));
-  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = r * .07; g.beginPath(); g.arc(0, 0, r * .96, 0, 7); g.stroke();
-  g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(0, 0, r * .34, 0, 7); g.fill(); g.fillStyle = rgb([200, 204, 214], .5 + .5 * lum); g.beginPath(); g.arc(0, 0, r * .12, 0, 7); g.fill(); g.restore(); }
-function lifter(t, x, z, P, o = {}) {
-  const pg = P3(x, 0, z); if (!pg) return null; const s = FL * 1.8 / pg[2] / 250, u = 1.8 / 250 / s, lum = o.lum ?? 1, n = o.plates ?? 1;
-  const JD = joints(pg[0], pg[1], DL_DOWN, s), dxD = pg[0] - JD.aR[1][0];
-  let J0 = joints(pg[0], pg[1], P, s), dx = o.release ? dxD : pg[0] - J0.aR[1][0];
-  const sh = o.shake ? (rnd(Math.floor(t * 30)) - .5) * o.shake * s * 6 : 0;
-  const by = o.release ? PR : Math.max(PR, (pg[1] - J0.aR[1][1] + sh) * u);
-  const bar = (z0, z1) => pl3([[x, by, z0], [x, by, z1]], rgb([205, 210, 222], .45 + .6 * lum), Math.max(3, FL * .03 / pg[2]));
-  const sides = (sgn) => { for (let i = n - 1; i >= 0; i--) plate(x, by, z + sgn * (.5 + i * .075), PLC[i], lum); };
-  bar(z + 1.15, z); if (n) sides(1);
-  if (o.glow) glow(pg[0], pg[1] - 130 * s, 300 * s, o.glow, o.gold ? '255,200,90' : '220,230,255');
-  const J = hero(pg[0] + dx, pg[1], P, s, o.a ?? 1, o.tint ?? (.55 + .45 * lum)); if (J) face(J.head, s, o.mood || 'det', 1, 1);
-  bar(z, z - 1.15); if (n) sides(-1);
-  if (o.label && o.la > 0) { g.save(); g.letterSpacing = '3px'; text(o.label, J.head[0], J.head[1] - 58 * s - 6, Math.max(20, 26 * s), '#fff', 700, o.la * .9, 10); g.restore(); }
-  if (o.chalk != null) { const d = (t - o.chalk) / 1.1; if (d > 0 && d < 1) { const h = J.aR[1]; for (let i = 0; i < 26; i++) { const a = rnd(i * 3.1 + o.chalk) * 7, v = (30 + 90 * rnd(i + 1)) * s;
-    g.fillStyle = `rgba(245,245,250,${.5 * (1 - d)})`; g.beginPath(); g.arc(h[0] + Math.cos(a) * v * out(d), h[1] + Math.sin(a) * v * out(d) - 30 * s * d, (4 + 10 * d) * s, 0, 7); g.fill(); } } }
+// ===================== LONE LIGHT #3 — THE EMPTY GYM (black studio, bold glossy figures) =====================
+const buf = document.createElement('canvas'); buf.width = W; buf.height = H; const c = buf.getContext('2d');
+const FY = 1330, S = 1.35, PRU = 37;
+function ltext(s, x, y, size, col, weight = 700, a = 1, align = 'center', glowB = 12, ls = 3) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.letterSpacing = ls + 'px'; g.font = `${weight} ${size}px P`; g.textAlign = align; g.textBaseline = 'middle';
+  g.shadowColor = col; g.shadowBlur = glowB; g.fillStyle = col; g.fillText(s, x, y); g.restore(); }
+const shade = (col, k) => col.map((v) => Math.max(0, Math.min(255, Math.round(v * k))));
+const rgb = (a) => `rgb(${a[0]},${a[1]},${a[2]})`, mixC = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+function bold(x, gy, P, s) { const J = joints(x, gy, P, s); c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  const pl = (w, col, p) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(...p[0]); for (const q of p.slice(1)) c.lineTo(...q); c.stroke(); };
+  const sh = [J.neck[0], J.neck[1] + 6 * s], limb = (p, far) => { pl(34 * s, '#000', p); pl(24 * s, far ? '#c9ccd3' : '#f6f6f8', p); pl(7 * s, far ? 'rgba(255,255,255,.25)' : 'rgba(255,255,255,.9)', p.map((q) => [q[0] - 4 * s, q[1] - 3 * s])); };
+  limb([sh, ...J.aL], true); limb([J.hip, ...J.lL], true); limb([J.hip, J.neck], false); limb([J.hip, ...J.lR], false);
+  const hr = L.head * s * 1.3, [hx, hy] = J.head; c.fillStyle = '#000'; c.beginPath(); c.arc(hx, hy, hr + 6 * s, 0, 7); c.fill();
+  const rg = c.createRadialGradient(hx - hr * .35, hy - hr * .4, 2, hx, hy, hr); rg.addColorStop(0, '#ffffff'); rg.addColorStop(.7, '#e8e9ee'); rg.addColorStop(1, '#a9adb8'); c.fillStyle = rg; c.beginPath(); c.arc(hx, hy, hr, 0, 7); c.fill();
+  J.hr = hr; return J; }
+function boldArm(J, s, which) { c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; const sh = [J.neck[0], J.neck[1] + 6 * s], p = [sh, ...J[which]];
+  for (const [w, col] of [[34 * s, '#000'], [24 * s, '#f6f6f8']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(...p[0]); for (const q of p.slice(1)) c.lineTo(...q); c.stroke(); }
+  c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 7 * s; c.beginPath(); c.moveTo(p[0][0] - 4 * s, p[0][1] - 3 * s); for (const q of p.slice(1)) c.lineTo(q[0] - 4 * s, q[1] - 3 * s); c.stroke(); c.restore(); }
+// ---- poses (front view) ----
+const DL_DOWN = { lean: 0, nod: 0, aL: [-10, -2], aR: [10, 2], lL: [-55, -8], lR: [55, 8], dip: 24, fs: .5 };
+const DL_UP = { lean: 0, nod: 0, aL: [-7, -2], aR: [7, 2], lL: [-9, -3], lR: [9, 3], dip: 0, fs: 1 };
+const STANDR = { ...POSE.stand, fs: 1 }, SHOCK_R = { ...POSE.shock, fs: 1 };
+const PHONE_R = { lean: 0, nod: 0, aL: [-24, -12], aR: [28, 168], lL: [-72, 75], lR: [72, -75], dip: 56, fs: 1 };
+const PLC = [[214, 58, 58], [58, 111, 216], [232, 194, 58], [58, 168, 90], [150, 90, 200]], GOLDC = [240, 190, 70];
+function plates(x, y, n, goldK = 0, dull = 0, slide = 1) { const h = PRU * S, half = 88 + n * 16 + 12;
+  c.save(); c.lineCap = 'round'; c.strokeStyle = '#000'; c.lineWidth = 16; c.beginPath(); c.moveTo(x - half, y); c.lineTo(x + half, y); c.stroke(); c.strokeStyle = goldK > .5 ? '#ffe7a0' : '#d9dce4'; c.lineWidth = 8; c.stroke();
+  for (const sd of [-1, 1]) { c.fillStyle = '#000'; c.fillRect(x + sd * 84 - 6, y - 16, 12, 32);
+    for (let i = n - 1; i >= 0; i--) { const sl = i === n - 1 ? (1 - slide) * 90 : 0, px = x + sd * (96 + i * 16 + sl), col = mixC(mixC(PLC[i], [120, 122, 130], dull), GOLDC, goldK);
+      c.fillStyle = '#000'; c.beginPath(); c.roundRect(px - 10, y - h - 5, 20, 2 * h + 10, 7); c.fill();
+      const gr = c.createLinearGradient(0, y - h, 0, y + h); gr.addColorStop(0, rgb(shade(col, 1.35))); gr.addColorStop(.45, rgb(col)); gr.addColorStop(1, rgb(shade(col, .4))); c.fillStyle = gr; c.beginPath(); c.roundRect(px - 6, y - h, 12, 2 * h, 5); c.fill();
+      c.fillStyle = `rgba(255,255,255,${.25 + .4 * goldK})`; c.fillRect(px - 3, y - h * .85, 3, h * .9); } }
+  c.restore(); }
+function lifter(barX, P, side, o = {}) {
+  const J0 = joints(barX, FY, P, S), hy = Math.max(J0.aL[1][1], J0.aR[1][1]), sh = o.shake ? (rnd(Math.floor(o.t * 30)) - .5) * o.shake * 7 : 0;
+  const by = o.release ? FY - PRU * S : Math.min(FY - PRU * S, hy + sh);
+  const J = bold(barX, FY, P, S); faceC(J.head, S * 1.3, o.mood || 'det', 1, 0); boldArm(J, S, 'aR');
+  plates(barX, by, o.n ?? 1, o.gold || 0, o.dull || 0, o.slide ?? 1);
+  if (!o.release) for (const hnd of [J.aL[1], J.aR[1]]) { c.fillStyle = '#000'; c.beginPath(); c.arc(hnd[0], by, 15 * S, 0, 7); c.fill(); c.fillStyle = '#f6f6f8'; c.beginPath(); c.arc(hnd[0], by, 11 * S, 0, 7); c.fill(); }
   return J; }
-const liftK = (u, a, b) => ease((u - a) / (b - a));
-function dayTag(i, n, a, gold) { g.save(); g.letterSpacing = '6px'; text(i, 210, 300, 46, '#dfe6ff', 700, a, 14); g.restore(); g.save(); g.letterSpacing = '3px'; text(n + (n === 1 ? ' PLATE' : ' PLATES'), 210, 360, 30, gold ? GOLD : 'rgba(220,228,255,.85)', 600, a, 8); g.restore(); }
-// ---- competition stage ----
-function stageW(t, o) {
-  o = { banks: [1, 1, 1], cheer: 0, ...o }; const lit = o.banks.reduce((a, b) => a + b, 0) / 3, zn = Math.max(CAM.z + .7, -6);
-  const sg = g.createLinearGradient(0, 0, 0, H); sg.addColorStop(0, '#010104'); sg.addColorStop(.6, rgb([10, 12, 30], .4 + .8 * lit)); sg.addColorStop(1, '#040510'); g.fillStyle = sg; g.fillRect(0, 0, W, H);
-  for (let r = 11; r >= 0; r--) { const z = 17 + r * .95, y = .2 + r * .52;
-    quad(P3(-18, y - .52, z - .5), P3(18, y - .52, z - .5), P3(18, y, z - .5), P3(-18, y, z - .5), rgb([12, 13, 24], .3 + .7 * lit));
-    for (let x = -16; x <= 16; x += .62) { const j = rnd(x * 3.7 + r * 11), bob = o.cheer * Math.abs(Math.sin(t * 7 + j * 9)) * .12, p = P3(x + (j - .5) * .25, y + .48 + bob, z); if (!p) continue; const k = FL / p[2];
-      g.fillStyle = rgb([18 + 30 * j, 20 + 24 * j, 34 + 20 * j], .35 + .9 * lit); rr(p[0] - .2 * k, p[1] + .1 * k, .4 * k, .5 * k, .12 * k); g.fill(); g.beginPath(); g.arc(p[0], p[1], .13 * k, 0, 7); g.fill();
-      if (o.cheer > .3 && j > .55) { line([[p[0] - .17 * k, p[1] + .18 * k], [p[0] - .26 * k, p[1] - .3 * k]], rgb([30, 32, 48], .5 + lit), .07 * k); line([[p[0] + .17 * k, p[1] + .18 * k], [p[0] + .26 * k, p[1] - .3 * k]], rgb([30, 32, 48], .5 + lit), .07 * k); }
-      g.fillStyle = `rgba(255,214,150,${.25 * lit})`; g.beginPath(); g.arc(p[0], p[1] - .05 * k, .1 * k, Math.PI * 1.1, Math.PI * 1.9); g.fill();
-      if (rnd(Math.floor(t * 10) + j * 977) > (o.cheer > .3 ? .965 : .992) && lit > .5) glow(p[0], p[1] - .3 * k, 40, .9, '235,240,255'); } }
-  quad(P3(-18, 0, zn), P3(18, 0, zn), P3(18, 0, 16.5), P3(-18, 0, 16.5), '#06070c');
-  [-7, 0, 7].forEach((bx, i) => { const on = o.banks[i]; for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) { const p = P3(bx - .9 + a * .6, 8.2 + b * .55, 15); if (!p) continue; const k = FL / p[2];
-    g.fillStyle = on > .5 ? '#fffbe8' : '#1a1b22'; g.beginPath(); g.arc(p[0], p[1], .2 * k, 0, 7); g.fill(); if (on > 0) glow(p[0], p[1], .9 * k, .55 * on, '255,240,200'); } });
-  g.save(); g.globalCompositeOperation = 'lighter'; [-7, 0, 7].forEach((bx, i) => { const on = o.banks[i]; if (on <= 0) return; const a = P3(bx - .9, 8.4, 15), b = P3(bx + .9, 8.4, 15), c = P3(PX + 1.8, 0, PZ), d = P3(PX - 1.8, 0, PZ); if (!(a && b && c && d)) return;
-    const gr = g.createLinearGradient(a[0], a[1], c[0], c[1]); gr.addColorStop(0, `rgba(255,240,210,${.2 * on})`); gr.addColorStop(1, `rgba(255,240,210,${.05 * on})`); g.fillStyle = gr; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fill(); }); g.restore();
-  quad(P3(PX - 1.7, .01, PZ - 1.8), P3(PX + 1.7, .01, PZ - 1.8), P3(PX + 1.7, .01, PZ + 1.8), P3(PX - 1.7, .01, PZ + 1.8), rgb([96, 70, 46], .3 + .9 * lit));
-  pl3([[PX - 1.7, .012, PZ - 1.8], [PX + 1.7, .012, PZ - 1.8], [PX + 1.7, .012, PZ + 1.8], [PX - 1.7, .012, PZ + 1.8], [PX - 1.7, .012, PZ - 1.8]], `rgba(255,255,255,${.5 * lit})`, 3);
-  const p = P3(PX, 0, PZ); if (p) { g.save(); g.translate(p[0], p[1]); g.scale(1, .3); glow(0, 0, FL * 3 / p[2], .6 * lit, '255,235,200'); g.restore(); }
-  o.lum = .4 + .7 * lit; return o; }
-function board(a, top, sub, lights) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.fillStyle = 'rgba(4,6,14,.8)'; rr(W / 2 - 320, 196, 640, 120, 18); g.fill(); g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 2; g.stroke();
-  g.letterSpacing = '5px'; text(top, W / 2, 238, 30, '#ffcf5a', 700, 1, 12); g.letterSpacing = '3px'; text(sub, W / 2, 284, 26, '#dfe6ff', 600, 1, 0);
-  lights.forEach((on, i) => { const x = W / 2 + (i - 1) * 110, y = 378; g.fillStyle = 'rgba(4,6,14,.8)'; g.beginPath(); g.arc(x, y, 34, 0, 7); g.fill(); g.fillStyle = on > 0 ? '#ffffff' : '#2a2c36'; g.beginPath(); g.arc(x, y, 26, 0, 7); g.fill(); if (on > 0) glow(x, y, 110, on, '255,255,255'); });
-  g.restore(); }
-function stamp(s, y, t, t0, col = GOLD) { const k = (t - t0) / .3; if (k < 0) return; const z = 1 + 1.2 * (1 - back(k)); g.save(); g.translate(W / 2, y); g.rotate(-.06); g.scale(z, z); g.globalAlpha = cl(k * 2);
-  g.font = '700 84px P'; g.letterSpacing = '6px'; const w = g.measureText(s).width; g.strokeStyle = col; g.lineWidth = 8; g.shadowColor = col; g.shadowBlur = 24; rr(-w / 2 - 34, -62, w + 68, 124, 16); g.stroke(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, 0, 4); g.restore(); }
+function tripod(x, rec, hasPhone) { const top = FY - 250; c.save(); c.lineCap = 'round';
+  for (const [dx, w, col] of [[-50, 12, '#000'], [50, 12, '#000'], [0, 12, '#000'], [-50, 6, '#6e6a63'], [50, 6, '#6e6a63'], [0, 6, '#6e6a63']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x, top + 20); c.lineTo(x + dx, FY); c.stroke(); }
+  if (hasPhone) { c.fillStyle = '#000'; c.beginPath(); c.roundRect(x - 26, top - 46, 52, 84, 10); c.fill(); c.fillStyle = '#2b2d36'; c.beginPath(); c.roundRect(x - 21, top - 41, 42, 74, 7); c.fill();
+    if (rec > 0) { c.fillStyle = `rgba(255,60,60,${rec})`; c.shadowColor = '#ff3030'; c.shadowBlur = 20; c.beginPath(); c.arc(x, top - 26, 7, 0, 7); c.fill(); } }
+  c.restore(); }
+function phoneInHand(J) { const h = J.aR[1]; c.save(); c.fillStyle = '#000'; c.beginPath(); c.roundRect(h[0] - 14, h[1] - 26, 28, 44, 6); c.fill(); c.fillStyle = '#9fc6ff'; c.shadowColor = '#9fc6ff'; c.shadowBlur = 30; c.fillRect(h[0] - 10, h[1] - 22, 20, 36); c.restore();
+  const lg = c.createRadialGradient(h[0], h[1] - 30, 4, h[0], h[1] - 30, 140); lg.addColorStop(0, 'rgba(140,180,255,.35)'); lg.addColorStop(1, 'rgba(140,180,255,0)'); c.fillStyle = lg; c.fillRect(h[0] - 140, h[1] - 170, 280, 280); }
+function sparkle(x, y, t, a, R = 110) { if (a <= 0) return; for (let i = 0; i < 11; i++) { const ang = i / 11 * 6.28 + t, r = R + 30 * Math.sin(t * 3 + i), s = 6 + 5 * Math.sin(t * 5 + i * 2); const px = x + Math.cos(ang) * r, py = y + Math.sin(ang) * r * .8;
+  c.fillStyle = `rgba(255,230,150,${a})`; c.beginPath(); c.moveTo(px, py - s * 2); c.lineTo(px + s * .5, py); c.lineTo(px, py + s * 2); c.lineTo(px - s * .5, py); c.closePath(); c.fill(); c.beginPath(); c.moveTo(px - s * 2, py); c.lineTo(px, py + s * .5); c.lineTo(px + s * 2, py); c.lineTo(px, py - s * .5); c.fill(); } }
 // ---- timeline ----
-const A1 = 4.8, B1 = 9.0, C1 = 16.0, D1 = 19.0, LOCK = 23.4, E1 = 27.4;
-const MON = [{ d: 'DAY 2', n: 1, w: null, cam: [-2.4, 1.6, 1.4, .6, 1.4, 13, 1250] }, { d: 'DAY 90', n: 2, w: 'rain', cam: [-1.6, .5, 4.4, .6, 1.3, 11, 1450] },
-  { d: 'DAY 200', n: 3, w: 'snow', cam: [2.6, 3.8, 3.0, -.7, .6, 10, 1300] }, { d: 'DAY 364', n: 4, w: null, cam: [-1.9, 1.2, 4.2, .4, 1.0, 11, 1500] }];
+const LB = 290, RB = 770, TRI = 528;
+const DAYS = [[0, 1], [6.4, 30], [10.4, 90], [14.4, 180], [18.4, 365]];
+const dayIdx = (t) => { let i = 0; DAYS.forEach((d, k) => { if (t >= d[0]) i = k; }); return i; };
+const RL = [2.2, 7.1, 11.1, 15.1], FIN = 20.0, LOCK = 21.1, GOLD0 = 18.9;
+function rightLift(t) { if (t >= FIN - .2) { if (t < FIN) return { k: 0 }; if (t < LOCK) return { k: ease((t - FIN) / (LOCK - FIN)), strain: true }; return { k: 1, top: true }; }
+  for (const s of RL) { const u = t - s; if (u >= 0 && u < 2.6) { const k = ease(u / .8) * (1 - ease((u - 1.5) / .55)); return { k, strain: u < .9 && u > .05 }; } } return { k: 0 }; }
+let JL = null, JR = null;
 function film(t) {
-  if (t < A1) { const k = t / A1; FL = 1250; setCam(lerp(-2.2, -1.4, k), 2.0, lerp(-2.4, -1.4, k), .4, 1.9, 12);
-    const L = TUBES.map((_, i) => flick(t, .7 + i * .42, i) * (i === 3 ? badTube(t) : 1)); const o = gym(t, { lights: L, clock: t < 1.0 ? '4:59' : '5:00' });
-    const wx = Math.min(PX - .55, -6.5 + 2.0 * t), walking = wx < PX - .56; const P = walking ? walkR(t * 8) : STANDR;
-    lifter(t, PX + .02, PZ, P, { lum: o.lum, plates: 1, release: true, mood: 'sleepy', label: 'YOU', la: cl((t - 1.2) / .4), a: 1 });
-    gymLights(t, o); if (!walking) {} shout('5:00 AM.', W / 2, 520, t, .5, 2.3, 104); shout('NOBODY’S HERE.', W / 2, 520, t, 2.6, 4.7, 82); }
-  else if (t < B1) { const u = t - A1, k = u / (B1 - A1); FL = 1450; setCam(lerp(-1.9, -1.6, k), 1.15, lerp(3.6, 3.9, k), PX + .3, .9, PZ + 3);
-    const L = [1, 1, 1, t < 7.0 ? badTube(t) : 0, 1, 1].map((v, i) => i === 2 && t > 7.0 ? flick(t, 7.0, 9) * .0 + (t < 7.25 ? badTube(t * 3) : 0) : v); const o = gym(t, { lights: L });
-    let P, rel = false, mood = 'det', shake = 0;
-    if (t < 5.4) P = DL_DOWN; else if (t < 6.3) { P = mixP(DL_DOWN, DL_UP, .32 * ease((t - 5.4) / .9)); mood = 'strain'; shake = 1; }
-    else if (t < 6.7) { P = mixP(DL_DOWN, DL_UP, .32 - .04 * ease((t - 6.3) / .4)); mood = 'strain'; shake = 2.2; }
-    else if (t < 6.95) { P = mixP(DL_DOWN, DL_UP, .28 * (1 - ease((t - 6.7) / .25))); mood = 'strain'; }
-    else { P = mixP(DL_DOWN, SLUMPR, ease((t - 7.0) / .6)); rel = true; mood = 'sad'; }
-    lifter(t, PX, PZ, P, { lum: o.lum, plates: 1, release: rel, mood, shake, chalk: 4.9 }); gymLights(t, o);
-    dayTag('DAY 1', 1, cl(u / .3) * cl((B1 - t) / .3)); shout('NOT YET.', W / 2, 560, t, 7.7, 9.0, 124); }
-  else if (t < C1) { const i = Math.min(3, Math.floor((t - B1) / 1.75)), u = t - B1 - 1.75 * i, M = MON[i], c = M.cam; FL = c[6]; setCam(c[0] + u * .35, c[1], c[2], c[3], c[4], c[5]);
-    const o = gym(t, { lights: [1, 1, 1, badTube(t), 1, 1], weather: M.w, dawn: i === 3 ? .7 : 0, clock: '5:0' + i });
-    const lk = liftK(u, .3, .95) * (1 - liftK(u, 1.25, 1.5)); const strain = u > .25 && u < 1.0;
-    lifter(t, PX, PZ, mixP(DL_DOWN, DL_UP, lk), { lum: o.lum, plates: M.n, mood: strain ? 'strain' : 'det', shake: strain ? .8 : 0, chalk: B1 + 1.75 * i + .05 }); gymLights(t, o);
-    dayTag(M.d, M.n, cl(u / .15) * cl((1.75 - u) / .15), i === 3);
-    g.fillStyle = `rgba(0,0,0,${cl(1 - u / .1)})`; g.fillRect(0, 0, W, H); }
-  else if (t < D1) { const k = (t - C1) / (D1 - C1); FL = 1600; setCam(lerp(-1.7, -1.2, k), 1.0, lerp(4.2, 4.9, k), PX + .4, .95, PZ + 3);
-    const flare = cl((t - 18.45) / .1) * cl((19.0 - t) / .5); const o = gym(t, { lights: [1, 1, 1, t > 18.45 ? 1 : badTube(t), 1, 1].map((v) => v * (1 + .6 * flare)), dawn: .85 });
-    let lk, shake = 0, mood = 'strain'; if (t < 16.25) lk = 0; else if (t < 17.0) lk = .42 * ease((t - 16.25) / .75); else if (t < 18.0) { lk = .42 + .1 * ease((t - 17.0) / 1.0); shake = 2.4; } else if (t < 18.45) lk = .52 + .48 * ease((t - 18.0) / .45); else { lk = 1; mood = 'det'; }
-    lifter(t, PX, PZ, mixP(DL_DOWN, DL_UP, lk), { lum: o.lum, plates: 4, mood, shake, chalk: 16.05, glow: .25 + .6 * pulse(t, 18.45) * (t > 18.45 ? 1 : 0) }); gymLights(t, o);
-    dayTag('DAY 365', 4, cl((t - C1) / .3) * cl((18.4 - t) / .3), true); shout('ONE MORE REP.', W / 2, 560, t, 16.9, 18.4, 104);
-    if (t > 18.45) { g.fillStyle = `rgba(255,250,235,${.55 * (1 - cl((t - 18.45) / .35))})`; g.fillRect(0, 0, W, H); }
-    g.fillStyle = `rgba(0,0,0,${cl((t - 18.75) / .25)})`; g.fillRect(0, 0, W, H); }
-  else if (t < E1) { const banks = [19.25, 19.6, 19.95].map((s) => cl((t - s) / .08)), lit = banks.reduce((a, b) => a + b, 0) / 3, cheer = cl((t - 24.6) / .3);
-    if (t < 21.4) { const k = (t - D1) / 2.4; FL = 1250; setCam(lerp(-2.6, -1.8, k), 2.6, lerp(-1.6, -.4, k), 0, 1.8, 13); }
-    else if (t < 24.6) { const k = (t - 21.4) / 3.2; FL = 1550; setCam(lerp(-1.9, -1.5, k), .7, lerp(4.0, 4.6, k), PX + .3, 1.1, PZ + 3); }
-    else { const k = ease((t - 24.6) / 2.8); FL = lerp(1450, 1200, k); setCam(lerp(-1.6, -2.8, k), lerp(1.2, 2.4, k), lerp(4.2, -.6, k), PX + .2, lerp(1.1, 1.8, k), PZ + 4); }
-    const o = stageW(t, { banks, cheer });
-    let P, rel = false, mood = 'det', shake = 0;
-    if (t < 21.0) { P = STANDR; rel = true; } else if (t < 22.4) { P = mixP(STANDR, DL_DOWN, ease((t - 21.0) / .6)); rel = t < 21.6; }
-    else if (t < LOCK) { P = mixP(DL_DOWN, DL_UP, ease((t - 22.4) / 1.0)); mood = 'strain'; shake = .6; }
-    else if (t < 24.7) P = DL_UP; else if (t < 25.0) P = mixP(DL_DOWN, DL_UP, 1 - ease((t - 24.7) / .3)); else { P = mixP(DL_DOWN, CHEERR, ease((t - 25.0) / .35)); rel = true; mood = 'joy'; }
-    lifter(t, PX, PZ, P, { lum: o.lum, plates: 4, release: rel, mood, shake, chalk: 22.15, glow: t > LOCK ? .3 + .4 * pulse(t, LOCK) : .15 });
-    const jl = [23.9, 24.15, 24.4].map((s) => cl((t - s) / .06)); board(cl((t - 20.0) / .4), t > 24.5 ? 'GOOD LIFT' : 'FINAL ATTEMPT', '4 PLATES · 365 DAYS', jl);
-    if (t > 24.6) { confetti(t, 24.6); stamp('GOOD LIFT', 1480, t, 24.6); }
-    if (t > 24.6 && t < 24.9) { g.fillStyle = `rgba(255,240,210,${.45 * (1 - (t - 24.6) / .3)})`; g.fillRect(0, 0, W, H); }
-    shout('NOBODY SAW THE 5 AMs.', W / 2, 520, t, 25.4, 27.3, 64); shout('EVERYONE SAW THIS.', W / 2, 620, t, 26.0, 27.3, 70, GOLD);
-    if (t < 20.0) { g.fillStyle = `rgba(0,0,0,${1 - lit * .97})`; g.fillRect(0, 0, W, H); } }
-  else { const k = (t - E1) / (34 - E1); FL = lerp(1350, 1200, k); setCam(lerp(-1.4, -2.4, k), lerp(1.8, 2.4, k), lerp(1.8, -.8, k), .3, 1.6, 12);
-    const L = TUBES.map((_, i) => flick(t, 27.9 + i * .3, i + 20) * (i === 3 ? badTube(t) : 1)); const o = gym(t, { lights: L, clock: '5:00', dawn: .15 });
-    const rep = Math.max(0, t - 28.6) % 2.2, lk = t < 28.6 ? 0 : liftK(rep, .2, .9) * (1 - liftK(rep, 1.4, 1.9));
-    lifter(t, PX, PZ, mixP(DL_DOWN, DL_UP, lk), { lum: o.lum, plates: 4, mood: lk > 0 && lk < 1 ? 'strain' : 'det', shake: .4 }); gymLights(t, o);
-    shout('LONELY REPS.', W / 2, 500, t, 28.7, 33.2, 96); shout('LOUD RESULTS.', W / 2, 620, t, 30.1, 33.2, 96, GOLD);
-    g.fillStyle = `rgba(0,0,0,${cl(1 - (t - E1) / .5) + cl((t - 33.1) / .8)})`; g.fillRect(0, 0, W, H); }
-  const sh = g.createLinearGradient(0, 0, 0, H); sh.addColorStop(0, 'rgba(0,0,0,.35)'); sh.addColorStop(.2, 'rgba(0,0,0,0)'); sh.addColorStop(.75, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = sh; g.fillRect(0, 0, W, H);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+  const di = dayIdx(t), blink = DAYS.slice(1).reduce((m, d) => Math.max(m, cl(1 - Math.abs(t - d[0]) / .22)), 0), win = cl((t - LOCK) / .4);
+  for (const [x, a] of [[LB - 70, .10 * (di === 0 ? 1 : .55)], [RB + 70, .12 + .1 * win]]) { const lg = c.createRadialGradient(x, FY - 260, 10, x, FY - 260, 560); lg.addColorStop(0, `rgba(255,255,255,${a * (1 - .85 * blink)})`); lg.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = lg; c.fillRect(0, 0, W, H); }
+  if (win > 0) { const lg = c.createRadialGradient(RB + 60, FY - 200, 10, RB + 60, FY - 200, 520); lg.addColorStop(0, `rgba(255,205,110,${.22 * win})`); lg.addColorStop(1, 'rgba(255,205,110,0)'); c.fillStyle = lg; c.fillRect(0, 0, W, H); }
+  // ---- left: FOR THE CAMERA ----
+  const rec = t > 1.2 && t < 4.2 ? (.6 + .4 * Math.sin(t * 8)) : 0, sitting = t >= 6.4; tripod(TRI, rec, !sitting);
+  let PL, relL = false, moodL = 'det', kL = 0;
+  if (t < 2.4) { PL = DL_DOWN; moodL = t > 1.3 ? 'joy' : 'det'; } else if (t < 4.4) { kL = ease((t - 2.4) / .8) * (1 - ease((t - 3.6) / .5)); PL = mixP(DL_DOWN, DL_UP, kL); moodL = kL > .05 && t < 3.3 ? 'strain' : 'joy'; }
+  else if (t < 6.4) { PL = mixP(DL_DOWN, STANDR, ease((t - 4.4) / .4)); relL = true; moodL = t > 4.6 ? 'sad' : 'det'; }
+  else if (t < 20.3) { PL = PHONE_R; relL = true; moodL = di >= 2 ? 'sleepy' : 'sad'; }
+  else { PL = mixP(PHONE_R, SHOCK_R, ease((t - 20.3) / .5)); relL = true; moodL = 'scared'; }
+  JL = lifter(LB, PL, 1, { t, release: relL, mood: moodL, n: 1, dull: cl((t - 6.4) / 8) * .8 }); if (sitting && t < 20.5) phoneInHand(JL);
+  if (t > 4.4 && t < 6.2) { const a = cl((t - 4.4) / .2) * cl((6.2 - t) / .3); c.save(); c.globalAlpha = a; c.font = '700 34px P'; c.textAlign = 'center'; c.fillStyle = '#ff5a6e'; c.shadowColor = '#ff5a6e'; c.shadowBlur = 14; c.fillText('♥ 3', TRI, FY - 340 - 30 * cl((t - 4.4) / 1.5)); c.restore(); }
+  // ---- right: FOR HIMSELF ----
+  const R = rightLift(t), nR = Math.min(5, di + 1), slide = cl((t - (DAYS[di][0] + .15)) / .35), goldK = cl((t - GOLD0) / .7);
+  JR = lifter(RB, mixP(DL_DOWN, DL_UP, R.k), -1, { t, mood: R.top ? 'joy' : R.strain ? 'strain' : 'det', n: nR, gold: goldK, slide: di === 0 ? 1 : slide, shake: R.strain ? (t > FIN ? 1.4 : .6) : 0 });
+  if (goldK > 0) { const by = Math.min(FY - PRU * S, (JR.aL[1][1] + JR.aR[1][1]) / 2); const lg = c.createRadialGradient(RB, by, 4, RB, by, 220); lg.addColorStop(0, `rgba(255,210,110,${.35 * goldK})`); lg.addColorStop(1, 'rgba(255,210,110,0)'); c.fillStyle = lg; c.fillRect(RB - 220, by - 220, 440, 440); sparkle(RB, by, t, goldK * (.4 + .6 * win), 90 + 40 * win); }
+  const fl = c.createLinearGradient(0, 0, W, 0); fl.addColorStop(0, 'rgba(255,255,255,0)'); fl.addColorStop(.5, 'rgba(255,255,255,.22)'); fl.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = fl; c.fillRect(0, FY, W, 2);
+  // ---- camera + reflection ----
+  const zk = ease((t - 19.6) / 1.4) * (1 - ease((t - 23.0) / 1.2)), C0 = { x: lerp(540, 770, zk), y: lerp(1080, 1130, zk), z: lerp(1.27 + .06 * t / 31, 1.75, zk) };
+  g.save(); g.translate(W / 2, H / 2); g.scale(C0.z, C0.z); g.translate(-C0.x, -C0.y); g.drawImage(buf, 0, 0);
+  g.save(); g.beginPath(); g.rect(-200, FY, W + 400, H); g.clip(); g.translate(0, 2 * FY); g.scale(1, -1); g.globalAlpha = .3; g.drawImage(buf, 0, 0); g.restore();
+  const rf = g.createLinearGradient(0, FY, 0, FY + 520); rf.addColorStop(0, 'rgba(0,0,0,.15)'); rf.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = rf; g.fillRect(-200, FY, W + 400, 1200); g.restore();
+  const SXc = (x) => (x - C0.x) * C0.z + W / 2, SYc = (y) => (y - C0.y) * C0.z + H / 2, mp = (J) => J && { head: [SXc(J.head[0]), SYc(J.head[1])] };
+  // ---- labels ----
+  const la = cl((t - .3) / .5) * (1 - cl((t - 25.4) / .4));
+  ltext('WHO’S STRONGER AFTER 1 YEAR?', W / 2, 140, 46, '#fff', 700, la, 'center', 16, 4);
+  ltext('FOR THE CAMERA', 270, 240, 30, '#fff', 700, la, 'center', 8, 6); ltext('FOR HIMSELF', 810, 240, 30, '#fff', 700, la, 'center', 8, 6);
+  ltext('PLATES  1', 270, 298, 42, di === 0 ? '#fff' : '#8c8f99', 700, la, 'center', 4, 4); ltext('PLATES  ' + nR, 810, 298, 42, goldK > .5 ? GOLD : '#fff', 700, la, 'center', goldK > .5 ? 22 : 6, 4);
+  const dpop = 1 + .25 * (1 - cl((t - DAYS[di][0]) / .3)) * (di > 0 ? 1 : 0); g.save(); g.translate(W / 2, 372); g.scale(dpop, dpop); ltext('5:00 AM  ·  DAY ' + DAYS[di][1], 0, 0, 30, di === 4 ? GOLD : '#c9ccd6', 700, la, 'center', 8, 5); g.restore();
+  const jl = mp(JL), jr = mp(JR);
+  bubble('film this!', jl, 1.4, 2.5, t, 1); bubble('only 3 likes…', jl, 4.7, 6.1, t, 1); bubble('nobody’s watching…', jl, 7.3, 8.8, t, 1); bubble('I’ll start Monday.', jl, 11.3, 12.8, t, 1); bubble('skip today.', jl, 15.4, 16.6, t, 1); bubble('…how?', jl, 23.4, 25.0, t, 1);
+  bubble('one more.', jr, 3.3, 4.5, t, -1); bubble('again.', jr, 8.2, 9.3, t, -1); bubble('empty gym. good.', jr, 12.4, 13.8, t, -1); bubble('again.', jr, 16.4, 17.4, t, -1); bubble('worth it.', jr, 21.6, 22.9, t, -1);
+  const e = cl((t - 25.6) / .6); if (e > 0) { g.fillStyle = `rgba(0,0,0,${.72 * e})`; g.fillRect(0, 0, W, H);
+    ltext('FOR THE CAMERA: 1 PLATE', W / 2, 790, 44, '#9a9daa', 700, cl((t - 26.0) / .5), 'center', 6, 4);
+    ltext('FOR HIMSELF: 5 PLATES', W / 2, 880, 54, GOLD, 700, cl((t - 26.6) / .5), 'center', 26, 4);
+    ltext('Lonely reps. Loud results.', W / 2, 1000, 42, '#fff', 500, cl((t - 27.4) / .5), 'center', 12, 1); }
 }
-// ---- sound ----
-cue(0, 'deep', { d: 19 }); cue(.3, 'steps', { d: 3.4 }); cue(1.0, 'tick', { n: 4 });
-for (let i = 0; i < 6; i++) { cue(.7 + i * .42, 'click'); cue(.72 + i * .42, 'buzz'); }
-cue(4.9, 'grab'); cue(5.4, 'breath'); cue(6.3, 'creak'); cue(6.95, 'boom'); cue(6.95, 'clank', { n: 1 }); cue(7.0, 'buzz'); cue(7.7, 'thud');
-MON.forEach((M, i) => { const s = B1 + 1.75 * i; cue(s, 'whoosh'); cue(s + .1, 'grab'); cue(s + .3, 'breath'); cue(s + 1.45, 'clank', { n: M.n }); if (M.w === 'rain') cue(s, 'rain', { d: 1.75 }); if (M.w === 'snow') cue(s, 'wind', { d: 1.75 }); });
-cue(16.05, 'grab'); cue(16.25, 'breath'); cue(17.0, 'creak'); cue(16.9, 'thud'); cue(17.3, 'breath'); cue(17.6, 'rise'); cue(18.45, 'boom'); cue(18.45, 'reveal');
-cue(19.25, 'boom'); cue(19.25, 'clank', { n: 1 }); cue(19.6, 'clank', { n: 2 }); cue(19.95, 'clank', { n: 3 }); cue(19.95, 'boom');
-cue(19.3, 'crowd', { d: 8.1, tl: [0, 1.0, 2.0, 2.6, 4.0, 5.3, 5.6, 6.5, 8.1], lv: [.2, .9, 1.0, .3, .15, .2, 2.2, 1.8, .6] });
-cue(21.7, 'thud'); cue(22.1, 'thud'); cue(22.2, 'grab'); cue(22.45, 'breath'); cue(LOCK, 'clank', { n: 4 });
-[23.9, 24.15, 24.4].forEach((s, i) => cue(s, 'check', { n: i })); cue(24.6, 'stamp'); cue(24.6, 'burst'); cue(24.65, 'applause', { d: 2.8 }); cue(25.0, 'boom'); cue(25.4, 'tick', { n: 1 }); cue(26.0, 'chime', { n: 2 });
-cue(E1, 'down'); for (let i = 0; i < 6; i++) { cue(27.9 + i * .3, 'click'); cue(27.92 + i * .3, 'buzz'); } cue(27.6, 'deep', { d: 6.4 });
-for (let s = 28.6; s < 33; s += 2.2) { cue(s + .1, 'breath'); cue(s + 1.9, 'clank', { n: 4 }); } cue(28.7, 'tick', { n: 2 }); cue(30.1, 'chime', { n: 1 });
+function bubble(s, J, t0, t1, t, side) { if (!J || t < t0 || t > t1) return; const a = cl((t - t0) / .18) * cl((t1 - t) / .22), [hx, hy] = J.head, sx = cl(hx + side * 40, 230, W - 230), sy = Math.max(470, hy - 150);
+  g.save(); g.globalAlpha *= a; g.font = '700 32px P'; g.letterSpacing = '1px'; const w = g.measureText(s).width + 46; g.beginPath(); g.roundRect(sx - w / 2, sy - 32, w, 64, 20); g.fillStyle = '#fff'; g.fill();
+  g.beginPath(); g.moveTo(sx - 12 - side * 20, sy + 30); g.lineTo(sx - side * 34, sy + 52); g.lineTo(sx + 12 - side * 20, sy + 30); g.fill(); g.fillStyle = '#0c0c10'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, sx, sy + 1); g.restore(); }
+// ---------- sound ----------
+cue(0, 'hum', { d: TOTAL }); cue(.6, 'whoosh'); cue(1.2, 'click'); cue(2.4, 'grab'); cue(2.45, 'breath'); cue(4.0, 'clank', { n: 1 }); cue(4.45, 'pop'); cue(4.2, 'click');
+DAYS.slice(1).forEach(([s], i) => { cue(s, 'tick', { n: i + 1 }); cue(s + .15, 'whoosh'); cue(s + .45, 'clank', { n: i + 2 }); });
+RL.forEach((s) => { cue(s, 'grab'); cue(s + .05, 'breath'); cue(s + 2.05, 'clank', { n: 2 }); });
+[1.4, 4.7, 7.3, 11.3, 15.4, 23.4, 3.3, 8.2, 12.4, 16.4, 21.6].forEach((s) => cue(s, 'pop'));
+cue(GOLD0, 'reveal2'); cue(GOLD0 + .1, 'shing'); cue(FIN - .2, 'grab'); cue(FIN, 'breath'); cue(FIN + .4, 'creak'); cue(LOCK, 'boom'); cue(LOCK + .05, 'chime', { n: 4 }); cue(LOCK + .1, 'shing'); cue(20.4, 'tick', { n: 3 });
+cue(25.6, 'reveal'); cue(26.6, 'chime', { n: 2 }); cue(27.4, 'chime', { n: 4 });
 
 
+function faceC(h, s, mood, a = 1, dir = 1) {
+  if (!h || a <= 0) return; const r = L.head * s, cx = h[0] + dir * r * .22, cy = h[1] + r * .05, ex = r * .34, ey = cy - r * .18;
+  c.save(); c.globalAlpha *= a; c.strokeStyle = c.fillStyle = '#16171d'; c.lineCap = 'round'; c.lineWidth = r * .13;
+  const L2 = (x1, y1, x2, y2) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
+  if (mood === 'joy') { for (const e of [-1, 1]) { c.beginPath(); c.arc(cx + e * ex, ey + r * .06, r * .15, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
+    c.beginPath(); c.arc(cx, cy + r * .18, r * .34, .1, Math.PI - .1); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,110,130,.55)'; for (const e of [-1, 1]) { c.beginPath(); c.ellipse(cx + e * r * .56, cy + r * .2, r * .14, r * .09, 0, 0, 7); c.fill(); } }
+  else if (mood === 'scared') { for (const e of [-1, 1]) { c.fillStyle = '#fff'; c.beginPath(); c.arc(cx + e * ex, ey, r * .17, 0, 7); c.fill(); c.fillStyle = '#16171d'; c.beginPath(); c.arc(cx + e * ex, ey + r * .03, r * .07, 0, 7); c.fill(); L2(cx + e * ex - e * r * .16, ey - r * .3, cx + e * ex + e * r * .14, ey - r * .4); }
+    c.beginPath(); c.moveTo(cx - r * .26, cy + r * .4); for (let i = 1; i <= 6; i++) c.lineTo(cx - r * .26 + i * r * .087, cy + r * (i % 2 ? .33 : .4)); c.stroke(); }
+  else if (mood === 'sad') { for (const e of [-1, 1]) { c.beginPath(); c.ellipse(cx + e * ex, ey + r * .04, r * .09, r * .12, 0, 0, 7); c.fill(); L2(cx + e * ex - e * r * .16, ey - r * .4, cx + e * ex + e * r * .14, ey - r * .28); }
+    c.beginPath(); c.arc(cx, cy + r * .58, r * .26, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); }
+  else if (mood === 'sleepy') { for (const e of [-1, 1]) { c.beginPath(); c.arc(cx + e * ex, ey, r * .13, .15, Math.PI - .15); c.stroke(); } c.beginPath(); c.ellipse(cx, cy + r * .42, r * .12, r * .16, 0, 0, 7); c.fill(); }
+  else { for (const e of [-1, 1]) { if (mood === 'strain') L2(cx + e * ex - r * .12, ey, cx + e * ex + r * .12, ey + e * 0); else { c.beginPath(); c.ellipse(cx + e * ex, ey, r * .1, r * .14, 0, 0, 7); c.fill(); }
+      L2(cx + e * ex + e * r * .17, ey - r * .4, cx + e * ex - e * r * .15, ey - r * (mood === 'det' ? .3 : .24)); }
+    if (mood === 'mean') { c.beginPath(); c.moveTo(cx - r * .28, cy + r * .4); c.quadraticCurveTo(cx, cy + r * .26, cx + r * .3, cy + r * .32); c.stroke(); }
+    else if (mood === 'strain') { c.fillStyle = '#fff'; c.strokeStyle = '#16171d'; c.lineWidth = r * .08; c.beginPath(); c.rect(cx - r * .3, cy + r * .26, r * .6, r * .2); c.fill(); c.stroke(); L2(cx - r * .3, cy + r * .36, cx + r * .3, cy + r * .36); }
+    else { c.beginPath(); c.moveTo(cx - r * .24, cy + r * .34); c.quadraticCurveTo(cx, cy + r * .44, cx + r * .26, cy + r * .3); c.stroke(); } }
+  c.restore(); }
 // ---------- film look ----------
 const grain = document.createElement('canvas'); grain.width = grain.height = 256; { const gc = grain.getContext('2d'), id = gc.createImageData(256, 256); for (let i = 0; i < id.data.length; i += 4) { const v = rnd(i * .37) * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 14; } gc.putImageData(id, 0, 0); }
 function filmLook(t) { const k = Math.floor(t * 24); g.save(); g.globalCompositeOperation = 'overlay'; for (let y = -256; y < H; y += 256) for (let x = -256; x < W; x += 256) g.drawImage(grain, x + (rnd(k) * 256 | 0), y + (rnd(k + 1) * 256 | 0)); g.restore();

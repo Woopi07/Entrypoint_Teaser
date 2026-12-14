@@ -14,7 +14,7 @@ Code name: `LONE LIGHT` (next story) or `LONE LIGHT <n>` (story n).
 |---|---|---|
 | 1 | Nobody Clapped (empty stadium -> final race) | DONE `out/lonelight_ep01_nobody_clapped.mp4` |
 | 2 | Consistency Over Talent (basketball: TALENT goes home, CONSISTENCY stays 365 days, buzzer-beater) | DONE `out/lonelight_ep02_consistency_over_talent.mp4` |
-| 3 | The Empty Gym (5 AM, flickering lights, 1 plate -> 4 plates, deadlift final) | DONE `out/lonelight_ep03_the_empty_gym.mp4` (34 s, software render.mjs, faces) |
+| 3 | The Empty Gym — black studio style (FOR THE CAMERA vs FOR HIMSELF, 5 AM deadlifts, 1 → 5 plates, gold plates payoff) | DONE `out/lonelight_ep03_the_empty_gym.mp4` (31 s, front-view lifter, faces) |
 | 4 | The Empty Room (piano to empty seats) | next |
 | 5 | Lights Off (last one in the office) | |
 | 6 | The Road Nobody Took (cycling into the storm) | |
