@@ -184,9 +184,9 @@ function actionTaker(t) { stool(AX); const top = wheel(AW, t); let k = Math.floo
     pot(sx, sy - 2 + bump * -10, 92, 32, .55 * Math.pow(1 - quality(q), 1.5), q < 2 ? CLAY : GLAZES[q % GLAZES.length], q >= 2, 1, -1, q * 1.7); }
   // the pot being made / flying to the shelf
   if (t >= 2.0) { const q = quality(k), col = k === NPOT - 1 ? [236, 186, 70] : k < 2 ? CLAY : GLAZES[k % GLAZES.length], crook = .55 * Math.pow(1 - q, 1.5);
-    if (k === NPOT - 1 && t > GOLD_T) { const hk = ease((t - GOLD_T) / .45), hx = lerp(AW, (J.aL[1][0] + J.aR[1][0]) / 2, hk), hy = lerp(top - 4, Math.min(J.aL[1][1], J.aR[1][1]) + 6, hk); c.save(); c.shadowColor = '#ffcf5a'; c.shadowBlur = 50 * hk; pot(hx, hy, 150, 62, 0, col, true, 1, -1, 5); c.restore(); sparkle(hx, hy - 75, t, hk); }
+    if (k === NPOT - 1 && t >= GOLD_T) { const hk = ease((t - GOLD_T) / .45), hx = lerp(AW, (J.aL[1][0] + J.aR[1][0]) / 2, hk), hy = lerp(top - 4, Math.min(J.aL[1][1], J.aR[1][1]) + 6, hk); c.save(); c.shadowColor = '#ffcf5a'; c.shadowBlur = 50 * hk; pot(hx, hy, 150, 62, 0, col, true, 1, -1, 5); c.restore(); sparkle(hx, hy - 75, t, hk); }
     else if (u < 1.1) pot(AW, top - 4, 150, 62, crook, u < .75 ? CLAY : col, u >= .75, cl(u / .8), t, k * 1.7);
-    else if (u < 1.45) { const f = (u - 1.1) / .35, [sx, sy] = SLOTS[k]; const x = lerp(AW, sx, f), y = lerp(top - 4, sy - 2, f) - Math.sin(f * Math.PI) * 160; c.save(); c.translate(x, y); c.rotate(Math.sin(f * Math.PI) * .4); pot(0, 0, lerp(150, 92, f), lerp(62, 32, f), crook, col, true, 1, -1, k * 1.7); c.restore(); }
+    else if (u < 1.45 && SLOTS[k]) { const f = (u - 1.1) / .35, [sx, sy] = SLOTS[k]; const x = lerp(AW, sx, f), y = lerp(top - 4, sy - 2, f) - Math.sin(f * Math.PI) * 160; c.save(); c.translate(x, y); c.rotate(Math.sin(f * Math.PI) * .4); pot(0, 0, lerp(150, 92, f), lerp(62, 32, f), crook, col, true, 1, -1, k * 1.7); c.restore(); }
     if (u > 1.42 && k < NPOT - 1 && u < 1.5) {} }
   return J; }
 
