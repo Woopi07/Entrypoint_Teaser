@@ -163,7 +163,7 @@ Pick the next unused idea of that format from the idea bank (never reuse a setti
 | 3 | VERSUS | PERFECTIONIST vs ACTION TAKER: the pottery wheel (black studio style, bold glossy figures) | DONE `out/versus_ep03_perfectionist_vs_action_taker.mp4` |
 | 4 | GAUNTLET | Can you keep running? mountain road at dawn (DOUBT · HATERS · TIREDNESS · FOMO) | DONE `out/gauntlet_ep01_can_you_keep_running.mp4` |
 | 5 | ESCAPE | Who gets out of the maze? hedge maze at night (PATIENCE · OBSESSION · EGO · FEAR) | DONE `out/escape_ep01_who_gets_out_of_the_maze.mp4` |
-| 6 | QUESTION | #14 every "no" is a brick | |
+| 6 | QUESTION | If every NO was a brick, how high could you climb? city rooftop at night → above the clouds | DONE `out/question_ep02_every_no_is_a_brick.mp4` |
 | 7 | TWO PATHS | #17 same 5 AM alarm | |
 | 8 | COUNCIL | #19 gym door | |
 | 9 | LONE LIGHT | #21 The Empty Gym | |
