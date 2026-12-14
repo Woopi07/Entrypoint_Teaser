@@ -166,4 +166,4 @@ Pick the next unused idea of that format from the idea bank (never reuse a setti
 | 6 | QUESTION | If every NO was a brick, how high could you climb? city rooftop at night → above the clouds | DONE `out/question_ep02_every_no_is_a_brick.mp4` |
 | 7 | TWO PATHS | Same alarm: SNOOZE vs GET UP split-screen bedroom, Day 1 → 1 year, mirror cut | DONE `out/twopaths_ep01_same_alarm.mp4` |
 | 8 | COUNCIL | Inside your head when you want to quit: desert fork at night ↔ mind control room (DOUBT · EGO · FEAR · PURPOSE) | DONE `out/council_ep02_ready_to_quit.mp4` (replaced the gym-door take `out/council_ep01_gym_door.mp4`, which the user thought would flop) |
-| 9 | LONE LIGHT | #21 The Empty Gym | |
+| 9 | LONE LIGHT | #21 The Empty Gym: 5 AM gym, flickering lights, DAY 1 fail → DAY 365, deadlift on a competition stage (GOOD LIFT) | DONE `out/lonelight_ep03_the_empty_gym.mp4` |
