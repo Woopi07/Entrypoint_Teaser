@@ -126,7 +126,7 @@ const LANES = [
   { name: 'OBSESSION', col: '#ff4d6d', rgb: '255,77,109' },
   { name: 'MOTIVATION', col: '#ffb347', rgb: '255,179,71' },
   { name: 'DOUBT', col: '#b39dff', rgb: '179,157,255' },
-  { name: 'DUTY', col: '#ffffff', rgb: '255,236,190' }];
+  { name: 'CONSISTENCY', col: '#ffffff', rgb: '255,236,190' }];
 const START = 2.2, OB_STOP = 9.0, MO_STOP = 12.4, DO_STOP = 17.6, DU_TOP = 26.6, LIT = 27.5, FLICK = 11.55, BLACK = 11.95, LANTERN = 12.5, SAVED = 28.7;
 const LT = [1.3, 7.7, FLICK, 16.9, 22.6, 25.2];
 function prog(i, t) { const k = Math.max(0, t - START);
@@ -136,7 +136,7 @@ function prog(i, t) { const k = Math.max(0, t - START);
   return Math.min(1, k / (DU_TOP - START)); }
 function cpos(i, p) { const ff = cl(p, 0, 1) * NF, f = Math.min(NF - 1, Math.floor(ff)), u = ff - f, d = f % 2 === 0 ? 1 : -1, hw = hwAt(BASE - (f + .5) * FH) - 30;
   return { x: TX[i] + (d > 0 ? lerp(-hw, hw, u) : lerp(hw, -hw, u)), y: BASE - ff * FH, d }; }
-// position of each figure (incl. DUTY walking into the lamp room)
+// position of each figure (incl. CONSISTENCY walking into the lamp room)
 function figPos(i, t) { if (i === 3 && t > DU_TOP) { const a = cpos(3, 1); return { x: lerp(a.x, TX[3] - 40, ease((t - DU_TOP) / .7)), y: TOPY, d: 1 }; } return cpos(i, prog(i, t)); }
 const lightsOn = (t) => t < FLICK ? 1 : t < BLACK ? (rnd(Math.floor(t * 22)) > .45 ? 1 : .1) : 0;
 function flash(t) { let f = 0; for (const l of LT) { const d = t - l; if (d > 0 && d < 1) f = Math.max(f, Math.exp(-d * 6) * (d < .08 || (d > .14 && d < .2) ? 1 : .55)); } return f; }
@@ -329,7 +329,7 @@ function film(t) {
   // ending
   const e = cl((t - 31.8) / .7); if (e > 0) { g.fillStyle = `rgba(3,4,8,${.62 * e})`; g.fillRect(0, 0, W, H);
     ltext('MOTIVATION WAITS FOR THE LIGHTS.', W / 2, 820, 42, '#fff', 700, e, 'center', 14, 3);
-    ltext('DUTY CLIMBS IN THE DARK.', W / 2, 920, 62, GOLD, 700, cl((t - 32.6) / .6), 'center', 26, 3);
+    ltext('CONSISTENCY CLIMBS IN THE DARK.', W / 2, 920, 48, GOLD, 700, cl((t - 32.6) / .6), 'center', 26, 3);
     ltext('Which one are you?', W / 2, 1030, 36, '#dfe3f0', 500, cl((t - 33.6) / .6), 'center', 10, 1); }
 }
 

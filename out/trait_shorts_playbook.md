@@ -158,7 +158,7 @@ Pick the next unused idea of that format from the idea bank (never reuse a setti
 
 | Day | Format | Episode | Status |
 |---|---|---|---|
-| 1 | STACK | #2 Who lights the lighthouse? (OBSESSION · MOTIVATION · DOUBT · DUTY) | DONE `out/stack_ep05_who_lights_the_lighthouse.mp4` |
+| 1 | STACK | #2 Who lights the lighthouse? (OBSESSION · MOTIVATION · DOUBT · CONSISTENCY) | DONE `out/stack_ep05_who_lights_the_lighthouse.mp4` |
 | 2 | COUNTER | next unused (not guitar) | |
 | 3 | VERSUS | #8 SAVING vs SPENDING, piggy banks + storm | |
 | 4 | GAUNTLET | #9 runner vs DOUBT/HATERS/TIREDNESS/FOMO | |
