@@ -159,7 +159,7 @@ Pick the next unused idea of that format from the idea bank (never reuse a setti
 | Day | Format | Episode | Status |
 |---|---|---|---|
 | 1 | STACK | #2 Who lights the lighthouse? (OBSESSION · MOTIVATION · DOUBT · CONSISTENCY) | DONE `out/stack_ep05_who_lights_the_lighthouse.mp4` |
-| 2 | COUNTER | next unused (not guitar) | |
+| 2 | COUNTER | Who wakes up at 5 AM? DAY 1 → 365, apartment cutaway (OBSESSION · MOTIVATION · CONSISTENCY) | DONE `out/counter_ep04_who_wakes_up_at_5am.mp4` |
 | 3 | VERSUS | #8 SAVING vs SPENDING, piggy banks + storm | |
 | 4 | GAUNTLET | #9 runner vs DOUBT/HATERS/TIREDNESS/FOMO | |
 | 5 | ESCAPE | #11 the maze | |
