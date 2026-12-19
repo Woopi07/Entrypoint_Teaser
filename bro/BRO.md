@@ -16,8 +16,9 @@ take the hard road together while everyone else takes the easy one. Original sto
 |---|---|---|
 | 1 | The Last Bus (everyone boards COMFORT ZONE; YOU & BRO climb the storm stairs, carry each other, fist bump at sunrise) | DONE `out/bro_ep01_the_last_bus.mp4` |
 | 2 | Discipline vs. Distraction (suits + briefcases; crowd follows NOISE, YOU & FOCUS take the cracked CRAFT path through a phone storm, push open FREEDOM doors, handshake in the gold hall) | DONE `out/bro_ep02_discipline_vs_distraction.mp4` |
-| 3 | Quiet Loyalty (user prompt: BRO carried up a hill to a bench) | next |
-| 4 | Starting Over (user prompt: laying bricks toward a DAY ONE door) | |
+| 3 | Quiet Loyalty (hill + oak bench; BRO carries YOU at 25, YOU carries BRO at 70; "Real loyalty doesn't expire") | DONE (spare) `out/bro_ep03_quiet_loyalty.mp4` |
+| 3b | Carry Them Back (seaside dune boardwalk + lighthouse; DAD carries YOU at 6, YOU carries DAD at 40 while MOM walks beside; "Carry them while you still can") | DONE `out/bro_ep04_carry_them_back.mp4` |
+| 4 | Starting Over (user prompt: laying bricks toward a DAY ONE door) | next |
 | 5 | The Gym at Closing Time (lights going off, they spot each other's last rep) | |
 | 6 | The Night Shift (both working late; one wants to quit, the other hands him coffee) | |
 | 7 | The Broken Bike (one bike breaks on the race, they ride double to the finish) | |
@@ -27,3 +28,5 @@ Suit style (from #2): `dude()` takes `suit`, `tie` [rgb], `case` 'L'|'R', `caseU
 
 ## Build
 `TMPDIR=<scratch> bash lifelessons/build_ll.sh bro/<dir> bro_<nn>_<slug> 1080` (software render.mjs). Scan for dark glitch frames after.
+
+Deeper-lesson rule (user, BRO #3+): every episode carries a real life lesson most people face (loyalty over decades, caring for aging parents…), not just hype. Each episode needs a NEW setting (hill/oak and seaside boardwalk are used). No ambience bed or tonal cues — pure SFX.
