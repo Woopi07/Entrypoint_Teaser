@@ -15,10 +15,15 @@ take the hard road together while everyone else takes the easy one. Original sto
 | # | Title | Status |
 |---|---|---|
 | 1 | The Last Bus (everyone boards COMFORT ZONE; YOU & BRO climb the storm stairs, carry each other, fist bump at sunrise) | DONE `out/bro_ep01_the_last_bus.mp4` |
-| 2 | The Gym at Closing Time (lights going off, they spot each other's last rep) | next |
-| 3 | The Night Shift (both working late; one wants to quit, the other hands him coffee) | |
-| 4 | The Broken Bike (one bike breaks on the race, they ride double to the finish) | |
-| 5 | The Wall (one boosts the other up, then gets pulled up) | |
+| 2 | Discipline vs. Distraction (suits + briefcases; crowd follows NOISE, YOU & FOCUS take the cracked CRAFT path through a phone storm, push open FREEDOM doors, handshake in the gold hall) | DONE `out/bro_ep02_discipline_vs_distraction.mp4` |
+| 3 | Quiet Loyalty (user prompt: BRO carried up a hill to a bench) | next |
+| 4 | Starting Over (user prompt: laying bricks toward a DAY ONE door) | |
+| 5 | The Gym at Closing Time (lights going off, they spot each other's last rep) | |
+| 6 | The Night Shift (both working late; one wants to quit, the other hands him coffee) | |
+| 7 | The Broken Bike (one bike breaks on the race, they ride double to the finish) | |
+| 8 | The Wall (one boosts the other up, then gets pulled up) | |
+
+Suit style (from #2): `dude()` takes `suit`, `tie` [rgb], `case` 'L'|'R', `caseUp` 0..1. Muted grey/earth palette, red + gold accents, 2–4 s cuts, opening and closing shots match so it loops.
 
 ## Build
 `TMPDIR=<scratch> bash lifelessons/build_ll.sh bro/<dir> bro_<nn>_<slug> 1080` (software render.mjs). Scan for dark glitch frames after.
