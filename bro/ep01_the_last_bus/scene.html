@@ -311,7 +311,7 @@ function film(t) {
   const sh = g.createLinearGradient(0, 0, 0, H); sh.addColorStop(0, 'rgba(0,0,0,.35)'); sh.addColorStop(.18, 'rgba(0,0,0,0)'); sh.addColorStop(.8, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = sh; g.fillRect(0, 0, W, H);
 }
 // ---------- sound ----------
-cue(0, 'rain', { d: 22 }); cue(0, 'deep', { d: 9 }); cue(0, 'crowd', { d: 7.4, tl: [0, 1, 6.4, 7.4], lv: [.3, .45, .4, 0] }); cue(2.9, 'skid'); cue(3.3, 'push'); cue(6.6, 'horn'); cue(3.6, 'whoosh'); cue(7.2, 'whoosh');
+cue(0, 'rain', { d: 22 }); cue(0, 'deep', { d: 9 }); cue(0, 'crowd', { d: 7.4, tl: [0, 1, 6.4, 7.4], lv: [.3, .45, .4, 0] }); cue(2.9, 'skid'); cue(3.3, 'push', { d: .5 }); cue(6.6, 'horn'); cue(3.6, 'whoosh'); cue(7.2, 'whoosh');
 cue(7.4, 'steps', { d: 3.2 }); cue(10.6, 'whoosh'); cue(10.6, 'steps', { d: 2.0 }); cue(11.4, 'thunder'); cue(12.6, 'thud'); cue(12.65, 'breath'); cue(13.35, 'grab'); cue(13.8, 'thunder'); cue(14.3, 'steps', { d: 1.2 });
 cue(15.5, 'whoosh'); cue(15.5, 'steps', { d: .7 }); cue(16.3, 'thud'); cue(16.4, 'breath'); cue(17.3, 'grab'); cue(17.6, 'breath'); cue(18.0, 'steps', { d: 2.0 }); cue(20.0, 'whoosh'); cue(20.2, 'wind', { d: 16 });
 cue(23.0, 'whoosh'); cue(23.0, 'steps', { d: 3.6 }); cue(23.2, 'rise'); cue(26.35, 'thump'); cue(26.35, 'shing'); cue(26.4, 'boom'); cue(26.45, 'chime', { n: 4 }); cue(26.9, 'burst');
