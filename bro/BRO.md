@@ -18,7 +18,7 @@ take the hard road together while everyone else takes the easy one. Original sto
 | 2 | Discipline vs. Distraction (suits + briefcases; crowd follows NOISE, YOU & FOCUS take the cracked CRAFT path through a phone storm, push open FREEDOM doors, handshake in the gold hall) | DONE `out/bro_ep02_discipline_vs_distraction.mp4` |
 | 3 | Quiet Loyalty (hill + oak bench; BRO carries YOU at 25, YOU carries BRO at 70; "Real loyalty doesn't expire") | DONE (spare) `out/bro_ep03_quiet_loyalty.mp4` |
 | 3b | Carry Them Back (seaside dune boardwalk + lighthouse; DAD carries YOU at 6, YOU carries DAD at 40 while MOM walks beside; "Carry them while you still can") | DONE `out/bro_ep04_carry_them_back.mp4` |
-| 4 | Starting Over (user prompt: laying bricks toward a DAY ONE door) | next |
+| 4 | Starting Over / Not From Zero (dawn salt flat; 5-year tower collapses, rubble bricks LESSONS/SKILLS/SCARS… become stairs to the DAY ONE door; "You're not starting from zero. You're starting from experience.") | DONE `out/bro_ep05_starting_over.mp4` |
 | 5 | The Gym at Closing Time (lights going off, they spot each other's last rep) | |
 | 6 | The Night Shift (both working late; one wants to quit, the other hands him coffee) | |
 | 7 | The Broken Bike (one bike breaks on the race, they ride double to the finish) | |
