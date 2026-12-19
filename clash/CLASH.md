@@ -47,3 +47,10 @@ Code name **CLASH** = build the next episode below that isn't DONE (`CLASH <n>` 
 | 23 | Leader vs Boss | Pulls the cart at the front of the rope, vs rides on top cracking a red whip | |
 | 24 | Respond vs React | Calmly catches a thrown ball, vs a red temper flare knocks everything over | |
 | 25 | Giver vs Taker | Waters others' plants and his own garden blooms, vs grabs flowers that wilt in his red bag | |
+
+## Compilations (45 s, 4 clashes x 11.25 s, hard cuts)
+| # | Clashes | Status |
+|---|---|---|
+| C1 | Day One vs One Day (seed to tree vs red tear-off calendar) · Focus vs Phone (archer vs red phone) · Consistency vs Intensity (tapping splits boulder vs red sledgehammer, collapses) · Saver vs Spender (coin jar sprouts vs red shopping bag, empty pockets) | DONE — `clash/ep02_four_clashes` |
+
+These four are used; pick other clashes from the list for the next compilation.
