@@ -1,0 +1,279 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Action Taker vs Perfectionist 4 examples</title>
+<style>
+@font-face{font-family:P;src:url(poppins-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:P;src:url(poppins-500.woff2) format('woff2');font-weight:500}
+@font-face{font-family:P;src:url(poppins-700.woff2) format('woff2');font-weight:700}
+html,body{margin:0;background:#050507;overflow:hidden}canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// CLASH #1 — Action Taker vs Perfectionist (12s loop). Deterministic render(t).
+const W = 1080, H = 1920, cv = document.getElementById('c'), g = cv.getContext('2d');
+const SC = 30, NS = 1, ENDS = 45, TOTAL = 45;
+window.TL = { total: TOTAL };
+const YEL = '#ffe14d', BLUE = '#8fc8ff', RED = '#ff6b6b', GREY = '#8c8c94', GOLD = '#ffcf5a';
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
+const ease = (k) => (k = cl(k), k * k * (3 - 2 * k)), out = (k) => 1 - Math.pow(1 - cl(k), 3);
+const back = (k) => { k = cl(k); const s = 1.8; return 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2); };
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+// ---------- drawing helpers ----------
+function text(s, x, y, size, col = '#fff', weight = 500, a = 1, glow = 16) {
+  if (a <= 0) return; g.save(); g.globalAlpha *= a; g.font = `${weight} ${size}px P`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = col === '#fff' ? 'rgba(255,255,255,.55)' : col; g.shadowBlur = glow; g.fillStyle = col; g.fillText(s, x, y); g.restore();
+}
+function glow(x, y, r, a, col = '255,225,77') { if (a <= 0) return; const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `rgba(${col},${.55 * a})`); rg.addColorStop(.45, `rgba(${col},${.22 * a})`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+function line(pts, col = '#fff', lw = 5, a = 1, dash) { g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = col; g.shadowBlur = 10; if (dash) g.setLineDash(dash);
+  g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.stroke(); g.restore(); }
+function coin(x, y, r = 11, a = 1, col = YEL) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); }
+// ---------- stick figure ----------
+const L = { body: 92, ua: 46, fa: 44, th: 54, sh: 52, head: 22 };
+const dir = (a) => [Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)];
+const POSE = {
+  stand: { lean: 0, nod: 0, aL: [-10, -5], aR: [10, 5], lL: [-8, -3], lR: [8, 3], dip: 0 },
+  cheer: { lean: -4, nod: -10, aL: [-158, -172], aR: [158, 172], lL: [-10, -3], lR: [10, 3], dip: 0 },
+  shock: { lean: -9, nod: -12, aL: [-128, -150], aR: [128, 150], lL: [-13, -4], lR: [13, 4], dip: 10 },
+  slump: { lean: 16, nod: 40, aL: [12, 18], aR: [22, 26], lL: [-6, 8], lR: [8, 12], dip: 12 },
+  reach: { lean: 10, nod: 8, aL: [-14, -6], aR: [70, 95], lL: [-9, -3], lR: [9, 3], dip: 2 },
+  eat:   { lean: 4, nod: 6, aL: [-10, -5], aR: [35, -150], lL: [-8, -3], lR: [8, 3], dip: 0 },
+  toss:  { lean: 18, nod: 20, aL: [-20, -8], aR: [55, 35], lL: [-10, -3], lR: [12, 3], dip: 6 },
+  give:  { lean: 6, nod: 4, aL: [-12, -6], aR: [75, 80], lL: [-9, -3], lR: [9, 3], dip: 0 },
+  tired: { lean: 22, nod: 30, aL: [10, 20], aR: [25, 30], lL: [-12, 10], lR: [6, 14], dip: 14 },
+};
+const mixP = (a, b, k) => { const o = {}; for (const key in a) o[key] = Array.isArray(a[key]) ? a[key].map((v, i) => lerp(v, b[key][i], k)) : lerp(a[key], b[key], k); return o; };
+function joints(x, gy, P, s = 1) {
+  const hip = [x, gy - (L.th + L.sh - P.dip) * s];
+  const leg = (a) => { const k = [hip[0] + dir(a[0])[0] * L.th * s, hip[1] + dir(a[0])[1] * L.th * s]; return [k, [k[0] + dir(a[1])[0] * L.sh * s, k[1] + dir(a[1])[1] * L.sh * s]]; };
+  const up = dir(180 + P.lean), neck = [hip[0] + up[0] * L.body * s, hip[1] + up[1] * L.body * s];
+  const arm = (a) => { const e = [neck[0] + dir(a[0])[0] * L.ua * s, neck[1] + 6 * s + dir(a[0])[1] * L.ua * s]; return [e, [e[0] + dir(a[1])[0] * L.fa * s, e[1] + dir(a[1])[1] * L.fa * s]]; };
+  const hd = dir(180 + P.lean + P.nod), head = [neck[0] + hd[0] * (L.head + 8) * s, neck[1] + hd[1] * (L.head + 8) * s];
+  return { hip, neck, head, aL: arm(P.aL), aR: arm(P.aR), lL: leg(P.lL), lR: leg(P.lR), s };
+}
+function fig(x, gy, P, s = 1, col = '#fff', a = 1) {
+  const J = joints(x, gy, P, s); g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 12 * s; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = col; g.shadowBlur = 14;
+  const pl = (...p) => { g.beginPath(); g.moveTo(...p[0]); for (const q of p.slice(1)) g.lineTo(...q); g.stroke(); };
+  pl(J.hip, ...J.lL); pl(J.hip, ...J.lR); pl(J.hip, J.neck);
+  const sh = [J.neck[0], J.neck[1] + 6 * s]; pl(sh, ...J.aL); pl(sh, ...J.aR);
+  g.beginPath(); g.arc(J.head[0], J.head[1], L.head * s, 0, 7); g.fill(); g.restore(); return J;
+}
+
+const EV = [];
+function cue(t, k, x = {}) { EV.push({ t, k, ...x }); }
+
+// ---------- cinematic helpers ----------
+const WALK_A = { lean: 4, nod: 0, aL: [25, 10], aR: [-25, -30], lL: [-22, -5], lR: [22, 30], dip: 2 };
+const WALK_B = { lean: 4, nod: 0, aL: [-25, -30], aR: [25, 10], lL: [22, 30], lR: [-22, -5], dip: 2 };
+const walkP = (ph) => mixP(WALK_A, WALK_B, Math.sin(ph) * .5 + .5);
+const KNEEL = { lean: 30, nod: 30, aL: [20, 10], aR: [40, 20], lL: [-60, 10], lR: [70, -20], dip: 40 };
+const SIT = { lean: 22, nod: 38, aL: [18, 30], aR: [24, 34], lL: [70, 10], lR: [80, 15], dip: 52 };
+const PUSH = { lean: 28, nod: 6, aL: [100, 96], aR: [96, 92], lL: [-34, -10], lR: [24, 8], dip: 6 };
+const pulse = (u, t) => cl((u - t) / .4) * (.85 + .15 * Math.sin(u * 4));
+// shaded 3D-ish stick figure with ground shadow
+function hero(x, gy, P, s = 1, a = 1, tint = 1) {
+  if (a <= 0) return; const J = joints(x, gy, P, s); g.save(); g.globalAlpha *= a;
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.ellipse(x, gy + 2, 46 * s, 9 * s, 0, 0, 7); g.fill();
+  const pl = (...p) => { g.beginPath(); g.moveTo(...p[0]); for (const q of p.slice(1)) g.lineTo(...q); g.stroke(); };
+  const sh = [J.neck[0], J.neck[1] + 6 * s]; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const [col, w, dx, blur] of [['rgba(120,124,140,' + tint + ')', 15, 2.5, 0], [`rgba(${Math.round(255 * tint)},${Math.round(255 * tint)},${Math.round(255 * tint)},1)`, 12, 0, 16]]) {
+    g.save(); g.translate(dx * s, dx * s * .6); g.strokeStyle = col; g.lineWidth = w * s; g.shadowColor = tint > .7 ? 'rgba(255,255,255,.45)' : 'transparent'; g.shadowBlur = blur;
+    pl(J.hip, ...J.lL); pl(J.hip, ...J.lR); pl(J.hip, J.neck); pl(sh, ...J.aL); pl(sh, ...J.aR); g.restore(); }
+  const [hx, hy] = J.head, rg = g.createRadialGradient(hx - 7 * s, hy - 8 * s, 2, hx, hy, L.head * s); const c = Math.round(255 * tint);
+  rg.addColorStop(0, `rgb(${c},${c},${c})`); rg.addColorStop(1, `rgb(${Math.round(c * .62)},${Math.round(c * .63)},${Math.round(c * .7)})`);
+  g.fillStyle = rg; g.shadowColor = tint > .7 ? 'rgba(255,255,255,.5)' : 'transparent'; g.shadowBlur = 18; g.beginPath(); g.arc(hx, hy, L.head * s, 0, 7); g.fill(); g.restore(); return J;
+}
+function stars(oy, h, seed, t) { for (let i = 0; i < 70; i++) { const x = rnd(seed + i) * W, y = oy + rnd(seed + i + 99) * h * .55, tw = .4 + .6 * Math.abs(Math.sin(t * (.6 + rnd(i)) + i));
+  g.fillStyle = `rgba(255,255,255,${.5 * tw})`; g.fillRect(x, y, rnd(i + 7) > .85 ? 3 : 2, rnd(i + 7) > .85 ? 3 : 2); } }
+function hills(oy, gy, seed, col, amp, off) { g.fillStyle = col; g.beginPath(); g.moveTo(0, gy); for (let x = 0; x <= W; x += 20) g.lineTo(x, gy - off - amp * (Math.sin(x * .006 + seed) * .5 + Math.sin(x * .017 + seed * 2) * .3 + .8)); g.lineTo(W, gy); g.fill(); }
+function coinG(x, y, r, a = 1, spin = 0) { if (a <= 0) return; g.save(); g.globalAlpha *= a; glow(x, y, r * 5, .5); g.translate(x, y); g.scale(Math.max(.15, Math.abs(Math.cos(spin))), 1);
+  const gr = g.createRadialGradient(-r * .3, -r * .3, 1, 0, 0, r); gr.addColorStop(0, '#fff6c8'); gr.addColorStop(.5, GOLD); gr.addColorStop(1, '#b07a10'); g.fillStyle = gr; g.shadowColor = GOLD; g.shadowBlur = 24; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore(); }
+function sparks(x, y, t0, u, n, col = GOLD) { const k = (u - t0) / 1.1; if (k <= 0 || k >= 1) return; for (let i = 0; i < n; i++) { const a = rnd(i * 3 + t0) * 7, v = 120 + 200 * rnd(i + 5);
+  g.fillStyle = col; g.globalAlpha = (1 - k) * .9; g.beginPath(); g.arc(x + Math.cos(a) * v * out(k), y + Math.sin(a) * v * out(k) + 160 * k * k, 4 * (1 - k) + 1, 0, 7); g.fill(); } g.globalAlpha = 1; }
+
+// ---------- shared ----------
+const flipP = (p) => ({ lean: -p.lean, nod: -p.nod, aL: p.aR.map((v) => -v), aR: p.aL.map((v) => -v), lL: p.lR.map((v) => -v), lR: p.lL.map((v) => -v), dip: p.dip });
+const SITR = { lean: -4, nod: 2, aL: [70, 100], aR: [80, 105], lL: [88, 0], lR: [92, 4], dip: 54 };
+function title(u, s) { g.save(); g.letterSpacing = '3px'; g.font = '500 40px P'; const w = g.measureText(s).width; text(s, W / 2, 250, w > W - 110 ? Math.floor(40 * (W - 110) / w) : 40, '#fff', 500, cl(u / .5), 12); g.restore(); }
+function night(top = '#0a0d1c', bot = '#030306', seed = 1, u = 0) { const sk = g.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, top); sk.addColorStop(1, bot); g.fillStyle = sk; g.fillRect(0, 0, W, H); stars(300, 1300, seed * 50, u); }
+function silhouette(J, s, col = '#000') { g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 13 * s; g.lineCap = 'round'; g.lineJoin = 'round'; const pl = (...p) => { g.beginPath(); g.moveTo(...p[0]); for (const q of p.slice(1)) g.lineTo(...q); g.stroke(); };
+  const sh = [J.neck[0], J.neck[1] + 6 * s]; pl(J.hip, ...J.lL); pl(J.hip, ...J.lR); pl(J.hip, J.neck); pl(sh, ...J.aL); pl(sh, ...J.aR); g.beginPath(); g.arc(J.head[0], J.head[1], L.head * s, 0, 7); g.fill(); g.restore(); }
+
+function ground(GY, col = '#0e0e13') { g.fillStyle = col; g.fillRect(0, GY, W, H - GY); line([[0, GY], [W, GY]], 'rgba(210,214,226,.8)', 4); }
+// glass cup sitting on the ground, fill level 0..1
+function cup(x, gy, w, h, lvl, a = 1) { g.save(); g.globalAlpha *= a; const tw = w * .5, bw = w * .38;
+  if (lvl > 0) { g.save(); g.beginPath(); g.moveTo(x - tw, gy - h); g.lineTo(x + tw, gy - h); g.lineTo(x + bw, gy); g.lineTo(x - bw, gy); g.closePath(); g.clip();
+    const fy = gy - h * lvl; const fg = g.createLinearGradient(0, fy, 0, gy); fg.addColorStop(0, '#fff2b0'); fg.addColorStop(1, '#e0a020'); g.fillStyle = fg; g.shadowColor = GOLD; g.shadowBlur = 30; g.fillRect(x - tw, fy, w, gy - fy); g.restore(); glow(x, gy - h * lvl * .5, w * 1.6, lvl * .7); }
+  line([[x - tw, gy - h], [x - bw, gy], [x + bw, gy], [x + tw, gy - h]], 'rgba(200,225,255,.85)', 5); g.restore(); }
+function arcStream(x0, y0, x1, y1, k, a = 1) { if (k <= 0 || a <= 0) return; const pts = []; for (let i = 0; i <= 24; i++) { const s = i / 24 * k; pts.push([lerp(x0, x1, s), lerp(y0, y1, s) - Math.sin(s * Math.PI) * 160]); } line(pts, GOLD, 7, a); }
+
+function orb(x, y, r, a = 1) { if (a <= 0 || r <= 0) return; glow(x, y, r * 6, a); g.save(); g.globalAlpha *= a; g.fillStyle = '#fff4c8'; g.shadowColor = GOLD; g.shadowBlur = 30; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); }
+function fire(x, gy, u, s = 1) { glow(x, gy - 40, 260 * s, .9, '255,150,60'); line([[x - 40, gy - 4], [x + 40, gy - 14]], '#5a3a22', 9); line([[x - 40, gy - 14], [x + 40, gy - 4]], '#5a3a22', 9);
+  for (let i = 0; i < 14; i++) { const k = (u * 1.6 + i / 14) % 1; g.fillStyle = `rgba(255,${130 + 100 * (1 - k)},60,${(1 - k) * .9})`; g.beginPath(); g.arc(x + Math.sin(u * 7 + i * 2) * 14 * (1 - k), gy - 20 - 110 * k * s, (13 * (1 - k) + 2) * s, 0, 7); g.fill(); } }
+// ===================== CLASH #1 — ACTION TAKER vs PERFECTIONIST: THE LADDER (pure black, glowing bold figures, loop) =====================
+const buf = document.createElement('canvas'); buf.width = W; buf.height = H; const c = buf.getContext('2d');
+const FY = 1560, S = 1.75;
+function ltext(s, x, y, size, col, weight = 700, a = 1, align = 'center', glowB = 12, ls = 3) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.letterSpacing = ls + 'px'; g.font = `${weight} ${size}px P`; g.textAlign = align; g.textBaseline = 'middle';
+  g.shadowColor = col; g.shadowBlur = glowB; g.fillStyle = col; g.fillText(s, x, y); g.restore(); }
+// bold white figure: thick limbs, black separators (glow added at composite)
+function bold(x, gy, P, s) { const J = joints(x, gy, P, s); c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  const pl = (w, col, p) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(...p[0]); for (const q of p.slice(1)) c.lineTo(...q); c.stroke(); };
+  const sh = [J.neck[0], J.neck[1] + 6 * s], limb = (p, far) => { pl(36 * s, '#000', p); pl(26 * s, far ? '#d6d8de' : '#ffffff', p); };
+  limb([sh, ...J.aL], true); limb([J.hip, ...J.lL], true); limb([J.hip, J.neck], false); limb([J.hip, ...J.lR], false);
+  const hr = L.head * s * 1.35, [hx, hy] = J.head; c.fillStyle = '#000'; c.beginPath(); c.arc(hx, hy, hr + 6 * s, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(hx, hy, hr, 0, 7); c.fill();
+  limb([sh, ...J.aR], false); c.restore(); return J; }
+const WOOD = '#efe3c8', WOODS = '#b9a785';
+function plank(x, y, w, h, ang, perfect = false) { c.save(); c.translate(x, y); c.rotate(ang); c.fillStyle = '#000'; c.beginPath(); c.roundRect(-w / 2 - 5, -h / 2 - 5, w + 10, h + 10, 6); c.fill();
+  const pg = c.createLinearGradient(0, -h / 2, 0, h / 2); pg.addColorStop(0, perfect ? '#fffaf0' : WOOD); pg.addColorStop(1, perfect ? '#d9cbb0' : WOODS); c.fillStyle = pg; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 4); c.fill();
+  if (perfect) { c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(-w / 2 + 6, -h / 2 + 3, w - 12, 3); } else { c.strokeStyle = 'rgba(120,96,60,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-w / 2 + 10, -2); c.quadraticCurveTo(0, 4, w / 2 - 12, -1); c.stroke(); }
+  c.restore(); }
+// ===================== ACTION TAKER vs PERFECTIONIST — 4 relatable examples x 11.25s, each ends on RESULT =====================
+const SEG = 11.25, RES = 8.7;
+function bar(p0, p1, w, col) { c.save(); c.lineCap = 'round'; c.strokeStyle = '#000'; c.lineWidth = w + 10; c.beginPath(); c.moveTo(...p0); c.lineTo(...p1); c.stroke(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); c.restore(); }
+function blob(x, y, r, col, ow = 6) { c.fillStyle = '#000'; c.beginPath(); c.arc(x, y, r + ow, 0, 7); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+function rrect(x, y, w, h, r, col, ow = 6) { c.fillStyle = '#000'; c.beginPath(); c.roundRect(x - ow, y - ow, w + 2 * ow, h + 2 * ow, r + ow); c.fill(); c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); }
+const REDC = '#e0322c', CREAM = '#efe3c8', CREAMD = '#c9b996', PAPER = '#f7f2e6';
+const hipAt = (P) => FY - (L.th + L.sh - P.dip) * S;
+const AX = 680, PX = 250;
+const SITP = { lean: -4, nod: -20, aL: [50, 96], aR: [60, 102], lL: [88, 0], lR: [92, 4], dip: 54 };
+function deskSit(P, u) { // chair + desk for a seated figure at PX facing right
+  const hy = hipAt(SITP); rrect(PX - 80, hy + 22, 110, FY - hy - 22, 6, CREAMD); bar([PX - 70, hy + 22], [PX - 74, hy - 150], 12, CREAMD);
+  return hy; }
+function desk(x0, x1, top) { rrect(x0, top, x1 - x0, 18, 4, CREAMD); bar([x0 + 14, top + 18], [x0 + 14, FY], 10, CREAMD); bar([x1 - 14, top + 18], [x1 - 14, FY], 10, CREAMD); }
+function grid(i, cols, x0, y0, cw, ch, gap) { return [x0 + (i % cols) * (cw + gap), y0 + Math.floor(i / cols) * (ch + gap)]; }
+
+// ---------- EX1: STARTING A CHANNEL ----------
+const POSTS1 = []; for (let s = 1.0; s < 8.4; s += .62) POSTS1.push(s);
+function ex1(u) {
+  // perfectionist: re-editing video #1 forever
+  deskSit(SITP, u); const DT = FY - 200; desk(300, 500, DT);
+  const cyc = (u % 2.6) / 2.6, prog = cl(cyc / .8), frust = Math.sin(cl((cyc - .8) / .2) * Math.PI);
+  const PP = mixP({ ...SITP, aL: [50 + 4 * Math.sin(u * 20), 96], aR: [60 + 4 * Math.sin(u * 23 + 1), 102] }, { ...SITP, nod: 10, lean: 6, aL: [-150, -200], aR: [-140, -190] }, frust);
+  rrect(340, DT - 14, 130, 12, 3, CREAM); c.save(); c.translate(470, DT - 14); c.rotate(-.12); rrect(-118, -96, 118, 90, 6, CREAM); c.fillStyle = '#141418'; c.fillRect(-108, -86, 98, 70);
+  c.fillStyle = '#3a3a40'; c.fillRect(-100, -40, 82, 10); c.fillStyle = REDC; c.fillRect(-100, -40, 82 * prog, 10); blob(-59, -64, 12, '#3a3a40', 0); c.restore();
+  bold(PX, FY, PP, S);
+  // action taker: films and posts
+  const TX = 880; bar([TX, FY - 210], [TX - 40, FY], 8, CREAMD); bar([TX, FY - 210], [TX + 40, FY], 8, CREAMD); bar([TX, FY - 210], [TX, FY], 8, CREAMD);
+  rrect(TX - 24, FY - 290, 48, 80, 8, '#222'); blob(TX, FY - 250, 7, '#fff', 3);
+  const talk = Math.sin(u * 6), AP = { lean: -2, nod: -4 + 3 * Math.sin(u * 4), aL: [-20 - 10 * talk, -60 - 30 * talk], aR: [60 + 15 * Math.sin(u * 5 + 1), 120 + 20 * Math.sin(u * 5)], lL: [-10, -4], lR: [10, 4], dip: 0 };
+  bold(AX, FY, u > RES ? mixP(AP, POSE.cheer, ease((u - RES) / .4)) : AP, S);
+  POSTS1.forEach((s, i) => { const k = ease((u - s) / .45); if (k <= 0) return; const [gx, gy] = grid(i, 4, 640, 520, 92, 62, 14), x = lerp(TX - 46, gx, k), y = lerp(FY - 290, gy, k);
+    rrect(x, y, 92, 62, 6, i % 3 ? CREAM : PAPER, 5); c.fillStyle = '#000'; c.beginPath(); c.moveTo(x + 38, y + 18); c.lineTo(x + 60, y + 31); c.lineTo(x + 38, y + 44); c.fill(); });
+  const n = POSTS1.filter((s) => u >= s).length;
+  return { at: `VIDEOS POSTED: ${Math.round(52 * n / POSTS1.length)}`, pf: 'VIDEOS POSTED: 0', ra: ['52 VIDEOS IN A YEAR', 'FOUND HIS AUDIENCE'], rp: ['0 VIDEOS POSTED', 'STILL EDITING #1'] };
+}
+// ---------- EX2: GETTING IN SHAPE ----------
+const RACK = { lean: 0, nod: 0, aL: [-100, -178], aR: [100, 178], lL: [-14, -6], lR: [14, 6], dip: 8 }, PRESS = { lean: 0, nod: 4, aL: [-168, -178], aR: [168, 178], lL: [-12, -5], lR: [12, 5], dip: 0 };
+const READ = { lean: 2, nod: -16, aL: [30, 140], aR: [40, 148], lL: [-8, -3], lR: [8, 3], dip: 0 };
+function ex2(u) {
+  // perfectionist: perfecting the plan
+  const fl = (u % 1.5) / 1.5, flip = Math.sin(cl((fl - .55) / .35) * Math.PI), scr = Math.sin(cl((u - 4.2) / 1.2) * Math.PI);
+  let PP = mixP(READ, { ...READ, aR: [100, 175], nod: -8 }, flip); PP = mixP(PP, { ...READ, aR: [-170, -220], nod: 12 }, scr * (1 - flip));
+  const J = bold(PX, FY, PP, S), cx = J.aL[1][0] + 18, cy = J.aL[1][1] - 30;
+  rrect(cx - 42, cy - 52, 84, 108, 6, REDC); rrect(cx - 34, cy - 38, 68, 88, 3, PAPER, 0); c.fillStyle = '#000'; for (let i = 0; i < 4; i++) c.fillRect(cx - 26, cy - 26 + i * 18, 40 + 10 * rnd(i + Math.floor(u / 1.5)), 5);
+  rrect(cx - 16, cy - 60, 32, 14, 4, '#bbb', 4);
+  if (flip > .05) { c.save(); c.translate(cx, cy - 38); c.scale(1, 1 - 2 * flip); rrect(-34, 0, 68, 50, 3, PAPER, 4); c.restore(); }
+  // action taker: lifting, plates keep growing
+  const rep = (u % 1.0), k = u > RES ? 1 - ease((u - RES) / .4) : Math.sin(cl(rep) * Math.PI), P = mixP(RACK, PRESS, k);
+  const J2 = bold(AX, FY, P, S), hl = J2.aL[1], hr = J2.aR[1], by = (hl[1] + hr[1]) / 2 - 6, plates = Math.min(5, 1 + Math.floor(u / 1.8));
+  bar([AX - 230, by], [AX + 230, by], 12, '#d8d8de');
+  for (let i = 0; i < plates; i++) for (const sd of [-1, 1]) { const px = AX + sd * (150 + i * 17); rrect(px - 7, by - 56 + i * 3, 14, 112 - i * 6, 4, i % 2 ? CREAM : CREAMD, 4); }
+  if (u > RES) { /* strong flex hold */ }
+  const n = Math.round(150 * cl(u / RES));
+  return { at: `WORKOUTS: ${n}`, pf: 'WORKOUTS: 0', ra: ['150 WORKOUTS', 'STRONGER & HEALTHIER'], rp: ['0 WORKOUTS', 'STILL ON THE PLAN'] };
+}
+// ---------- EX3: FINDING A JOB ----------
+const APPS = []; for (let s = .6; s < 7.6; s += .7) APPS.push(s); const NOS = [2.2, 3.6, 4.9, 6.1, 7.2], HIRE = 8.1;
+const WIND3 = { lean: 6, nod: -4, aL: [-20, -10], aR: [-60, -130], lL: [-12, -4], lR: [14, 5], dip: 2 }, THROW3 = { lean: -10, nod: -10, aL: [-20, -10], aR: [110, 100], lL: [-12, -4], lR: [14, 5], dip: 2 };
+function ex3(u) {
+  // perfectionist: red-penning his resume, crumpling, restarting
+  deskSit(SITP, u); const DT = FY - 200; desk(300, 500, DT);
+  const cyc = (u % 2.2) / 2.2, crum = Math.sin(cl((cyc - .75) / .25) * Math.PI), balls = Math.floor(u / 2.2);
+  for (let i = 0; i < balls; i++) blob(80 + (i % 4) * 36 + rnd(i) * 10, FY - 18 - Math.floor(i / 4) * 30, 17, PAPER, 5);
+  const PP = mixP({ ...SITP, aR: [60 + 8 * Math.sin(u * 18), 100 + 6 * Math.sin(u * 15)] }, { ...SITP, aL: [60, 90], aR: [70, 110], nod: -6 }, crum);
+  rrect(350, DT - 8, 110, 8, 2, PAPER, 4); for (let i = 0; i < 4; i++) { c.fillStyle = REDC; c.fillRect(360 + 6 * i, DT - 20 - 2 * i, 60 * cl(cyc * 2 - i * .2), 4); }
+  const J = bold(PX, FY, PP, S); bar(J.aR[1], [J.aR[1][0] + 18, J.aR[1][1] + 26], 7, REDC);
+  if (crum > .1) blob(J.aR[1][0] - 6, J.aR[1][1], 22 * crum, PAPER, 5);
+  // action taker: sends application after application
+  for (let i = 0; i < NOS.length; i++) if (u > NOS[i] + .5) { c.save(); c.translate(830 + (i % 3) * 56, FY - 14 - Math.floor(i / 3) * 34); c.rotate((rnd(i) - .5) * .5); rrect(-30, -14, 60, 28, 3, PAPER, 4); c.strokeStyle = REDC; c.lineWidth = 5; c.beginPath(); c.moveTo(-10, -8); c.lineTo(10, 8); c.moveTo(10, -8); c.lineTo(-10, 8); c.stroke(); c.restore(); }
+  let P = THROW3; const cur = APPS.find((s) => u >= s && u < s + .7);
+  if (cur !== undefined) { const p = (u - cur) / .7; P = p < .55 ? mixP(THROW3, WIND3, ease(p / .55)) : mixP(WIND3, THROW3, ease((p - .55) / .2)); }
+  if (u > HIRE) P = mixP(mixP(THROW3, { ...POSE.stand, aR: [140, 160], aL: [-30, -20] }, ease((u - HIRE) / .4)), POSE.cheer, ease((u - HIRE - 1.1) / .4));
+  const J2 = bold(AX, FY, P, S);
+  APPS.forEach((s) => { const k = (u - s - .5) / .8; if (k <= 0 || k >= 1) return; const x = lerp(AX + 120, W + 80, k), y = lerp(FY - 380, FY - 700, k) + Math.sin(k * 6) * 20; c.save(); c.translate(x, y); c.rotate(-.3); c.fillStyle = '#000'; c.beginPath(); c.moveTo(42, 0); c.lineTo(-34, -22); c.lineTo(-22, 0); c.lineTo(-34, 22); c.closePath(); c.fill(); c.fillStyle = PAPER; c.beginPath(); c.moveTo(36, 0); c.lineTo(-28, -16); c.lineTo(-18, 0); c.lineTo(-28, 16); c.closePath(); c.fill(); c.restore(); });
+  NOS.forEach((s, i) => { const k = (u - s) / .5; if (k <= 0 || k >= 1) return; c.save(); c.translate(lerp(W + 40, 830 + (i % 3) * 56, k), lerp(FY - 600, FY - 14 - Math.floor(i / 3) * 34, k * k)); c.rotate(k * 6); rrect(-30, -14, 60, 28, 3, PAPER, 4); c.restore(); });
+  if (u > HIRE - .6) { const k = ease((u - HIRE + .6) / .6), x = lerp(W + 60, J2.aR[1][0], k), y = lerp(FY - 700, J2.aR[1][1], k), op = ease((u - HIRE - .2) / .5);
+    if (op < .5) { rrect(x - 40, y - 26, 80, 52, 4, PAPER, 5); c.strokeStyle = '#000'; c.lineWidth = 4; c.beginPath(); c.moveTo(x - 40, y - 26); c.lineTo(x, y + 4); c.lineTo(x + 40, y - 26); c.stroke(); }
+    else { const s = back((u - HIRE - .3) / .5); c.save(); c.translate(AX, FY - 780); c.scale(s, s); rrect(-140, -60, 280, 120, 14, PAPER, 8); c.restore(); } }
+  const n = APPS.filter((s) => u >= s).length;
+  return { at: `APPLIED: ${Math.round(47 * n / APPS.length)}`, pf: 'APPLIED: 0', ra: ['47 TRIES · 46 NOs', 'GOT HIRED'], rp: ['0 TRIES', 'RESUME "NOT READY"'], hired: u > HIRE ? ease((u - HIRE - .3) / .4) : 0 };
+}
+// ---------- EX4: LEARNING TO DRAW ----------
+const SK = []; for (let s = .7; s < 8.3; s += .66) SK.push(s);
+function face(x, y, r, q, i) { c.save(); c.strokeStyle = '#000'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); for (let a = 0; a <= 6.3; a += .3) { const rr = r * (1 + (1 - q) * .35 * Math.sin(a * 3 + i)); c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.stroke();
+  if (q > .25) { c.fillStyle = '#000'; c.beginPath(); c.arc(x - r * .35, y - r * .15 + (1 - q) * 4, 3, 0, 7); c.arc(x + r * .35, y - r * .15, 3, 0, 7); c.fill(); }
+  if (q > .45) { c.beginPath(); c.arc(x, y + r * .1, r * .45, .3, Math.PI - .3); c.stroke(); }
+  if (q > .7) { c.beginPath(); c.moveTo(x - r, y - r * .3); c.quadraticCurveTo(x - r * .5, y - r * 1.5, x + r, y - r * .4); c.stroke(); }
+  if (q > .85) { c.beginPath(); c.moveTo(x, y - r * .05); c.lineTo(x - 4, y + r * .15); c.lineTo(x + 3, y + r * .15); c.stroke(); } c.restore(); }
+function ex4(u) {
+  // perfectionist: erasing the same line
+  const BX = 420, BY = FY - 330; bar([BX, BY + 120], [BX - 30, FY], 9, CREAMD); bar([BX, BY + 120], [BX + 40, FY], 9, CREAMD);
+  c.save(); c.translate(BX, BY); c.rotate(.18); rrect(-80, -70, 160, 190, 4, PAPER); const ln = (u % 1.6) / 1.6, la = ln < .45 ? cl(ln / .35) : 1 - cl((ln - .5) / .45);
+  c.globalAlpha = Math.max(0, la); c.strokeStyle = '#000'; c.lineWidth = 4; c.beginPath(); c.moveTo(-50, 0); c.lineTo(-50 + 100 * cl(ln / .35), -10); c.stroke(); c.restore();
+  const er = ln > .5 ? Math.sin(u * 22) : 0, PP = { lean: -6, nod: -10, aL: [-8, -4], aR: [72 + 10 * er, 76 + 14 * er], lL: [-8, -3], lR: [8, 3], dip: 0 };
+  const J = bold(PX, FY, PP, S); const [hx, hy] = J.aR[1]; c.save(); c.translate(hx + 14, hy - 4); c.rotate(.4); rrect(-12, -22, 24, 44, 5, ln > .5 ? REDC : '#bbb', 5); c.restore();
+  // action taker: sketches pile up and get better
+  const EX = 900; bar([EX, FY - 420], [EX - 60, FY], 9, CREAMD); bar([EX, FY - 420], [EX + 60, FY], 9, CREAMD);
+  const n = SK.filter((s) => u >= s).length, q = cl(n / SK.length); rrect(EX - 85, FY - 450, 170, 200, 4, PAPER); face(EX, FY - 350, 52, q, n + 9);
+  const sk = Math.sin(u * 14), AP = { lean: -6, nod: -8, aL: [-8, -4], aR: [96 + 10 * sk, 130 + 14 * Math.cos(u * 11)], lL: [-10, -4], lR: [10, 4], dip: 0 };
+  bold(AX, FY, u > RES ? mixP(AP, { ...POSE.stand, aR: [40, 30], nod: 10, lean: 6 }, ease((u - RES) / .4)) : AP, S);
+  SK.forEach((s, i) => { const k = ease((u - s) / .4); if (k <= 0) return; const [gx, gy] = grid(i, 4, 610, 500, 92, 104, 14), x = lerp(EX - 85, gx, k), y = lerp(FY - 450, gy, k);
+    rrect(x, y, 92, 104, 3, PAPER, 5); face(x + 46, y + 56, 28, i / (SK.length - 1), i); });
+  return { at: `SKETCHES: ${Math.round(100 * n / SK.length)}`, pf: 'SKETCHES: 0', ra: ['100 SKETCHES', 'NOW HE CAN DRAW'], rp: ['1 LINE', 'ERASED 100 TIMES'] };
+}
+// ---------- composite ----------
+const EXS = [ex1, ex2, ex3, ex4], CAP = ['STARTING A CHANNEL', 'GETTING IN SHAPE', 'FINDING A JOB', 'LEARNING A SKILL'];
+function film(t) { const si = Math.min(3, Math.floor(t / SEG)), u = t - si * SEG;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); const R = EXS[si](u);
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  g.save(); g.filter = 'blur(22px)'; g.globalAlpha = .55; g.drawImage(buf, 0, 0); g.filter = 'blur(6px)'; g.globalAlpha = .35; g.drawImage(buf, 0, 0); g.restore();
+  g.drawImage(buf, 0, 0);
+  const fl = g.createLinearGradient(0, 0, W, 0); fl.addColorStop(0, 'rgba(255,255,255,0)'); fl.addColorStop(.5, 'rgba(255,255,255,.10)'); fl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = fl; g.fillRect(0, FY + 4, W, 2);
+  const a0 = cl(u / .25);
+  ltext(`EXAMPLE ${si + 1}`, W / 2, 240, 32, 'rgba(255,255,255,.6)', 700, a0, 'center', 4, 10); ltext(CAP[si], W / 2, 305, 54, '#fff', 700, a0, 'center', 8, 6);
+  ltext('ACTION TAKER', AX + 40, 935, 32, '#fff', 700, a0, 'center', 6, 9); ltext('PERFECTIONIST', PX, 935, 32, '#fff', 700, a0, 'center', 6, 9);
+  if (R.hired) ltext('HIRED', AX, FY - 780, 64, '#111', 700, R.hired, 'center', 0, 10);
+  // live counters, then RESULT
+  const r = ease((u - RES) / .35);
+  ltext(R.at, AX + 40, 1660, 30, 'rgba(255,255,255,.8)', 700, (1 - r) * a0, 'center', 4, 4); ltext(R.pf, PX, 1660, 30, 'rgba(255,255,255,.8)', 700, (1 - r) * a0, 'center', 4, 4);
+  if (r > 0) { const s = .9 + .1 * back(r);
+    g.save(); g.globalAlpha = r; g.translate(W / 2, 1640); g.scale(s, s); g.fillStyle = '#fff'; g.shadowColor = 'rgba(255,255,255,.8)'; g.shadowBlur = 24; g.beginPath(); g.roundRect(-110, -30, 220, 60, 30); g.fill(); g.restore();
+    ltext('RESULT', W / 2, 1641, 34, '#000', 700, r, 'center', 0, 10);
+    g.save(); g.globalAlpha = r; g.strokeStyle = '#fff'; g.lineWidth = 4; g.shadowColor = '#fff'; g.shadowBlur = 20; g.beginPath(); g.roundRect(AX + 40 - 240, 1695, 480, 145, 18); g.stroke(); g.restore();
+    ltext(R.ra[0], AX + 40, 1742, 32, '#fff', 700, r, 'center', 14, 3); ltext(R.ra[1], AX + 40, 1795, 32, '#fff', 700, r, 'center', 14, 3);
+    ltext(R.rp[0], PX, 1742, 32, '#ff5a50', 700, r, 'center', 8, 2); ltext(R.rp[1], PX, 1795, 26, '#ff5a50', 700, r, 'center', 8, 2); }
+}
+// ---------- sound (SFX only) ----------
+const cs = (i, u, k, x) => cue(i * SEG + u, k, x);
+for (let i = 0; i < 4; i++) { cs(i, .02, 'swish'); cs(i, RES + .05, 'thump'); cs(i, RES + .1, 'stamp'); }
+// 1
+POSTS1.forEach((s) => { cs(0, s, 'click'); cs(0, s + .05, 'swish'); cs(0, s + .45, 'pop'); }); for (let u = .2; u < 11; u += 2.6) { cs(0, u, 'typing', { d: 2 }); cs(0, u + 2.2, 'breath'); }
+// 2
+for (let u = .5; u < RES; u += 1) cs(1, u, 'clank'); for (let k = 1; k < 5; k++) cs(1, k * 1.8, 'block', { n: k }); for (let u = .9; u < 11; u += 1.5) cs(1, u, 'yank');
+// 3
+APPS.forEach((s) => cs(2, s + .5, 'swish')); NOS.forEach((s) => cs(2, s + .5, 'tick', { n: 2 })); for (let u = .1; u < 11; u += 2.2) { cs(2, u, 'stroke', { n: 2 }); cs(2, u + 1.75, 'crack'); } cs(2, HIRE, 'pop'); cs(2, HIRE + .35, 'stamp');
+// 4
+SK.forEach((s) => { cs(3, s - .3, 'stroke', { n: 1 }); cs(3, s, 'swish'); }); for (let u = .1; u < 11; u += 1.6) for (let j = 0; j < 2; j++) cs(3, u + .85 + j * .35, 'sand');
+
+// ---------- film look ----------
+const grain = document.createElement('canvas'); grain.width = grain.height = 256; { const gc = grain.getContext('2d'), id = gc.createImageData(256, 256); for (let i = 0; i < id.data.length; i += 4) { const v = rnd(i * .37) * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 14; } gc.putImageData(id, 0, 0); }
+function filmLook(t) { const k = Math.floor(t * 24); g.save(); g.globalCompositeOperation = 'overlay'; for (let y = -256; y < H; y += 256) for (let x = -256; x < W; x += 256) g.drawImage(grain, x + (rnd(k) * 256 | 0), y + (rnd(k + 1) * 256 | 0)); g.restore();
+  const v = g.createRadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1250); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = v; g.fillRect(0, 0, W, H); }
+
+
+window.EV = { total: TOTAL, scene: TOTAL, cues: EV.sort((a, b) => a.t - b.t) };
+window.render = function (t) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#050507'; g.fillRect(0, 0, W, H);
+  g.save(); film(t); g.restore();
+  filmLook(t);
+};
+Promise.all([document.fonts.load('500 40px P'), document.fonts.load('700 40px P'), document.fonts.load('400 40px P')]).then(() => { window.render(0); window.READY = true; });
+</script></body></html>

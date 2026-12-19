@@ -54,3 +54,4 @@ Code name **CLASH** = build the next episode below that isn't DONE (`CLASH <n>` 
 | C1 | Day One vs One Day (seed to tree vs red tear-off calendar) · Focus vs Phone (archer vs red phone) · Consistency vs Intensity (tapping splits boulder vs red sledgehammer, collapses) · Saver vs Spender (coin jar sprouts vs red shopping bag, empty pockets) | DONE — `clash/ep02_four_clashes` |
 
 These four are used; pick other clashes from the list for the next compilation.
+| C2 | Action Taker vs Perfectionist, 4 relatable examples (channel · gym · job hunt · drawing), each ends on a RESULT card | DONE — `clash/ep03_action_taker_4_examples` |
