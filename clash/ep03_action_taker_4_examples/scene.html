@@ -238,7 +238,7 @@ function film(t) { const si = Math.min(3, Math.floor(t / SEG)), u = t - si * SEG
   g.drawImage(buf, 0, 0);
   const fl = g.createLinearGradient(0, 0, W, 0); fl.addColorStop(0, 'rgba(255,255,255,0)'); fl.addColorStop(.5, 'rgba(255,255,255,.10)'); fl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = fl; g.fillRect(0, FY + 4, W, 2);
   const a0 = cl(u / .25);
-  ltext(`EXAMPLE ${si + 1}`, W / 2, 240, 32, 'rgba(255,255,255,.6)', 700, a0, 'center', 4, 10); ltext(CAP[si], W / 2, 305, 54, '#fff', 700, a0, 'center', 8, 6);
+  ltext(CAP[si], W / 2, 280, 54, '#fff', 700, a0, 'center', 8, 6);
   ltext('ACTION TAKER', AX + 40, 935, 32, '#fff', 700, a0, 'center', 6, 9); ltext('PERFECTIONIST', PX, 935, 32, '#fff', 700, a0, 'center', 6, 9);
   if (R.hired) ltext('HIRED', AX, FY - 780, 64, '#111', 700, R.hired, 'center', 0, 10);
   // live counters, then RESULT
