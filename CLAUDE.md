@@ -7,3 +7,4 @@
   Read `out/trait_shorts_playbook.md` for each format and its episode list. A code name alone = pick the next unused episode; code name + idea = build that one.
 - **LONE LIGHT** — next cinematic "one lonely figure" short (or `LONE LIGHT <n>`). Read `lonelight/LONELIGHT.md` first: style, story list, build steps.
 - **BRO** — next "YOU & BRO" cinematic friendship short (or `BRO <n>`). Read `bro/BRO.md` first: style, story list, build steps.
+- **CLASH** — next "X vs Y" glowing stick-figure loop (or `CLASH <n>`). Read `clash/CLASH.md` first: style, episode list, build steps. SFX only.
