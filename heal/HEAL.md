@@ -1,0 +1,29 @@
+# HEAL — breakup-lesson shorts (Healer vs Holder)
+
+Code name `HEAL` (next story) or `HEAL <n>`. Niche: lessons about breaking up and moving on.
+Our OWN characters and stories. The user's reference clip is only a quality bar (2.5D shading, depth, moody light, camera moves). Never reuse its characters, suits, briefcases, signposts or story.
+
+## Style
+- Vertical 1080x1920, 45 s, sound effects only (no music, no ambience bed, no tonal cues).
+- 2.5D world drawn in 2D with a camera transform (`cam(z, x, y)`): wide shot, two-shot, close-ups, slow pushes.
+- Characters: `pal()`. Big shaded round head with a real face (eyes, brows, mouth, tears, blush), hoodie torso with hood, pocket and strings, tube limbs with black outline, ball hands, sneakers. HOLDER = blue-grey hoodie + beanie. HEALER = tan hoodie + brown hair.
+- Red = everything tied to the ex (texts, photo frame, hoodie). Warm gold light = healing.
+- Captions: DAY n stamps, short white lines, end on a white line + a gold line.
+
+## Stories
+| # | Title | Status |
+|---|---|---|
+| 1 | Two Rooms (cut-away apartment in the rain; DAY 1 both cry → DAY 7 delete chat vs reread → DAY 30 box up their hoodie vs hug it → DAY 180 sunny room vs mess → DAY 365 he walks out the door; "They both got hurt. Only one chose to heal.") | DONE `out/heal_ep01_two_rooms.mp4` |
+| 2 | Scar vs Wound | |
+| 3 | Let Go vs Hold On ("Some people are lessons, not lifetimes") | |
+| 4 | Self-Respect vs Begging | |
+| 5 | Recovery vs Rebound | |
+| 6 | Closure vs Contact | |
+| 7 | Glow-Up vs Revenge | |
+| 8 | Alone vs Lonely | |
+| 9 | Missing Them vs Missing the Feeling | |
+| 10 | The Lesson vs The Loss | |
+Every episode gets a NEW setting (the apartment is used).
+
+## Build
+`TMPDIR=<scratch> bash lifelessons/build_ll.sh heal/<dir> heal_<nn>_<slug> 1350`, then ffprobe, run a dip scan, and re-encode at crf 21 if over 90 MB.
