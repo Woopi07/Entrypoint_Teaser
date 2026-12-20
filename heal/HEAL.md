@@ -14,6 +14,7 @@ Our OWN characters and stories. The user's reference clip is only a quality bar 
 | # | Title | Status |
 |---|---|---|
 | 1 | Two Rooms (cut-away apartment in the rain; DAY 1 both cry → DAY 7 delete chat vs reread → DAY 30 box up their hoodie vs hug it → DAY 180 sunny room vs mess → DAY 365 he walks out the door; "They both got hurt. Only one chose to heal.") | DONE `out/heal_ep01_two_rooms.mp4` |
+| 1b | Healer vs Holder, 4 examples (split panels; 2 AM text vs phone down · their story: rewatch vs mute & run · our song: replay vs skip · friends invite: stay in vs say yes; each ends on RESULT; "Same pain. Different choices.") | DONE `out/heal_ep02_four_examples.mp4` |
 | 2 | Scar vs Wound | |
 | 3 | Let Go vs Hold On ("Some people are lessons, not lifetimes") | |
 | 4 | Self-Respect vs Begging | |
