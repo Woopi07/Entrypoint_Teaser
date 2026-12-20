@@ -17,7 +17,7 @@ Our OWN characters and stories. The user's reference clip is only a quality bar 
 | 1b | Healer vs Holder, 4 examples (split panels; 2 AM text vs phone down · their story: rewatch vs mute & run · our song: replay vs skip · friends invite: stay in vs say yes; each ends on RESULT; "Same pain. Different choices.") | DONE `out/heal_ep02_four_examples.mp4` |
 | 2 | Scar vs Wound | |
 | 3 | Let Go vs Hold On ("Some people are lessons, not lifetimes") | |
-| 4 | Self-Respect vs Begging | |
+| 4 | Self-Respect vs Begging (master style: two terracotta doors; left knocks, kneels, slides MESSAGES 47 under the door and slumps; right knocks once, "i deserve better.", walks away up stairs that build under him, STEPS 12; 15 s, no result/end card) | DONE `out/heal_ep03_self_respect_vs_begging.mp4` |
 | 5 | Recovery vs Rebound | |
 | 6 | Closure vs Contact | |
 | 7 | Glow-Up vs Revenge | |
@@ -28,3 +28,5 @@ Every episode gets a NEW setting (the apartment is used).
 
 ## Build
 `TMPDIR=<scratch> bash lifelessons/build_ll.sh heal/<dir> heal_<nn>_<slug> 1350`, then ffprobe, run a dip scan, and re-encode at crf 21 if over 90 MB.
+
+From #4 on: use the master style in `STYLE_GUIDE.md` (white faceless pill stickman, charcoal glossy floor, title + labels + counters, speech bubbles, no RESULT, no end message).
