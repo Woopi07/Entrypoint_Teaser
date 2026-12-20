@@ -18,6 +18,7 @@ Our OWN characters and stories. The user's reference clip is only a quality bar 
 | 2 | Scar vs Wound | |
 | 3 | Let Go vs Hold On ("Some people are lessons, not lifetimes") | |
 | 4 | Self-Respect vs Begging (master style: two terracotta doors; left knocks, kneels, slides MESSAGES 47 under the door and slumps; right knocks once, "i deserve better.", walks away up stairs that build under him, STEPS 12; 15 s, no result/end card) | DONE `out/heal_ep03_self_respect_vs_begging.mp4` |
+| 4b | Self-Respect vs Begging, 4 examples with a divider line (door · texts vs gym · they walk away · gifts vs books; terracotta = the ex) | DONE `out/heal_ep04_self_respect_4_examples.mp4` |
 | 5 | Recovery vs Rebound | |
 | 6 | Closure vs Contact | |
 | 7 | Glow-Up vs Revenge | |
