@@ -159,7 +159,7 @@ function ex1(u) { clipL(); const nr = count(RST, u), last = nr ? RST[nr - 1] : 0
   const J = bold(150, FY, mixP(mixP(REACHUP(Math.abs(Math.sin(u * 11))), PHON(Math.sin(u * 30) * 8), w), TIREDR, end), S); if (w > .6 && end < .1) phone(J); c.restore();
   clipR(); const n = cl(Math.floor((u - .6) / .31) + 1, 0, 30); if (n > 4) { c.save(); const rg = c.createRadialGradient(690, FY - 340, 0, 690, FY - 340, 330); rg.addColorStop(0, `rgba(255,220,130,${.4 * n / 30})`); rg.addColorStop(1, 'rgba(255,220,130,0)'); c.fillStyle = rg; c.fillRect(540, FY - 680, 540, 680); c.restore(); }
   calendar(580, n, true); bold(930, FY, mixP(flipP(REACHUP(Math.abs(Math.sin(u * 10)))), TALL, e2(10, 10.5, u)), S); c.restore();
-  return { title: 'WHO KEEPS THE STREAK?', L: ['CONTACT', `RESTARTS ${nr}`], R: ['CLOSURE', `DAY ${n}`],
+  return { L: ['CONTACT', `RESTARTS ${nr}`], R: ['CLOSURE', `DAY ${n}`],
     bub: () => { bubbleW('just one text.', 145, 1085, bw(1.4, 3.0, u), 0); bubbleW('hey stranger...', 145, 1085, bw(4.8, 6.4, u), 0); bubbleW('day one. again.', 145, 1085, bw(8.8, 11.2, u), 0);
       bubbleW('no reply needed.', 912, 1085, bw(1.8, 4.2, u), 0); bubbleW('i feel lighter.', 930, 1085, bw(6.4, 9.0, u), 0); } }; }
 // ---------- EX2: THE ROPE ----------
@@ -177,7 +177,7 @@ function ex2(u) { const TG = range(.9, 9.5, .62), nt = count(TG, u); clipL(); co
     c.translate(x, y); c.rotate(.2 + Math.sin(u * 1.7) * .15); c.strokeStyle = CREAM2; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 74); for (let i = 1; i < 6; i++) c.lineTo(Math.sin(u * 5 + i) * 12, 74 + i * 20); c.stroke(); for (let i = 1; i < 6; i += 2) box2(Math.sin(u * 5 + i) * 12 - 11, 70 + i * 20, 22, 9, SAGE, 3, 3);
     c.lineJoin = 'round'; const K = [[0, -74], [54, -10], [0, 74], [-54, -10]]; c.beginPath(); K.forEach((q, i) => (i ? c.lineTo(...q) : c.moveTo(...q))); c.closePath(); c.fillStyle = TEAL; c.fill(); c.fillStyle = GOLD; c.beginPath(); c.moveTo(0, -74); c.lineTo(54, -10); c.lineTo(0, -10); c.fill(); c.beginPath(); c.moveTo(0, 74); c.lineTo(-54, -10); c.lineTo(0, -10); c.fill();
     c.strokeStyle = '#000'; c.lineWidth = 7; c.beginPath(); K.forEach((q, i) => (i ? c.lineTo(...q) : c.moveTo(...q))); c.closePath(); c.stroke(); c.restore(); } c.restore();
-  return { title: 'WHO IS FREE?', L: ['CONTACT', `PULLS ${nt}`], R: ['CLOSURE', `METERS UP ${Math.round(80 * h)}`],
+  return { L: ['CONTACT', `PULLS ${nt}`], R: ['CLOSURE', `METERS UP ${Math.round(80 * h)}`],
     bub: () => { bubbleW("don't let go!", 390, 1085, bw(1.0, 3.0, u), 20); bubbleW('we can fix this!', 360, 1085, bw(4.6, 6.8, u), 20); bubbleW('...it was already over.', 300, 1210, bw(10.0, 11.25, u), 90);
       bubbleW('okay. go.', 790, 1085, bw(1.4, 3.0, u), 0); bubbleW('my hands were full.', 740, 1085, bw(6.4, 9.2, u), 40); } }; }
 // ---------- EX3: THE PHOTOS ON THE WINDOW ----------
@@ -193,7 +193,7 @@ function ex3(u) { const T3 = range(1.0, 9.6, .74); clipL(); const n = count(T3, 
   clipR(); const m = count(T3, u), RX = 580; windowV(RX, m / 12, u); for (let i = m; i < 12; i++) photo(...ppos(RX, i), (rnd(i + 20) - .5) * .2);
   const k2 = Math.abs(Math.sin((u - 1) / .74 * Math.PI)); bold(930, FY, mixP(flipP(REACHUP(k2)), TALL, e2(9.8, 10.4, u)), S);
   T3.forEach((s, i) => { const q = (u - s) / .4; if (q > 0 && q < 1) { const [a, b] = ppos(RX, i); photo(lerp(a, 690, q), lerp(b, FY - 90, q * q), q * 2, 1 - .2 * q); } }); box2(620, FY - 110, 140, 110, '#b98a5c', 5, 4); c.fillStyle = 'rgba(0,0,0,.15)'; c.fillRect(682, FY - 110, 16, 110); const ld = e2(9.9, 10.3, u); if (ld > 0) box2(612, FY - 130 - 60 * (1 - ld), 156, 24, '#cfa06e', 5, 4); c.restore();
-  return { title: 'WHO LETS THE LIGHT IN?', L: ['CONTACT', `PHOTOS KEPT ${n}`], R: ['CLOSURE', `PHOTOS PACKED ${m}`],
+  return { L: ['CONTACT', `PHOTOS KEPT ${n}`], R: ['CLOSURE', `PHOTOS PACKED ${m}`],
     bub: () => { bubbleW('not this one...', 145, 1085, bw(1.4, 3.4, u), -10); bubbleW('we looked happy.', 158, 1085, bw(5.0, 7.4, u), -20); bubbleW("it's so dark.", 145, 1085, bw(9.8, 11.25, u), 0);
       bubbleW('thank you.', 940, 1085, bw(1.8, 3.8, u), 0); bubbleW('and goodbye.', 935, 1085, bw(5.6, 7.8, u), 0); bubbleW('oh. morning.', 935, 1085, bw(9.9, 11.25, u), 0); } }; }
 // ---------- EX4: THE DEAD FIRE ----------
@@ -211,7 +211,7 @@ function ex4(u) { const MT = range(.9, 9.6, .64), nm = count(MT, u), end = e2(9.
   clipR(); snow(545, u, 60); const LT = range(1.0, 7.6, .8), nl = count(LT, u - .35), f = .15 * e2(3.0, 3.5, u) + .95 * e2(3.2, 9.0, u); logs(720, nl, WOOD); flame(720, FY - 20 - Math.floor(Math.max(0, nl - 1) / 3) * 12, f, u);
   const sit = e2(8.0, 8.7, u); if (sit > 0) box2(905, FY - 72 * sit, 90, 72 * sit, WOOD, 5, 8); const cur = LT.find((s) => u >= s - .3 && u < s + .4), k = cur === undefined ? 0 : Math.sin(cl((u - cur + .3) / .7) * Math.PI); bold(935, FY, mixP(mixP(flipP(STAND), flipP(REACHR(0)), k), { ...flipP(SITR), nod: 0, lean: 4, aL: [-70, -100], aR: [-66, -96] }, sit), S);
   LT.forEach((s, i) => { const q2 = (u - s) / .35; if (q2 > 0 && q2 < 1) { c.save(); c.translate(lerp(820, 720 + (i % 3 - 1) * 44, q2), lerp(FY - 230, FY - 20 - Math.floor(i / 3) * 24, q2 * q2)); c.rotate(q2 * 2); box2(-44, -11, 88, 22, WOOD, 4, 11); c.restore(); } }); c.restore();
-  return { title: 'WHO FINDS WARMTH?', L: ['CONTACT', `MATCHES ${nm}`], R: ['CLOSURE', `LOGS ${nl}`],
+  return { L: ['CONTACT', `MATCHES ${nm}`], R: ['CLOSURE', `LOGS ${nl}`],
     bub: () => { bubbleW("it'll spark again.", 210, 1120, bw(1.2, 3.4, u), 0); bubbleW('it used to burn!', 210, 1120, bw(5.0, 7.2, u), 0); bubbleW("...it's just ash.", 220, 1140, bw(10.0, 11.25, u), 0);
       bubbleW('that fire is out.', 880, 1085, bw(1.4, 3.6, u), 40); bubbleW("i'll build my own.", 880, 1085, bw(5.0, 7.4, u), 40); bubbleW('warm.', 930, 1140, bw(9.2, 11.25, u), 0); } }; }
 // ---------- composite ----------
@@ -226,9 +226,9 @@ function film(t) { const si = Math.min(3, Math.floor(t / SEG)), u = t - si * SEG
   const dv = g.createLinearGradient(0, 440, 0, FY + 120); dv.addColorStop(0, 'rgba(255,255,255,0)'); dv.addColorStop(.12, 'rgba(255,255,255,.55)'); dv.addColorStop(.88, 'rgba(255,255,255,.55)'); dv.addColorStop(1, 'rgba(255,255,255,0)');
   g.save(); g.shadowColor = 'rgba(255,255,255,.8)'; g.shadowBlur = 14; g.fillStyle = dv; g.fillRect(538, 440, 4, FY + 120 - 440); g.restore();
   g.save(); g.filter = 'blur(10px)'; g.globalAlpha = .25; g.drawImage(buf, 0, 0); g.restore(); g.drawImage(buf, 0, 0);
-  const a = e2(0, .25, u); ltext(R.title, W / 2, 235, R.title.length > 22 ? 48 : 56, 'rgba(255,255,255,.92)', 700, a, 'center', 18, 4);
-  ltext(R.L[0], 270, 330, 30, 'rgba(200,200,206,.75)', 700, a, 'center', 6, 8); ltext(R.R[0], 810, 330, 30, '#fff', 700, a, 'center', 10, 8);
-  ltext(R.L[1], 270, 385, 38, 'rgba(160,160,168,.7)', 700, a, 'center', 4, 5); ltext(R.R[1], 810, 385, 38, '#fff', 700, a, 'center', 16, 5);
+  const a = e2(0, .25, u); 
+  ltext(R.L[0], 270, 262, 46, 'rgba(200,200,206,.75)', 700, a, 'center', 6, 8); ltext(R.R[0], 810, 262, 46, '#fff', 700, a, 'center', 10, 8);
+  ltext(R.L[1], 270, 332, 40, 'rgba(160,160,168,.7)', 700, a, 'center', 4, 5); ltext(R.R[1], 810, 332, 40, '#fff', 700, a, 'center', 16, 5);
   R.bub(); if (u < .12) { g.fillStyle = `rgba(0,0,0,${1 - u / .12})`; g.fillRect(0, 0, W, H); } }
 // ---------- sound (SFX only, no bells or notes) ----------
 const cs = (i, u, k, x) => cue(i * SEG + u, k, x), all = (i, T, k, x, o = 0) => T.forEach((s) => cs(i, s + o, k, x));
