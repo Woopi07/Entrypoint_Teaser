@@ -22,7 +22,7 @@ Our OWN characters and stories. The user's reference clip is only a quality bar 
 | 5 | Recovery vs Rebound | DONE — 4 examples, master style + divider (heal/ep05_recovery_vs_rebound, out/heal_ep05_recovery_vs_rebound_4_examples.mp4) |
 | 6 | Closure vs Contact | DONE — 4 examples: no-contact calendar, calls vs block, one last talk, unsent letter (heal/ep06_closure_vs_contact, out/heal_ep06_closure_vs_contact_4_examples.mp4) |
 | 7 | Glow-Up vs Revenge | DONE — 4 examples: gym vs selfies, room vs darts, running vs walk-bys, saving vs spending (heal/ep07_glow_up_vs_revenge, out/heal_ep07_glow_up_vs_revenge_4_examples.mp4) |
-| 8 | Alone vs Lonely | |
+| 8 | Alone vs Lonely | DONE, COLOUR version — 4 examples: dinner, Saturday night, trip, rain (heal/ep08_alone_vs_lonely, out/heal_ep08_alone_vs_lonely_4_examples.mp4) |
 | 9 | Missing Them vs Missing the Feeling | |
 | 10 | The Lesson vs The Loss | |
 Every episode gets a NEW setting (the apartment is used).
@@ -33,3 +33,5 @@ Every episode gets a NEW setting (the apartment is used).
 From #4 on: use the master style in `STYLE_GUIDE.md` (white faceless pill stickman, charcoal glossy floor, large labels + counters, speech bubbles, no title question from #6 on, no RESULT, no end message).
 
 All 4 examples must show the two traits literally (e.g. contacting the ex vs closing the chapter), not loose metaphors.
+
+#8 is a colour trial the user asked for: full-colour background per side (cool left, bright right), outlined labels, yellow winner label, same white stickman. Reuse its engine if the user wants more colour episodes.
