@@ -20,7 +20,7 @@ Our OWN characters and stories. The user's reference clip is only a quality bar 
 | 4 | Self-Respect vs Begging (master style: two terracotta doors; left knocks, kneels, slides MESSAGES 47 under the door and slumps; right knocks once, "i deserve better.", walks away up stairs that build under him, STEPS 12; 15 s, no result/end card) | DONE `out/heal_ep03_self_respect_vs_begging.mp4` |
 | 4b | Self-Respect vs Begging, 4 examples with a divider line (door · texts vs gym · they walk away · gifts vs books; terracotta = the ex) | DONE `out/heal_ep04_self_respect_4_examples.mp4` |
 | 5 | Recovery vs Rebound | DONE — 4 examples, master style + divider (heal/ep05_recovery_vs_rebound, out/heal_ep05_recovery_vs_rebound_4_examples.mp4) |
-| 6 | Closure vs Contact | |
+| 6 | Closure vs Contact | DONE — 4 examples: no-contact calendar, rope/kite, photos on window, dead fire (heal/ep06_closure_vs_contact, out/heal_ep06_closure_vs_contact_4_examples.mp4) |
 | 7 | Glow-Up vs Revenge | |
 | 8 | Alone vs Lonely | |
 | 9 | Missing Them vs Missing the Feeling | |

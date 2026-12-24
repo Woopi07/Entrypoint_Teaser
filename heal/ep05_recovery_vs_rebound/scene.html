@@ -233,9 +233,9 @@ function film(t) { const si = Math.min(3, Math.floor(t / SEG)), u = t - si * SEG
 const cs = (i, u, k, x) => cue(i * SEG + u, k, x);
 for (let i = 0; i < 4; i++) cs(i, .02, 'whoosh');
 [1.4, 3.0, 4.6, 6.0, 7.4, 8.8].forEach((s) => cs(0, s, 'crack')); for (let s = 1.0; s < 9.4; s += .75) cs(0, s + .2, 'grab'); cs(0, 9.6, 'crack'); cs(0, 10.0, 'thud');
-for (let s = 1.4; s < 9.6; s += 1.35) cs(0, s, 'chime', { n: Math.round((s - 1.4) / 1.35) % 5 }); [1.2, 4.4, 10.0, 1.6, 6.2, 9.8].forEach((s) => cs(0, s, 'pop'));
+for (let s = 1.4; s < 9.6; s += 1.35) cs(0, s, 'stamp'); [1.2, 4.4, 10.0, 1.6, 6.2, 9.8].forEach((s) => cs(0, s, 'pop'));
 for (let s = .5, i = 0; s < 9.8; s += .18, i++) if (i % 2 === 0) cs(1, s, 'swish'); for (let s = 1.4; s < 10; s += .78) cs(1, s + .35, 'slide'); cs(1, 1.0, 'typing', { d: 8.8 }); [1.0, 3.6, 6.6, 10.0, 2.0, 6.0].forEach((s) => cs(1, s, 'pop'));
-for (let i = 0; i < 7; i++) { cs(2, .3 + i * 1.45, 'steps', { d: .3 }); cs(2, .3 + i * 1.45 + .3, 'creak'); } for (let s = 0; s < 9.6; s += 2.618) cs(2, s + .5, 'drip'); for (let i = 1; i < 8; i++) cs(2, i * 1.3, 'grow', { n: i % 4 }); [1.0, 3.3, 5.4, 7.9, 10.0, 1.6, 6.0].forEach((s) => cs(2, s, 'pop')); cs(2, 9.4, 'chime', { n: 2 });
+for (let i = 0; i < 7; i++) { cs(2, .3 + i * 1.45, 'steps', { d: .3 }); cs(2, .3 + i * 1.45 + .3, 'creak'); } for (let s = 0; s < 9.6; s += 2.618) cs(2, s + .5, 'drip'); for (let i = 1; i < 8; i++) cs(2, i * 1.3, 'grow', { n: i % 4 }); [1.0, 3.3, 5.4, 7.9, 10.0, 1.6, 6.0].forEach((s) => cs(2, s, 'pop')); cs(2, 9.4, 'pop');
 for (let s = .6; s < 9.4; s += 1.15) cs(3, s, 'burst'); cs(3, 9.8, 'thud'); for (let s = 1.0; s < 10.6; s += 1.4) cs(3, s, 'breath'); [1.0, 4.6, 10.0, 1.2, 5.6].forEach((s) => cs(3, s, 'pop'));
 
 // ---------- film look ----------
