@@ -23,7 +23,7 @@ Our OWN characters and stories. The user's reference clip is only a quality bar 
 | 6 | Closure vs Contact | DONE — 4 examples: no-contact calendar, calls vs block, one last talk, unsent letter (heal/ep06_closure_vs_contact, out/heal_ep06_closure_vs_contact_4_examples.mp4) |
 | 7 | Glow-Up vs Revenge | DONE — 4 examples: gym vs selfies, room vs darts, running vs walk-bys, saving vs spending (heal/ep07_glow_up_vs_revenge, out/heal_ep07_glow_up_vs_revenge_4_examples.mp4) |
 | 8 | Alone vs Lonely | DONE, COLOUR version — 4 examples: dinner, Saturday night, trip, rain (heal/ep08_alone_vs_lonely, out/heal_ep08_alone_vs_lonely_4_examples.mp4) |
-| 9 | Missing Them vs Missing the Feeling | |
+| 9 | Missing Them vs Missing the Feeling | DONE, COLOUR — hug, dance, carnival, story (heal/ep09_missing_them_vs_the_feeling, out/heal_ep09_missing_them_vs_the_feeling_4_examples.mp4) |
 | 10 | The Lesson vs The Loss | |
 Every episode gets a NEW setting (the apartment is used).
 
@@ -34,4 +34,4 @@ From #4 on: use the master style in `STYLE_GUIDE.md` (white faceless pill stickm
 
 All 4 examples must show the two traits literally (e.g. contacting the ex vs closing the chapter), not loose metaphors.
 
-#8 is a colour trial the user asked for: full-colour background per side (cool left, bright right), outlined labels, yellow winner label, same white stickman. Reuse its engine if the user wants more colour episodes.
+#8 is a colour trial the user asked for: full-colour background per side (cool left, bright right), outlined labels, yellow winner label, same white stickman. #9 continued in colour; keep HEAL in colour unless the user says otherwise (reuse the #9 scene).
