@@ -21,7 +21,7 @@ Our OWN characters and stories. The user's reference clip is only a quality bar 
 | 4b | Self-Respect vs Begging, 4 examples with a divider line (door · texts vs gym · they walk away · gifts vs books; terracotta = the ex) | DONE `out/heal_ep04_self_respect_4_examples.mp4` |
 | 5 | Recovery vs Rebound | DONE — 4 examples, master style + divider (heal/ep05_recovery_vs_rebound, out/heal_ep05_recovery_vs_rebound_4_examples.mp4) |
 | 6 | Closure vs Contact | DONE — 4 examples: no-contact calendar, calls vs block, one last talk, unsent letter (heal/ep06_closure_vs_contact, out/heal_ep06_closure_vs_contact_4_examples.mp4) |
-| 7 | Glow-Up vs Revenge | |
+| 7 | Glow-Up vs Revenge | DONE — 4 examples: gym vs selfies, room vs darts, running vs walk-bys, saving vs spending (heal/ep07_glow_up_vs_revenge, out/heal_ep07_glow_up_vs_revenge_4_examples.mp4) |
 | 8 | Alone vs Lonely | |
 | 9 | Missing Them vs Missing the Feeling | |
 | 10 | The Lesson vs The Loss | |
