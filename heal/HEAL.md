@@ -30,7 +30,7 @@ Every episode gets a NEW setting (the apartment is used).
 ## Build
 `TMPDIR=<scratch> bash lifelessons/build_ll.sh heal/<dir> heal_<nn>_<slug> 1350`, then ffprobe, run a dip scan, and re-encode at crf 21 if over 90 MB.
 
-From #4 on: use the master style in `STYLE_GUIDE.md` (white faceless pill stickman, charcoal glossy floor, large labels + counters, speech bubbles, no title question from #6 on, no RESULT, no end message).
+From #4 on: use the master style in `STYLE_GUIDE.md` (white faceless pill stickman, charcoal glossy floor, large labels + counters, speech bubbles, no title question from #6 on, no counters from #8 on (short difference line under each label instead), no RESULT, no end message).
 
 All 4 examples must show the two traits literally (e.g. contacting the ex vs closing the chapter), not loose metaphors.
 

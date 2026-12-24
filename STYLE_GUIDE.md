@@ -14,12 +14,12 @@ STICKMAN (the same character in every video)
 - Two characters side by side: the "bad habit" one on the LEFT, the "good habit" one on the RIGHT. Same design; they differ only in pose and what they do.
 
 TEXT
-- NO title question at the top. The two trait labels are the headline: large, bold, wide, letter-spaced caps (Poppins/Montserrat ExtraBold) with a soft glow, counters right below.
-- Under it, two small trait labels (e.g. PERFECTIONIST left, ACTION TAKER right), each with a live counter below it ("POTS 0", "POTS 5"). The winning side is bright white, the losing side dimmed grey.
+- NO title question at the top. The two trait labels are the headline: large, bold, wide, letter-spaced caps (Poppins/Montserrat ExtraBold) with a soft glow.
+- NO counters or numbers. Under each label, one short plain line (2-4 words) says what the difference is in that example (e.g. LONELY "Waits for someone" / ALONE "Treats themselves"). The winning side is bright, the losing side dimmed.
 - Small white rounded speech bubbles with black text for inner thoughts ("ugly. next.", "almost...", "not perfect.").
 
 STORY RULES
-- One simple, relatable task done side by side. The difference in results must be VISIBLE (the counter climbs, a shelf fills up), not explained.
+- One simple, relatable task done side by side. The difference in results must be VISIBLE (a shelf fills up, a room changes); the short line under the label names it.
 - Seamless loop feel. NO "RESULT" card and NO closing message or end text. The video just ends or loops.
 - Original analogy every time; never copy a specific existing video.
 - Generic hashtags: #discipline #motivation #inspiration #mindset #consistency #selfimprovement #lifelessons #growth #success #foryou #fyp #viral
@@ -30,8 +30,8 @@ STORY RULES
 Make a vertical 1080x1920 stickman short, [LENGTH, e.g. 15 s / 45 s], sound effects only, no music, no voice.
 
 TOPIC: [LEFT TRAIT] vs [RIGHT TRAIT]   (e.g. Holder vs Healer, Spender vs Saver)
-NO title or question at the top; only the two trait labels and their counters.
-COUNTER under each label: "[COUNTER WORD, e.g. DAYS / POTS / REPS] [number]"
+NO title or question at the top; only the two trait labels, each with a short difference line. No counters.
+DIFFERENCE LINE under each label: LEFT "[2-4 words]" / RIGHT "[2-4 words]"
 SITUATION / TASK they both do: [ONE SIMPLE RELATABLE TASK]
 LEFT character does: [WHAT THE BAD HABIT LOOKS LIKE]
 RIGHT character does: [WHAT THE GOOD HABIT LOOKS LIKE]
@@ -42,8 +42,8 @@ STYLE (always the same):
 - Dark charcoal radial-gradient background, glossy floor with a faint mirror reflection, soft top spotlight. No busy scenery.
 - Stickman: white faceless round head, thick white rounded pill-shaped limbs with black outlines, far arm/leg light grey, soft shadow. Same design for both characters; the bad habit is on the LEFT, the good habit on the RIGHT. Emotion only through posture.
 - Props: flat 2D vector shapes, black outlines, cream / terracotta / sage / teal colours, max one accent colour.
-- Text: bold, wide, letter-spaced white caps with a soft glow for the two large trait labels at the top (no title question); live counters underneath (the winner bright white, the loser dimmed grey); small white speech bubbles with black text.
-- The difference must be VISIBLE (counter climbs, shelf fills), never explained.
+- Text: bold, wide, letter-spaced white caps with a soft glow for the two large trait labels at the top (no title question); a short difference line underneath, no counters (the winner bright white, the loser dimmed grey); small white speech bubbles with black text.
+- The difference must be VISIBLE in the action (shelf fills, room changes).
 - NO result card, NO ending message, loop-friendly ending.
 - Original idea only; never copy a specific existing video.
 - Hashtags: #discipline #motivation #inspiration #mindset #consistency #selfimprovement #lifelessons #growth #success #foryou #fyp #viral

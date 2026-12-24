@@ -151,7 +151,7 @@ const range = (a, b, d) => { const r = []; for (let s = a; s < b; s += d) r.push
 // ---------- EX1: DINNER FOR ONE ----------
 const SITW = (j) => ({ lean: 2, nod: 0, aL: [50, 96], aR: [58 + j, 104 - j], lL: [88, 0], lR: [92, 4], dip: 54 });
 const SADSIT = (b) => ({ lean: -16 - 3 * b, nod: -26 - 8 * b, aL: [30, 104], aR: [38, 116], lL: [88, 0], lR: [92, 4], dip: 54 });
-const lab = (l, lc, r, rc) => ({ L: ['LONELY', `${l} ${lc}`], R: ['ALONE', `${r} ${rc}`] });
+const lab = (l, r) => ({ L: ['LONELY', l], R: ['ALONE', r] });
 function halo(x, y, r, a, col = '255,230,150') { if (a <= 0) return; c.save(); const rg = c.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `rgba(${col},${a})`); rg.addColorStop(1, `rgba(${col},0)`); c.fillStyle = rg; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.restore(); }
 const circ = (x, y, r, f, o = 4) => { if (o) { c.fillStyle = '#000'; c.beginPath(); c.arc(x, y, r + o, 0, 7); c.fill(); } c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
 const poly = (p, f, o = 9) => { c.beginPath(); p.forEach((q, i) => (i ? c.lineTo(...q) : c.moveTo(...q))); c.closePath(); if (o) { c.lineJoin = 'round'; c.strokeStyle = '#000'; c.lineWidth = o; c.stroke(); } c.fillStyle = f; c.fill(); };
@@ -174,7 +174,7 @@ function ex1(u) { clipL(); const n = count(SIGH, u), cur = SIGH.find((s) => u >=
   clipR(); const m = count(DISH, u); halo(760, FY - 330, 420, .4); for (let i = 0; i < 7; i++) { const x = 560 + i * 82; poly([[x, FY - 640], [x + 66, FY - 640], [x + 33, FY - 586]], ['#ff4a6b', '#ffe14d', '#2fd0c0', '#8a5cff'][i % 4], 7); }
   box2(556, FY - 366, 300, 16, '#c2410c', 5, 3); box2(556, FY - 156, 300, 20, '#ffd34d', 5, 4); for (const x of [576, 820]) box2(x, FY - 136, 18, 136, '#e07b12', 5, 2); DISH.forEach((s, i) => { const k = u >= s ? back((u - s) / .3) : 0; if (k > 0) { c.save(); c.translate(...DP[i]); c.scale(k, k); FOOD[i](); c.restore(); } });
   const next = DISH.find((s) => u < s), q = next === undefined ? 0 : cl((u - next + .8) / .7), done = e2(8.9, 9.4, u); const J2 = bold(960, FY, mixP(flipP(REACHR(Math.sin(u * 9))), { ...TALL, aL: [-140, -160], aR: [140, 160] }, done), S); chef(J2); if (done < .1) pan(J2, q); c.restore();
-  return { ...lab('SIGHS', n, 'DISHES', m), bg: ['#6478d6', '#27306e', '#ffb13d', '#e0452f'],
+  return { ...lab("Waits for someone", "Treats themselves"), bg: ['#6478d6', '#27306e', '#ffb13d', '#e0452f'],
     bub: () => { bubbleW("no one's coming.", 165, 1140, bw(1.4, 3.6, u), -20); bubbleW('so quiet...', 150, 1140, bw(5.4, 7.6, u), -10); bubbleW('not hungry.', 150, 1140, bw(9.4, 11.25, u), -10);
       bubbleW('chef for one!', 930, 1040, bw(1.2, 3.2, u), 20); bubbleW('extra cheese.', 930, 1040, bw(5.0, 7.0, u), 20); bubbleW('all mine!', 940, 1010, bw(9.4, 11.25, u), 10); } }; }
 // ---------- EX2: SATURDAY NIGHT ----------
@@ -190,7 +190,7 @@ function ex2(u) { clipL(); const n = count(POST, u); couch(170, 1, '#5b3fb0', '#
   for (let i = 0; i < 9; i++) { const x = 556 + i * 64, y = FY - 620 + 22 * Math.sin(i * 1.4); halo(x, y, 46, .55, ['255,255,255', '255,225,77', '80,220,210'][i % 3]); circ(x, y, 11, ['#fff', '#ffe14d', '#2fd0c0'][i % 3], 3); }
   couch(930, -1, '#ffc21f', '#ffdb5c'); const m = count(POP, u - .3), cur = POP.find((s) => u >= s && u < s + .45), k = cur === undefined ? 0 : Math.sin(cl((u - cur) / .45) * Math.PI); const J2 = bold(945, FY - 24, flipP({ ...SITW(0), nod: -4, aL: [30, 80], aR: mixP({ a: [36, 84] }, { a: [60, 160] }, k).a }), S); const px = J2.aL[1][0] + 14, py = J2.hip[1] - 26;
   poly([[px - 34, py - 44], [px + 34, py - 44], [px + 25, py + 24], [px - 25, py + 24]], '#fff'); c.fillStyle = '#ff3b4c'; for (const d of [-22, -2, 18]) c.fillRect(px + d - 4, py - 42, 10, 64); for (let i = 0; i < 7; i++) circ(px - 28 + i * 9.5, py - 48 - (i % 2) * 9, 9, '#fff3b0', 3); POP.forEach((s, i) => { const q = (u - s) / .4; if (q > 0 && q < 1) circ(lerp(px, J2.head[0] - 16, q), lerp(py - 50, J2.head[1] + 6, q) - Math.sin(q * Math.PI) * 90, 8, '#fff3b0', 3); }); c.restore();
-  return { ...lab('POSTS SEEN', n, 'POPCORN', m), bg: ['#7d5fe0', '#2b1b5e', '#ff5f9e', '#7a1f8f'],
+  return { ...lab("Watches others live", "Enjoys their own night"), bg: ['#7d5fe0', '#2b1b5e', '#ff5f9e', '#7a1f8f'],
     bub: () => { bubbleW("everyone's out.", 170, 1120, bw(1.2, 3.4, u), -10); bubbleW('without me.', 160, 1120, bw(5.2, 7.2, u), -10); bubbleW('why not me?', 160, 1120, bw(9.4, 11.25, u), -10);
       bubbleW('my night. my pick.', 900, 1050, bw(1.4, 3.6, u), 40); bubbleW('best part!', 940, 1050, bw(5.6, 7.4, u), 0); bubbleW('one more movie.', 915, 1050, bw(9.4, 11.25, u), 25); } }; }
 // ---------- EX3: THE TRIP ----------
@@ -212,7 +212,7 @@ function ex3(u) { clipL(); const q = c.createLinearGradient(0, 300, 0, FY); q.ad
   const since = u - PLC[pi], snap = since > .8 && since < 1.5; const J = joints(790, FY, WALKR(u * 9.5), S); box2(J.neck[0] - 74, J.neck[1] + 4, 62, 104, '#ff3b4c', 5, 16); box2(J.neck[0] - 66, J.neck[1] + 56, 40, 36, '#ffd34d', 4, 8); const J2 = bold(790, FY, snap ? { ...TALL, aL: [60, 150], aR: [70, 158] } : WALKR(u * 9.5), S);
   c.fillStyle = '#000'; c.beginPath(); c.ellipse(J2.head[0], J2.head[1] - 20, 66, 15, 0, 0, 7); c.fill(); half(J2.head[0], J2.head[1] - 24, 36, 34, '#ffd34d'); c.fillStyle = '#ffd34d'; c.beginPath(); c.ellipse(J2.head[0], J2.head[1] - 20, 60, 10, 0, 0, 7); c.fill(); c.fillStyle = '#ff3b4c'; c.fillRect(J2.head[0] - 35, J2.head[1] - 36, 70, 9);
   if (snap) { const [x, y] = J2.aR[1]; box2(x - 8, y - 18, 44, 30, '#222', 4, 6); circ(x + 26, y - 3, 9, '#7fd0ff', 3); halo(x + 30, y - 6, 190, cl(1 - (since - 1.0) / .2) * (since > 1.0 ? 1 : 0), '255,255,255'); } c.restore();
-  return { ...lab('COUPLES SEEN', n, 'PLACES SEEN', m), bg: ['#5a6fd0', '#2f3a80', ...[['#ffd98a', '#e09a3a'], ['#4cc47d', '#1f8a50'], ['#8a4ac0', '#40207a'], ['#ffc95a', '#d98a24'], ['#8fe07f', '#4aa84a'], ['#9fc8f0', '#3a6fb0']][pi]],
+  return { ...lab("Sees what's missing", "Sees the world"), bg: ['#5a6fd0', '#2f3a80', ...[['#ffd98a', '#e09a3a'], ['#4cc47d', '#1f8a50'], ['#8a4ac0', '#40207a'], ['#ffc95a', '#d98a24'], ['#8fe07f', '#4aa84a'], ['#9fc8f0', '#3a6fb0']][pi]],
     bub: () => { bubbleW('everyone has someone.', 210, 1010, bw(1.4, 3.8, u), -80); bubbleW('another couple...', 170, 1140, bw(5.2, 7.2, u), -30); bubbleW('i want to go home.', 180, 1140, bw(9.4, 11.25, u), -40);
       bubbleW('left or right? both!', 790, 1050, bw(1.9, 3.7, u), 0); bubbleW('no schedule. just me.', 790, 1050, bw(5.6, 7.6, u), 0); bubbleW('wow.', 790, 1050, bw(9.5, 11.25, u), 0); } }; }
 // ---------- EX4: THE RAIN ----------
@@ -228,7 +228,7 @@ function ex4(u) { clipL(); const hrs = cl(1 + Math.floor((u - .6) / 1.7), 1, 6),
   const m = count(JMP, u - .5), cur = JMP.filter((s) => u >= s).pop(), ph = cur === undefined ? 1 : cl((u - cur) / .5), up = ph < 1 ? Math.sin(ph * Math.PI) : 0, idx = cur === undefined ? 0 : JMP.indexOf(cur), sx = (i) => 800 + (i % 2 ? 60 : -60); const x = cur === undefined ? 740 : lerp(sx(idx - 1), sx(idx), ease(ph)); c.fillStyle = '#7fdcff'; for (const px of [740, 860]) { c.beginPath(); c.ellipse(px, FY - 4, 62, 9, 0, 0, 7); c.fill(); }
   JMP.forEach((s, i) => { const q = (u - s - .5) / .4; if (q > 0 && q < 1) for (let j = 0; j < 9; j++) { const a = Math.PI + (j + .5) / 9 * Math.PI; circ(sx(i) + Math.cos(a) * 95 * out(q), FY - 8 + Math.sin(a) * 85 * out(q) + 70 * q * q, 8 * (1 - q) + 2, '#7fdcff', 0); } });
   const PD = mixP({ ...STAND, aL: [-50, -80], aR: [120, 170], lL: [-14, -4], lR: [14, 4] }, { ...STAND, lean: -6, nod: -8, aL: [-110, -140], aR: [130, 172], lL: [-50, 20], lR: [48, -30], dip: 0 }, up); SHD = 6 + 90 * up; const J2 = bold(x, FY - 6 - 90 * up, PD, S); SHD = 0; for (const f of [J2.lL[1], J2.lR[1]]) { box2(f[0] - 17, f[1] - 30, 32, 36, '#ff3b8c', 4, 7); box2(f[0] - 17, f[1] - 6, 44, 14, '#ff3b8c', 4, 6); } umbrella(J2.aR[1][0], J2.aR[1][1], .1 * Math.sin(u * 4)); c.restore();
-  return { ...lab('HOURS WAITED', hrs, 'PUDDLES', m), bg: ['#6a86c8', '#2a3566', '#38c6e0', '#1670b8'],
+  return { ...lab("Waits to be saved", "Makes their own joy"), bg: ['#6a86c8', '#2a3566', '#38c6e0', '#1670b8'],
     bub: () => { bubbleW('someone will come.', 185, 1125, bw(1.2, 3.4, u), -20); bubbleW('anyone?', 160, 1125, bw(5.2, 7.0, u), 0); bubbleW('i hate the rain.', 175, 1125, bw(9.6, 11.25, u), -10);
       bubbleW('woohoo!', 650, 1000, bw(1.4, 3.0, u), 60); bubbleW("i'm good with me.", 705, 1090, bw(8.8, 11.25, u), 100); } }; }
 // ---------- composite ----------
@@ -245,7 +245,7 @@ function film(t) { const si = Math.min(3, Math.floor(t / SEG)), u = t - si * SEG
   g.save(); g.filter = 'blur(10px)'; g.globalAlpha = .25; g.drawImage(buf, 0, 0); g.restore(); g.drawImage(buf, 0, 0);
   const a = e2(0, .25, u); 
   const otext = (t2, x, y, sz, col, ls) => { g.save(); g.globalAlpha = a; g.letterSpacing = ls + 'px'; g.font = `700 ${sz}px P`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#14101f'; g.lineWidth = 14; g.strokeText(t2, x, y); g.fillStyle = col; g.fillText(t2, x, y); g.restore(); };
-  otext(R.L[0], 270, 262, 50, '#c9d2f5', 7); otext(R.R[0], 810, 262, 50, '#ffe14d', 7); otext(R.L[1], 270, 334, 38, '#c9d2f5', 3); otext(R.R[1], 810, 334, 38, '#fff', 3);
+  otext(R.L[0], 270, 262, 50, '#c9d2f5', 7); otext(R.R[0], 810, 262, 50, '#ffe14d', 7); otext(R.L[1], 270, 336, 40, '#c9d2f5', .5); otext(R.R[1], 810, 336, 40, '#fff', .5);
   R.bub(); if (u < .12) { g.fillStyle = `rgba(0,0,0,${1 - u / .12})`; g.fillRect(0, 0, W, H); } }
 // ---------- sound (SFX only, no bells or notes) ----------
 const cs = (i, u, k, x) => cue(i * SEG + u, k, x), all = (i, T, k, x, o = 0) => T.forEach((s) => cs(i, s + o, k, x));
