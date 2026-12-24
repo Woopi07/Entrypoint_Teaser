@@ -24,7 +24,7 @@ Our OWN characters and stories. The user's reference clip is only a quality bar 
 | 7 | Glow-Up vs Revenge | DONE — 4 examples: gym vs selfies, room vs darts, running vs walk-bys, saving vs spending (heal/ep07_glow_up_vs_revenge, out/heal_ep07_glow_up_vs_revenge_4_examples.mp4) |
 | 8 | Alone vs Lonely | DONE, COLOUR version — 4 examples: dinner, Saturday night, trip, rain (heal/ep08_alone_vs_lonely, out/heal_ep08_alone_vs_lonely_4_examples.mp4) |
 | 9 | Missing Them vs Missing the Feeling | DONE, COLOUR — hug, dance, carnival, story (heal/ep09_missing_them_vs_the_feeling, out/heal_ep09_missing_them_vs_the_feeling_4_examples.mp4) |
-| 10 | The Lesson vs The Loss | |
+| 10 | The Lesson vs The Loss | DONE, COLOUR — mosaic, classroom, new road, red flags (heal/ep10_the_lesson_vs_the_loss, out/heal_ep10_the_lesson_vs_the_loss_4_examples.mp4) |
 Every episode gets a NEW setting (the apartment is used).
 
 ## Build
