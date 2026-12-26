@@ -16,7 +16,7 @@ Our OWN characters and stories. The user's reference clip is only a quality bar 
 | 1 | Two Rooms (cut-away apartment in the rain; DAY 1 both cry → DAY 7 delete chat vs reread → DAY 30 box up their hoodie vs hug it → DAY 180 sunny room vs mess → DAY 365 he walks out the door; "They both got hurt. Only one chose to heal.") | DONE `out/heal_ep01_two_rooms.mp4` |
 | 1b | Healer vs Holder, 4 examples (split panels; 2 AM text vs phone down · their story: rewatch vs mute & run · our song: replay vs skip · friends invite: stay in vs say yes; each ends on RESULT; "Same pain. Different choices.") | DONE `out/heal_ep02_four_examples.mp4` |
 | 2 | Scar vs Wound | |
-| 3 | Let Go vs Hold On ("Some people are lessons, not lifetimes") | DONE, COMIC STYLE — rope, heavy bag, train, bed (heal/ep03_let_go_vs_hold_on, out/heal_ep03_let_go_vs_hold_on_comic.mp4) |
+| 3 | Let Go vs Hold On ("Some people are lessons, not lifetimes") | DONE, COLOUR stickman — rope, heavy bag, train, bed (heal/ep03_let_go_vs_hold_on_stickman, out/heal_ep03_let_go_vs_hold_on_4_examples.mp4) |
 | 4 | Self-Respect vs Begging (master style: two terracotta doors; left knocks, kneels, slides MESSAGES 47 under the door and slumps; right knocks once, "i deserve better.", walks away up stairs that build under him, STEPS 12; 15 s, no result/end card) | DONE `out/heal_ep03_self_respect_vs_begging.mp4` |
 | 4b | Self-Respect vs Begging, 4 examples with a divider line (door · texts vs gym · they walk away · gifts vs books; terracotta = the ex) | DONE `out/heal_ep04_self_respect_4_examples.mp4` |
 | 5 | Recovery vs Rebound | DONE — 4 examples, master style + divider (heal/ep05_recovery_vs_rebound, out/heal_ep05_recovery_vs_rebound_4_examples.mp4) |
@@ -36,5 +36,8 @@ All 4 examples must show the two traits literally (e.g. contacting the ex vs clo
 
 #8 is a colour trial the user asked for: full-colour background per side (cool left, bright right), outlined labels, yellow winner label, same white stickman. #9 continued in colour; keep HEAL in colour unless the user says otherwise (reuse the #9 scene).
 
-## Comic style (user picked "A: comic character", first used in #3)
+## CURRENT STYLE: white faceless stickman in full colour
+User tried the comic style on #3, then asked to go back "as before but with color". Base to copy: `heal/ep03_let_go_vs_hold_on_stickman/scene.html`. Do not use the comic style unless asked.
+
+## Comic style (tried once on #3, NOT the default)
 Base to copy: `heal/ep03_let_go_vs_hold_on/scene.html`. Original curly-haired character with a gold streak (orange hoodie = limiting side, yellow hoodie = good side), red-haired ex in teal. `guy({...})` poses a body, `face(..., mood)` moods: strain, cry, sad, shock, sleep, smile, flat, calm (big laugh). `bub` = speech bubble (`|` breaks lines), `pow` = sound word. Slanted divider, halftone dots, ink outlines, Bangers font. Still: difference line in a caption box, no counters, no result, no ending message, SFX only.
