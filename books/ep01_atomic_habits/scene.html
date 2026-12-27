@@ -91,9 +91,10 @@ function fox(x, y, s, o = {}) {
 // ---------- crisp text (after the dither, hard edges) ----------
 function word(s, x, y, size, col, a = 1, al = 'left', f = 'O') { TX.save(); TX.globalAlpha = a; TX.font = `${size}px ${f}`; TX.textAlign = al; TX.textBaseline = 'alphabetic'; TX.fillStyle = col; TX.fillText(s, x, y); TX.restore(); }
 function tag(s, x, y, col, a = 1) { if (a <= 0) return; s = s.toUpperCase(); const k = back(a); TX.font = '13px O'; const w = Math.round(TX.measureText(s).width) + 10; TX.save(); TX.translate(Math.round(x), Math.round(y)); if (k < 1) TX.scale(k, k); TX.fillStyle = col; TX.fillRect(-w / 2 - 1 | 0, -10, w + 2, 20); TX.fillStyle = '#0c0a1c'; TX.fillRect((-w / 2 - 1 | 0) + 1, -9, w, 18); TX.restore(); word(s, Math.round(x), Math.round(y) + 6, 13, col, 1, 'center'); }
-function label(s, a) { if (a <= 0) return; TX.save(); TX.globalAlpha = a; TX.font = '16px S'; const w = Math.round(TX.measureText(s).width), x = Math.round((W - w) / 2); TX.fillStyle = '#0a0916'; TX.fillRect(x - 6, 76, w + 12, 22); TX.restore(); word(s, x, 92, 16, TEAL, a, 'left', 'S'); TX.fillStyle = TEAL; TX.globalAlpha = a; TX.fillRect(x, 96, w, 1); TX.globalAlpha = 1; }
+const LABELS = false; // user asked: no text at the top
+function label(s, a) { if (!LABELS || a <= 0) return; TX.save(); TX.globalAlpha = a; TX.font = '16px S'; const w = Math.round(TX.measureText(s).width), x = Math.round((W - w) / 2); TX.fillStyle = '#0a0916'; TX.fillRect(x - 6, 76, w + 12, 22); TX.restore(); word(s, x, 92, 16, TEAL, a, 'left', 'S'); TX.fillStyle = TEAL; TX.globalAlpha = a; TX.fillRect(x, 96, w, 1); TX.globalAlpha = 1; }
 // voice word starts in seconds (ElevenLabs timings); captions = the spoken words, *gold*
-const CAP = [
+const CAP_PRESLEY = [
   ['THIS SNOWBALL|LOOKS *USELESS.*', [.08, .4, .96, 1.36], 2.45], ['BUT LOOK *INSIDE.*', [2.72, 2.88, 3.36], 4.3],
   ['A *CUE.*', [4.6, 4.8], 5.55], ['A *CRAVING.*', [5.68, 5.84], 6.8], ['A *RESPONSE.*', [6.88, 6.96], 8], ['A *REWARD.*', [8.08, 8.4], 9.45],
   ['EVERY REPEAT ADDS|ONE *THIN* *LAYER.*', [9.68, 9.92, 10.56, 10.96, 11.36, 11.68], 12.5], ["HERE'S THE|*BIG* *LESSON*", [12.72, 13.04, 13.36, 13.68], 14.12], ['FROM|*ATOMIC* *HABITS.*', [14.16, 14.32, 14.8], 15.75],
@@ -102,6 +103,16 @@ const CAP = [
   ["DON'T PUSH|*HARDER.*", [27.88, 28.08, 28.32], 29.1], ['START *SMALLER.*', [29.2, 29.6], 30.5], ['ONE *PAGE.*', [30.64, 30.88], 31.6], ['ONE *PUSH-UP.*', [31.68, 31.92], 32.72], ['ONE GLASS|OF *WATER.*', [32.8, 33.04, 33.36, 33.52], 34.35],
   ['THEN DO IT|AGAIN *TOMORROW.*', [34.5, 34.8, 34.92, 35.04, 35.36], 36.22], ['KEEP *ROLLING,*', [36.32, 36.64], 37.3], ['AND *ONE* *DAY,*', [37.36, 37.52, 37.76], 38.18], ['IT STARTS|*CARRYING* *YOU!*', [38.24, 38.52, 38.8, 39.36], 40.15],
   ['*SMALL* HABITS|*FIRST.*', [40.34, 40.48, 40.88], 41.65], ['*BIG* RESULTS|*LATER.*', [41.76, 42, 42.56], 43.55]];
+const CAP_JESSICA = [
+  ['THIS SNOWBALL|LOOKS *USELESS.*', [0.08, 0.4, 1.12, 1.36], 2.51], ['BUT LOOK *INSIDE.*', [2.76, 2.92, 3.44], 4.57],
+  ['A *CUE.*', [4.6, 4.8], 5.65], ['A *CRAVING.*', [5.68, 5.84], 6.77], ['A *RESPONSE.*', [6.8, 7.24], 7.97], ['A *REWARD.*', [8.0, 8.16], 9.31],
+  ['EVERY REPEAT ADDS|ONE *THIN* *LAYER.*', [9.68, 9.92, 10.48, 10.88, 11.28, 11.6], 12.71], ["HERE'S THE|*BIG* *LESSON*", [12.74, 12.92, 13.16, 13.4], 13.85], ['FROM|*ATOMIC* *HABITS.*', [13.88, 14.2, 14.52], 15.67],
+  ['GET *ONE* *PERCENT*|BETTER *EVERY* *DAY,*', [15.92, 16.16, 16.4, 16.8, 17.28, 17.68], 18.21], ['AND IN A *YEAR,*', [18.24, 18.36, 18.48, 18.64], 19.25], ['YOU COULD BE|*37* *TIMES* BETTER.', [19.28, 19.44, 19.56, 19.84, 20.64, 21.04], 22.17],
+  ['BUT AT *FIRST,*', [22.2, 22.29, 22.69], 23.30], ['YOU SEE|ALMOST *NOTHING.*', [23.33, 23.49, 23.85, 24.21], 25.36], ['SO MANY PEOPLE|*QUIT* RIGHT HERE.', [25.4, 25.52, 25.76, 26.24, 26.64, 26.96], 27.87],
+  ["DON'T PUSH|*HARDER.*", [27.9, 28.08, 28.32], 29.17], ['START *SMALLER.*', [29.2, 29.6], 30.61], ['ONE *PAGE.*', [30.64, 30.8], 31.65], ['ONE *PUSH-UP.*', [31.68, 31.84], 32.69], ['ONE GLASS|OF *WATER.*', [32.72, 32.96, 33.28, 33.44], 34.47],
+  ['THEN DO IT|AGAIN *TOMORROW.*', [34.5, 34.98, 35.1, 35.22, 35.46], 36.29], ['KEEP *ROLLING,*', [36.32, 36.64], 37.33], ['AND *ONE* *DAY,*', [37.36, 37.6, 37.84], 38.29], ['IT STARTS|*CARRYING* *YOU!*', [38.32, 38.48, 38.88, 39.44], 40.33],
+  ['*SMALL* HABITS|*FIRST.*', [40.36, 40.76, 41.16], 42.01], ['*BIG* RESULTS|*LATER.*', [42.04, 42.2, 42.76], 43.60]];
+const CAP = CAP_JESSICA; // must match the voice file used in the mix
 function captions(t) { const v = t - VO; for (const [s, ws, end] of CAP) { if (v < ws[0] - .02 || v >= end) continue; const lines = s.split('|'), sz = 33, lh = 38; TX.font = `${sz}px O`; let n = 0, y = lines.length > 1 ? 466 : 480;
   for (const l of lines) { const ws2 = l.split(' '), sp = 8, wd = ws2.map((q) => Math.round(TX.measureText(q.replace(/\*/g, '')).width)); let x = Math.round((W - wd.reduce((a, b) => a + b, 0) - sp * (wd.length - 1)) / 2);
     ws2.forEach((q, i) => { const k = (v - ws[n++] + .02) / .1; if (k > 0) word(q.replace(/\*/g, ''), x, y + Math.round((1 - cl(k)) * 6), sz, q[0] === '*' ? GOLD : CREAM); x += wd[i] + sp; }); y += lh; } } }
