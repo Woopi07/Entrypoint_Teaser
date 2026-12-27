@@ -59,3 +59,7 @@ See-through head, the brain drawn as a small city of roads, one continuous camer
 | 4 | You stop texting them | |
 | 5 | One song brings it all back | |
 | 6 | What crying does for your body | |
+
+### Voice-over (user asked for it on INSIDE #1)
+Kokoro TTS, runs offline and free (Apache 2.0): voice `af_heart`, speed ~.85-.9; male option `am_michael`. Model files: github.com/thewh1teagle/kokoro-onnx releases (model-files-v1.0), not committed. `heal/inside01_checking_your_ex/voice/`: say.py makes one WAV per caption, al2.py checks the words (Whisper) and measures word starts (PocketSphinx) -> `WT` in scene.html. Voice words = on-screen words. Effects ducked ~11 dB under the voice. Keep an SFX-only version too.
+ElevenLabs is connected but the free plan's monthly credits were used up (Dec 27); check credits first.
