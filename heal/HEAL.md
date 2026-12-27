@@ -41,3 +41,10 @@ User tried the comic style on #3, then asked to go back "as before but with colo
 
 ## Comic style (tried once on #3, NOT the default)
 Base to copy: `heal/ep03_let_go_vs_hold_on/scene.html`. Original curly-haired character with a gold streak (orange hoodie = limiting side, yellow hoodie = good side), red-haired ex in teal. `guy({...})` poses a body, `face(..., mood)` moods: strain, cry, sad, shock, sleep, smile, flat, calm (big laugh). `bub` = speech bubble (`|` breaks lines), `pow` = sound word. Slanted divider, halftone dots, ink outlines, Bangers font. Still: difference line in a caption box, no counters, no result, no ending message, SFX only.
+
+## JOURNEY format (not a comparison; user asked for "a better way to explain")
+One white stickman, full screen, one continuous walk with a scrolling camera. One prop carries the meaning (the stone = the pain) and changes at every step. Six stops x 7.5 s, one yellow step label + a short plain line, small bubbles, world colour goes storm -> sunrise. No split screen, counters, result or ending message; SFX only.
+Base to copy: `heal/journey01_how_to_move_on/scene.html` (LAB = labels, PAL = colours, TALK = bubbles, heroX = walk timing).
+| # | Topic | Status |
+|---|---|---|
+| 1 | How to move on (feel it, accept it, go quiet, rebuild slowly, let people in, keep the lesson) | DONE — out/journey01_how_to_move_on.mp4 |
