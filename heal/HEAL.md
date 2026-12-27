@@ -48,3 +48,14 @@ Base to copy: `heal/journey01_how_to_move_on/scene.html` (LAB = labels, PAL = co
 | # | Topic | Status |
 |---|---|---|
 | 1 | How to move on (feel it, accept it, go quiet, rebuild slowly, let people in, keep the lesson) | DONE — out/journey01_how_to_move_on.mp4 |
+
+## INSIDE format ("What happens inside you when...")
+See-through head, the brain drawn as a small city of roads, one continuous camera, loops. Workflow: check facts + sources, script + storyboard first, wait for the user's OK, then render. Base: `heal/inside01_checking_your_ex/scene.html`, script: `SCRIPT.md` there.
+| # | Topic | Status |
+|---|---|---|
+| 1 | You check your ex's profile | DONE — out/inside01_checking_your_ex.mp4 |
+| 2 | Why heartbreak hurts in your chest | |
+| 3 | Why you can't eat after a breakup | |
+| 4 | You stop texting them | |
+| 5 | One song brings it all back | |
+| 6 | What crying does for your body | |

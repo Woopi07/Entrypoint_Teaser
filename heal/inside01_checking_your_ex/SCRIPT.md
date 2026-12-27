@@ -1,5 +1,5 @@
 # INSIDE #1 — What happens inside you when you check your ex's profile?
-Status: storyboard sent, WAIT for the user's OK before animating/rendering. SFX only. 45 s, loops.
+Status: DONE — out/inside01_checking_your_ex.mp4. SFX only. 45 s, loops. Final captions are in TALKC in scene.html.
 
 | Time | Scene | Label | Caption |
 |---|---|---|---|
