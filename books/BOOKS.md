@@ -7,5 +7,8 @@ Build: ep01_atomic_habits/scene.html is the base (engine, fox, helpers). Render 
 | # | Book | Object | Status |
 |---|---|---|---|
 | 1 | Atomic Habits (James Clear) | fox + snowball: 1% a day | DONE: out/book01_atomic_habits_snowball.mp4 |
+| 2 | (Atomic Habits idea, book NOT named) | fox + phone magnet: change the room, not the willpower | DONE: out/book02_move_the_magnet.mp4 |
 
 Voices tried on #1: Presley (male) -> out/book01_atomic_habits_no_label.mp4; Jessica Anne Bogart (female, lxYfHSkYm1EzQzGhdbfc) -> out/book01_atomic_habits_jessica.mp4. Waiting for the user's pick; use it for the series. CAP in scene.html must match the voice file.
+
+Part 2 (ep02_move_the_magnet, 41 s, Jessica): the user asked to remove the "Atomic Habits" line, so the voice never names the book and there is no cover scene; do the same from now on unless asked. voice/fit.py spreads one take over the scenes and writes CAP. Room props (bed, phone, magnet, door, book, shoes, TV, battery) are in its scene.html.
