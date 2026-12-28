@@ -43,3 +43,12 @@ C. BEFORE IT'S TOO LATE: a missed call from Mom he makes a stranger answer; two 
 Build kindness episodes from `cinema/ep02_empty_seat/`: `Man.wear({top, legs, hair, bun, long, skirt, belly, beanie, pack, apron})` dresses ordinary people; sets are bus, town, cafe, hall; icon bubbles are heart / tired / zzz, never words.
 
 Length: 50-60 s (user request); `CUT` in ep02 scene.html trims shots without touching their animation. Loop: the ending must return to the first clip (user request); #2 ends on the same bus seat, on negative time into frame 0. User feedback on #2: short spoken lines in white speech bubbles are wanted (`say(who, [lines], u, from, to, side)`), about 1.7 s each, never covering signs. Clothes must look real (the draped jacket has lapels, collar, sleeves, buttons, folds). Note text: "Keep going. Even the longest rain ends."
+
+## Script #3 "WHAT THEY DIDN'T SAY" (58 s; acts 1-5 agreed with the user, ending being revised)
+Open 0-4: close-up, a plate set in front of an empty chair; he puts on his hat and leaves.
+1. Delivery rider slips in the rain, food spills, phone: ORDER CANCELLED. "That was my whole day's pay." / "Then I'm your customer." He helps the rider STAND UP and gives them money (no sitting on the curb).
+2. Boy hides torn shoes while kids play. "Come with me." They go to the shoe store TOGETHER, he buys red shoes and ties them. "Really? For me?" Boy runs out to play.
+3. Nurse on the hospital floor. "I couldn't save him." / "But he wasn't alone."
+4. Old woman in a RESTAURANT, table for four, birthday cake, three empty chairs, families around. "They said they'd come." / "Is this seat taken?" She blows out the candle.
+5. Father outside his home with an office box. "I lost my job..." Camera moves past his shoulder to the window and SHOWS HIS FAMILY setting the table. "You still have them." The family runs out and hugs him.
+Ending: the group-comes-back version was rejected; do not reuse #2's ending. Must still loop to the plate and the empty chair.
