@@ -11,10 +11,11 @@ Trigger: `CINEMA` (next unused story) or `CINEMA <idea>`.
 |---|---|---|---|
 | 1 | DREAMER > REJECTED > RELENTLESS vs FAVORITE | Blocked shot, trains alone, takes the same shot again, helps the rival up, passes the ball to a new DREAMER | out/cinema01_when_rejection_becomes_fuel.mp4 |
 | 2 | no labels (kindness format) | THE EMPTY SEAT: five acts, the stranger's note, everyone comes back for him | out/cinema02_the_empty_seat.mp4 |
+| 3 | no labels (kindness format) | WHAT THEY DIDN'T SAY: five hidden pains, then the rider asks about his | out/cinema03_what_they_didnt_say.mp4 |
 | idea | INVISIBLE > UNDENIABLE vs CHOSEN | Violinist outside the concert hall | idea |
-| 3 | BROKEN > UNSHAKEN vs DOUBT | Climber whose own shadow (DOUBT) climbs beside them | idea |
-| 4 | LATE BLOOMER vs PRODIGY | Runner who starts last, the seasons pass | idea |
-| 5 | PRIDE > HUMBLE | Boxer at the top loses everything, learns from a beginner | idea |
+| idea | BROKEN > UNSHAKEN vs DOUBT | Climber whose own shadow (DOUBT) climbs beside them | idea |
+| idea | LATE BLOOMER vs PRODIGY | Runner who starts last, the seasons pass | idea |
+| idea | PRIDE > HUMBLE | Boxer at the top loses everything, learns from a beginner | idea |
 
 ## Build
 1. Copy `cinema/ep01_rejection_fuel/` to a new folder. `engine.js` = figure, camera, light, reflection, blur. `scene.html` = sets, shots table `S` ([start, fn]), sound cues `EV`.
@@ -44,11 +45,6 @@ Build kindness episodes from `cinema/ep02_empty_seat/`: `Man.wear({top, legs, ha
 
 Length: 50-60 s (user request); `CUT` in ep02 scene.html trims shots without touching their animation. Loop: the ending must return to the first clip (user request); #2 ends on the same bus seat, on negative time into frame 0. User feedback on #2: short spoken lines in white speech bubbles are wanted (`say(who, [lines], u, from, to, side)`), about 1.7 s each, never covering signs. Clothes must look real (the draped jacket has lapels, collar, sleeves, buttons, folds). Note text: "Keep going. Even the longest rain ends."
 
-## Script #3 "WHAT THEY DIDN'T SAY" (58 s; acts 1-5 agreed with the user, ending being revised)
-Open 0-4: close-up, a plate set in front of an empty chair; he puts on his hat and leaves.
-1. Delivery rider slips in the rain, food spills, phone: ORDER CANCELLED. "That was my whole day's pay." / "Then I'm your customer." He helps the rider STAND UP and gives them money (no sitting on the curb).
-2. Boy hides torn shoes while kids play. "Come with me." They go to the shoe store TOGETHER, he buys red shoes and ties them. "Really? For me?" Boy runs out to play.
-3. Nurse on the hospital floor. "I couldn't save him." / "But he wasn't alone."
-4. Old woman in a RESTAURANT, table for four, birthday cake, three empty chairs, families around. "They said they'd come." / "Is this seat taken?" She blows out the candle.
-5. Father outside his home with an office box. "I lost my job..." Camera moves past his shoulder to the window and SHOWS HIS FAMILY setting the table. "You still have them." The family runs out and hugs him.
-Ending: the group-comes-back version was rejected; do not reuse #2's ending. Must still loop to the plate and the empty chair.
+## #3 "WHAT THEY DIDN'T SAY" (59.7 s, `cinema/ep03_what_they_didnt_say/`, out/cinema03_what_they_didnt_say.mp4)
+Opening: he sets a plate in front of an empty chair, takes his hat and leaves. Acts: (1) delivery rider, ORDER CANCELLED, "Then I'm your customer", helped up and paid; (2) boy with torn shoes, "Come with me", shoe store, red shoes; (3) diner: he eats, cleans his own table, leaves a tip and the note "I see how hard you work. Thank you." for the crew member; (4) old woman's birthday in a restaurant, "Is this seat taken?"; (5) father with an office box, camera shows his family through the window, "You still have them."
+Ending: home alone, the photo of his late wife, only the rider knocks ("I didn't order anything." / "I know."), sits on a stool (never her chair): "Tell me about her." / "She loved red flowers..." Loop: he carries the plate in again, straight into frame 0. Sets to reuse: town, cafe, diner, shop, house, home. `ZOOM` is the per-shot framing.
