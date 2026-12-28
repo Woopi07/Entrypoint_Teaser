@@ -20,3 +20,7 @@ Trigger: `CINEMA` (next unused story) or `CINEMA <idea>`.
 2. Stills: `node render.mjs <dir> 30 1.2,3.9` (about 1 s each). Always check a strip of every shot for motion and framing.
 3. Full: `FRAMES=0-439 node render.mjs <dir> 30` in 3 parallel ranges (about 9 min in all).
 4. Sound: `EVENTS_OUT=ev.json node render.mjs <dir> 30 0` then `python3 sound.py ev.json a.wav`; encode with a light compressor so the quiet shots stay audible.
+
+## Recurring hero: the man in the black suit (design in `cinema/helper_design/`)
+White faceless stickman, black suit, white shirt. In EVERY video he helps someone. Never a hero label or a reward for him; the person he helps gets the changing label (ALONE -> SEEN). `new Man('#ffffff', { suit: colour, hat: 1, scarf: 1, tie: false })`. Always give him a warm signature colour and gentle gestures: a plain faceless black-suit-and-red-tie figure reads as Slenderman / Hitman.
+Signature item: waiting for the user's pick (A gold hat band + gold tie, B red scarf, C red umbrella).
