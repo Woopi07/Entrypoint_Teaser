@@ -63,7 +63,7 @@ export class Man { // faces +x, y up, right hand on +z. pose numbers are in metr
     re(Tq, top); for (const s of ['R', 'L']) { const q = this.L[s]; re(q.ua, top); if (!o.short) re(q.la, top); if (!o.bare) { re(q.ul, leg); re(q.ll, leg); } re(q.ft, sh); }
     const L = D.to, blob = (m, r, sx = 1, sy = 1, sz = 1) => { const g = new THREE.Group(), a = mesh(new THREE.SphereGeometry(r, 22, 16), m, null, 1), b = mesh(new THREE.SphereGeometry(r + OUT * .8, 20, 14), blk); g.add(a, b); g.scale.set(sx, sy, sz); return g; };
     if (o.belly) at(Tq, blob(top, .165, 1, 1.05, 1), .085, -.1, 0);
-    if (o.skirt) at(Tq, mesh(new THREE.CylinderGeometry(D.tr * 1.05, D.tr * (o.belly ? 2.5 : 2.1), .42, 20, 1, true), mat(o.top, { rim: .6, side: THREE.DoubleSide }), null, 1), .01, -L / 2 - .1, 0);
+    if (o.skirt) at(Tq, mesh(new THREE.CylinderGeometry(D.tr * 1.05, D.tr * (o.belly ? 2.5 : 3), .46, 20, 1, true), mat(o.top, { rim: .6, side: THREE.DoubleSide }), null, 1), .01, -L / 2 - .1, 0);
     if (o.apron) at(Tq, mesh(box(.02, .62, .2), mat(o.apron, { rim: .4 })), D.tr + .012, -.16, 0);
     if (o.shawl) { const w = at(Tq, blob(mat(o.shawl, { rim: .7 }), .16, 1, .85, 1.12), 0, L / 2 - .06, 0); }
     if (o.hair) { const hm = mat(o.hair, { rim: .7, spec: .1 }), r = D.hr, H = this.head, c = mesh(new THREE.SphereGeometry(r * 1.07, 24, 14, 0, TAU, 0, Math.PI * .52), hm, null, 1); c.rotation.z = .55; H.add(c); if (o.bun) at(H, blob(hm, .085), -.19, .13, 0); if (o.long) { const l = at(H, blob(hm, .16, .62, 1.35, 1.1), -.14, -.1, 0); } if (o.pony) at(H, blob(hm, .07, 1, 1.9, .9), -.25, -.02, 0); }
