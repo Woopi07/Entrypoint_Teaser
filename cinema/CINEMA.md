@@ -23,4 +23,12 @@ Trigger: `CINEMA` (next unused story) or `CINEMA <idea>`.
 
 ## Recurring hero: the man in the black suit (design in `cinema/helper_design/`)
 White faceless stickman, black suit, white shirt. In EVERY video he helps someone. Never a hero label or a reward for him; the person he helps gets the changing label (ALONE -> SEEN). `new Man('#ffffff', { suit: colour, hat: 1, scarf: 1, tie: false })`. Always give him a warm signature colour and gentle gestures: a plain faceless black-suit-and-red-tie figure reads as Slenderman / Hitman.
-Signature item: waiting for the user's pick (A gold hat band + gold tie, B red scarf, C red umbrella).
+Signature item: gold hat band, gold tie, gold umbrella (red scarf ruled out: another creator's hero wears one).
+
+### Format: 5 acts of kindness per video (user's request)
+Five quick rescues (about 6 s each), then a short ending where the kindness comes back. NO text above heads, no title. Everyday relatable situations; never copy another creator's scenes.
+1. ON THE WAY HOME: bus seat for a pregnant woman; holds the closing train door; catches an old woman's rolling oranges in the umbrella; carries a stroller up the stairs; gives the umbrella away in the rain. Ending: he is soaked, and the people he helped cover him.
+2. THE ONES NOBODY SEES: sits with someone alone on their birthday; thanks and helps a night cleaner; water for a delivery rider in the heat; joins a kid eating alone; listens to an old man on a bench.
+3. SMALL MONEY, BIG HEART: pays when a parent is short at the till; returns a dropped wallet; buys a vendor's last flowers and gives them away; leaves his food for someone hungry; pays the next stranger's fare.
+4. WHEN LIFE IS HEAVY: elevator held for a wheelchair user; night-shift nurse asleep on the bus gets his shoulder; stays with a crying stranger; tapes a torn drawing; helps someone who failed an interview practise again.
+5. ANIMALS AND KIDS: gets a balloon back; rescues a kitten from a drain; shelters a wet puppy; fixes a bike chain; walks a lost child to their parent.
