@@ -41,3 +41,5 @@ B. WHAT THEY DIDN'T SAY: a mother crying in a parked car before going in smiling
 C. BEFORE IT'S TOO LATE: a missed call from Mom he makes a stranger answer; two brothers not speaking; an old photo repaired; a last visit at the hospital made in time; a letter never sent, delivered. Reveal: he was too late for his own.
 
 Build kindness episodes from `cinema/ep02_empty_seat/`: `Man.wear({top, legs, hair, bun, long, skirt, belly, beanie, pack, apron})` dresses ordinary people; sets are bus, town, cafe, hall; icon bubbles are heart / tired / zzz, never words.
+
+User feedback on #2: short spoken lines in white speech bubbles are wanted (`say(who, [lines], u, from, to, side)`), about 1.7 s each, never covering signs. Clothes must look real (the draped jacket has lapels, collar, sleeves, buttons, folds). Note text: "Keep going. Even the longest rain ends."
