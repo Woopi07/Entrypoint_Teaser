@@ -10,7 +10,8 @@ Trigger: `CINEMA` (next unused story) or `CINEMA <idea>`.
 | # | Labels | Story | File |
 |---|---|---|---|
 | 1 | DREAMER > REJECTED > RELENTLESS vs FAVORITE | Blocked shot, trains alone, takes the same shot again, helps the rival up, passes the ball to a new DREAMER | out/cinema01_when_rejection_becomes_fuel.mp4 |
-| 2 | INVISIBLE > UNDENIABLE vs CHOSEN | Violinist outside the concert hall | next |
+| 2 | no labels (kindness format) | THE EMPTY SEAT: five acts, the stranger's note, everyone comes back for him | out/cinema02_the_empty_seat.mp4 |
+| idea | INVISIBLE > UNDENIABLE vs CHOSEN | Violinist outside the concert hall | idea |
 | 3 | BROKEN > UNSHAKEN vs DOUBT | Climber whose own shadow (DOUBT) climbs beside them | idea |
 | 4 | LATE BLOOMER vs PRODIGY | Runner who starts last, the seasons pass | idea |
 | 5 | PRIDE > HUMBLE | Boxer at the top loses everything, learns from a beginner | idea |
@@ -23,7 +24,7 @@ Trigger: `CINEMA` (next unused story) or `CINEMA <idea>`.
 
 ## Recurring hero: the man in the black suit (design in `cinema/helper_design/`)
 White faceless stickman, black suit, white shirt. In EVERY video he helps someone. Never a hero label or a reward for him; the person he helps gets the changing label (ALONE -> SEEN). `new Man('#ffffff', { suit: colour, hat: 1, scarf: 1, tie: false })`. Always give him a warm signature colour and gentle gestures: a plain faceless black-suit-and-red-tie figure reads as Slenderman / Hitman.
-Signature item: gold hat band, gold tie, gold umbrella (red scarf ruled out: another creator's hero wears one).
+**TRADEMARK (user's words): black suit with a hat.** Black suit, black hat with a gold band, gold tie; he always ends the video wearing both. The gold umbrella is a favourite prop, not required.
 
 ### Format: 5 acts of kindness per video (user's request)
 Five quick rescues (about 6 s each), then a short ending where the kindness comes back. NO text above heads, no title. Everyday relatable situations; never copy another creator's scenes.
@@ -35,6 +36,8 @@ Five quick rescues (about 6 s each), then a short ending where the kindness come
 
 ### Deeper versions (user asked "more deeper"; use these first)
 Rule: each act shows a hidden pain and costs him something; the last beat reveals WHY he helps.
-A. THE EMPTY SEAT: (1) gives his bus seat to a tired pregnant woman, though he is limping himself; (2) an old man saves a chair for his late wife, he brings a second coffee and asks to sit on the other side; (3) a father hides that he isn't eating so his child can, a second plate arrives, already paid; (4) a night cleaner's child waits asleep in the hallway, he covers the child with his jacket and finishes the mopping; (5) someone clutching a rejection letter in the rain gets the umbrella. Reveal: years ago he was the child in the rain and a stranger in a black suit and gold-band hat covered him, then left the hat. Final: he sets the hat on a child's head.
+A. THE EMPTY SEAT: (1) gives his bus seat to a tired pregnant woman, though he is limping himself; (2) buys every flower from an old seller who sold nothing all day, then gives her the first one; (3) a father hides that he isn't eating so his child can, a second plate arrives, already paid; (4) a night cleaner's child waits asleep in the hallway, he covers the child with his jacket and finishes the mopping; (5) someone holding a rejection letter in the rain gets the umbrella and a note: "Don't give up. One day, you will be someone's umbrella." Reveal: years ago he was the child in the rain and a stranger in a black suit and gold-band hat covered him, gave him that same note and left the hat. Final: all of them come back for him and return his jacket. (DONE, #2)
 B. WHAT THEY DIDN'T SAY: a mother crying in a parked car before going in smiling; a boy with worn-out shoes hiding his feet; a nurse who lost a patient; an old woman setting the table for children who don't come; a father practising "I got laid off". Reveal: his own table at home has one empty chair, and that night they all come.
 C. BEFORE IT'S TOO LATE: a missed call from Mom he makes a stranger answer; two brothers not speaking; an old photo repaired; a last visit at the hospital made in time; a letter never sent, delivered. Reveal: he was too late for his own.
+
+Build kindness episodes from `cinema/ep02_empty_seat/`: `Man.wear({top, legs, hair, bun, long, skirt, belly, beanie, pack, apron})` dresses ordinary people; sets are bus, town, cafe, hall; icon bubbles are heart / tired / zzz, never words.
