@@ -1,0 +1,22 @@
+# CINEMA - wordless cinematic 3D stickman stories
+Trigger: `CINEMA` (next unused story) or `CINEMA <idea>`.
+
+**Look:** real 3D (three.js) glossy white faceless stickman, black outline, cool rim light, glossy reflecting floors, motion blur, bloom, film grade. Vertical 1080x1920, 30 fps, about 44 s, loops.
+**Story:** told only by actions and the glowing label above each head. No captions, title, counters, result cards or ending message. The label CHANGES as the person changes (DREAMER -> REJECTED -> RELENTLESS) and heats white -> red. Every story needs: a fall in the first 5 s, a lonely montage, one symbolic image (the puddle reflecting the future self), a transformation, a rematch framed like shot 1, and a deeper last beat (help the rival, pass it on) that leads back into frame 1.
+**Shots:** 14 shots of 2-4 s, a new camera idea each time: low tracking, low hero angle, foreground/background contrast, over-the-rim, orbit, slow push-in.
+**Sound:** effects only, never music or tonal beds. Original stories and characters only.
+
+## Stories
+| # | Labels | Story | File |
+|---|---|---|---|
+| 1 | DREAMER > REJECTED > RELENTLESS vs FAVORITE | Blocked shot, trains alone, takes the same shot again, helps the rival up, passes the ball to a new DREAMER | out/cinema01_when_rejection_becomes_fuel.mp4 |
+| 2 | INVISIBLE > UNDENIABLE vs CHOSEN | Violinist outside the concert hall | next |
+| 3 | BROKEN > UNSHAKEN vs DOUBT | Climber whose own shadow (DOUBT) climbs beside them | idea |
+| 4 | LATE BLOOMER vs PRODIGY | Runner who starts last, the seasons pass | idea |
+| 5 | PRIDE > HUMBLE | Boxer at the top loses everything, learns from a beginner | idea |
+
+## Build
+1. Copy `cinema/ep01_rejection_fuel/` to a new folder. `engine.js` = figure, camera, light, reflection, blur. `scene.html` = sets, shots table `S` ([start, fn]), sound cues `EV`.
+2. Stills: `node render.mjs <dir> 30 1.2,3.9` (about 1 s each). Always check a strip of every shot for motion and framing.
+3. Full: `FRAMES=0-439 node render.mjs <dir> 30` in 3 parallel ranges (about 9 min in all).
+4. Sound: `EVENTS_OUT=ev.json node render.mjs <dir> 30 0` then `python3 sound.py ev.json a.wav`; encode with a light compressor so the quiet shots stay audible.

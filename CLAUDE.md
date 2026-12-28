@@ -10,6 +10,7 @@
 - **CLASH** — next "X vs Y" glowing stick-figure loop (or `CLASH <n>`). Read `clash/CLASH.md` first: style, episode list, build steps. SFX only.
 - **HEAL** — next breakup-lesson short, Healer vs Holder (or `HEAL <n>`). Read `heal/HEAL.md` first: style, story list, build steps. Own characters/stories only; SFX only.
 - **BOOKS**: next pixel-art book-lesson short with voice-over (or `BOOKS <n>`). Read `books/BOOKS.md` first: it has its own look (pixel art, not the stickman).
+- **CINEMA**: next wordless cinematic 3D stickman story, label changes as the person changes (or `CINEMA <n>`). Read `cinema/CINEMA.md` first: it has its own 3D look and engine, which replaces the flat look below. SFX only.
 
 ## Visual style (applies to EVERY new video, any code name)
 Read `STYLE_GUIDE.md` first: white faceless pill-limb stickman on a dark charcoal glossy floor, large glowing letter-spaced trait labels with a short line stating the difference under each, small white speech bubbles. No counters, no title question at the top, no RESULT cards and no ending message.
