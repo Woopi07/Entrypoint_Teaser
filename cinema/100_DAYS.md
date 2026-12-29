@@ -29,7 +29,7 @@ _Everyone does it. He doesn't._
 | Day | Hook | Story | Twist |
 |---|---|---|---|
 | 1 | **Everyone rides the belt.** He steps off. | DONE. A giant belt carries everyone to SOMEDAY. He builds his own way and fails first. | "You laughed. I kept going." |
-| 2 | **Everyone is in line.** Nobody knows why. | A queue crosses the whole city. He walks to the front and finds a locked door with no building behind it. | He sits down and opens a lemonade stand. Now that's a line. |
+| 2 | **Everyone is in line.** Nobody knows why. | A queue crosses the whole city. At the front is a glowing door with nothing behind it. | He turns the old man around. His daughter was waiting for him all this time. "Sorry I'm late." |
 | 3 | **Everyone claps.** Nobody listened. | A man on stage says nothing at all and gets a standing ovation. One person isn't clapping. | She whispers "help" and he is the only one who hears it. |
 | 4 | **Everyone wears a price tag.** His is blank. | People check each other's tags before saying hello. Someone tries to write a number on his. | He flips a poor man's tag over. The back says PRICELESS. |
 | 5 | **Everyone is running late.** To nowhere. | Thousands sprint through the streets with giant clocks on their backs. He strolls. | He gets there first. They were running on treadmills. |
