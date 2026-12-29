@@ -10,6 +10,17 @@ Hook, pressure, low point, flip, twist. Every idea, line and symbol here is our 
 - **30-45s The flip:** One small action changes the color of the whole world.
 - **45-55s The twist:** A last line you want to send to someone, then a loop.
 
+## Storytelling notes (from the reference channels)
+1. **Show the whole system in frame 1.** The picture explains the problem before any word does.
+2. **Two-line hook, about 3 seconds, then gone.** "Everyone ___. He ___."
+3. **Escalate by scale.** Each scene is bigger, higher or stranger than the last (one person, a crowd, the whole city).
+4. **One threshold.** A door, a line, an edge: the moment he chooses.
+5. **Put the body in danger.** Run, climb, fall, get grabbed. Doubt has to be something that can touch him.
+6. **Fewer words as it goes.** Talk early, almost silent in the middle, one line at the end.
+7. **Two colors only until the flip.** Cold world, one accent. Save the biggest color change for the payoff.
+8. **The quiet beat before the payoff** is what makes the payoff work.
+9. **Compare without explaining.** Put two results side by side and let people judge.
+
 Rules: hooks are statements, never questions. A cut or new action every 1 to 2 seconds. Dark world, gold for him. Sound effects only. 45 to 55 seconds. No label over his head.
 
 ## Days 1-10: THE CROWD

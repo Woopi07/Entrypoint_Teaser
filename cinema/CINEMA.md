@@ -57,3 +57,8 @@ Reusable: `Pet` class (dog/cat: walk, sit, eat, wag, collar), sets `road` (zebra
 One big symbol instead of five acts: everyone in gray rides a giant conveyor belt to a sign that says SOMEDAY ("One day I'll be rich."). Mr. Black Hat steps off ("My own way."), films his first video (0 views), plants one coin (investing), loses in trading, studies, and keeps going for years while the crowd ages on the belt. 1,000,000 views, a giant golden tree, the belt stops: "Why you?" - "You laughed. I kept going." - "Come. I'll show you." Loop: a young worker looks the other way, a pillar wipes past, and it is him again.
 Keep the honest part: he loses first and it takes years; never show it as get-rich-quick.
 Reusable: `crowd()` (330 instanced gray people), `treeS(growth)`, `scrP`/`scrC` (phone and chart screens), `tri`, `phone`, `book`, `canW`; `sound.py` has `laugh`, `belt`, `gasp`.
+
+## Day 2 "Everyone Is in Line" - 56.1 s, `cinema/ep06_everyone_is_in_line/`
+From `cinema/100_DAYS.md`. One endless line winds to a glowing door marked OPENING SOON. "What's this line for?" - "No idea." He steps out, runs past grabbing hands (the line gets older toward the front), meets the old man who says "Any minute now.", and walks behind the door: plywood, one bulb, "just a door". He pushes it over, turns it into a table and gives away lemonade. "What's this line for?" - "Lemonade." - "FINALLY!" Loop: he walks on and finds another line.
+The two-line hook (`hookT`) is on screen for the first 3 seconds only.
+Reusable: `people(list)` (any crowd layout with per-person age and clothing color), `RIV`, `ROW()`, `mkDoor()`, `stall`, `lights`, `warmF(k)` (cold city to warm city); `sound.py` has `shuffle`, `cloth`, `blow`, `snore`.
