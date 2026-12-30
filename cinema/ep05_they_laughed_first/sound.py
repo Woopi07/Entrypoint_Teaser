@@ -140,6 +140,12 @@ for c in ev['cues']:
     elif k == 'horn':
         t = T(2.4); e = np.minimum(1, t / .15) * np.minimum(1, (2.4 - t) / .5); x = np.sign(np.sin(2 * np.pi * 73 * t)) * .5 + np.sign(np.sin(2 * np.pi * 110 * t)) * .4
         put(sfx, t0, filt(x, 'lowpass', 700) * e * .5, .45)
+    elif k == 'engine':
+        d = c['d']; t = T(d); b = 1 - np.abs(t / d - .45); f = 46 + 26 * b; ph = 2 * np.pi * np.cumsum(f) / SR; x = np.tanh(2 * (np.sin(ph) + .5 * np.sin(2 * ph + .4) + .3 * np.sin(3.01 * ph))) * (.8 + .2 * rng.standard_normal(len(t))) + .5 * filt(rng.standard_normal(len(t)), 'bandpass', [90, 900])
+        put(sfx, t0, filt(x, 'lowpass', 900) * b ** 2 * np.minimum(1, t / .15) * np.minimum(1, (d - t) / .25), .3)
+    elif k == 'beep':
+        for q, l in ((0, .1), (.17, .2)):
+            t = T(l + .03); x = np.sign(np.sin(2 * np.pi * 415 * t)) * .5 + np.sign(np.sin(2 * np.pi * 523 * t)) * .4; put(sfx, t0 + q, filt(x, 'lowpass', 2200) * np.minimum(1, t / .008) * np.minimum(1, (l + .03 - t) / .03), .14)
     elif k == 'hum':
         d = c['d']; t = T(d); x = (np.sin(2 * np.pi * 62 * t) * .6 + np.sin(2 * np.pi * 124 * t) * .25) * (.8 + .2 * np.sin(2 * np.pi * 3 * t)) * np.minimum(1, t / .8) * np.minimum(1, (d - t) / .8)
         put(sfx, t0, x, .05)
