@@ -30,7 +30,7 @@ _Everyone does it. He doesn't._
 |---|---|---|---|
 | 1 | **Everyone rides the belt.** He steps off. | DONE. A giant belt carries everyone to SOMEDAY. He builds his own way and fails first. | "You laughed. I kept going." |
 | 2 | **Everyone is in line.** Nobody knows why. | A queue crosses the whole city. At the front is a glowing door with nothing behind it. | He turns the old man around. His daughter was waiting for him all this time. "Sorry I'm late." |
-| 3 | **Everyone claps.** Nobody listened. | A man on stage says nothing at all and gets a standing ovation. One person isn't clapping. | She whispers "help" and he is the only one who hears it. |
+| 3 | **Every press feels good.** Someone pays. | Everyone has a button for instant rewards. His reflection in the floor is him, 40 years from now, and every press takes something from his home. | He gives his last coin to the floor. The world turns over. "Thank you for waiting." |
 | 4 | **Everyone wears a price tag.** His is blank. | People check each other's tags before saying hello. Someone tries to write a number on his. | He flips a poor man's tag over. The back says PRICELESS. |
 | 5 | **Everyone is running late.** To nowhere. | Thousands sprint through the streets with giant clocks on their backs. He strolls. | He gets there first. They were running on treadmills. |
 | 6 | **Everyone wants the crown.** It bites. | People fight up a mountain of chairs for a crown. The winner puts it on and starts shrinking. | He uses the crown as a dog bowl. |
